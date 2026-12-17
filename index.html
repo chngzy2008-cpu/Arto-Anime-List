@@ -1,2345 +1,502 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arto Anime List</title>
-
-<link rel="preconnect" href="https://graphql.anilist.co">
-<link rel="preconnect" href="https://s4.anilist.co">
 <link rel="preconnect" href="https://docs.google.com">
-
+<link rel="preconnect" href="https://cdn.myanimelist.net">
+<link rel="preconnect" href="https://s4.anilist.co">
 <style>
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: radial-gradient(
-        ellipse at top right,
-        #12334c,
-        #07121f 60%
-    );
-    color: #e1f5ff;
-    font: 16px system-ui;
-    min-height: 100vh;
-}
-
-header, main {
-    max-width: 1300px;
-    margin: auto;
-    padding: 24px;
-}
-
-header {
-    border-bottom: 1px solid #28536b;
-}
-
-small, .muted {
-    color: #91b5ca;
-}
-
-h1 {
-    font-size: clamp(32px, 6vw, 58px);
-    margin: 12px 0;
-    letter-spacing: -2px;
-}
-
-h2 {
-    font-weight: 500;
-}
-
-nav, .controls, .stats {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-button, input, select {
-    background: #10283a;
-    color: #e1f5ff;
-    border: 1px solid #37667d;
-    padding: 12px;
-    border-radius: 5px;
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-    transition: 0.2s ease;
-}
-
-button.active, button:hover {
-    border-color: #63eaff;
-    color: #63eaff;
-    box-shadow: 0 0 12px #27d9ff30;
-}
-
-input {
-    flex: 1;
-    min-width: 180px;
-}
-
-
-/* ANIME GRID */
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(
-        auto-fill,
-        minmax(220px, 1fr)
-    );
-    gap: 16px;
-    margin-top: 20px;
-    align-items: start;
-}
-
-.card, .stat {
-    background: #102538c9;
-    border: 1px solid #28536b;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.card {
-    transition: transform 0.2s ease,
-                border-color 0.2s ease;
-}
-
-.card:hover {
-    transform: translateY(-3px);
-    border-color: #63eaff;
-}
-
-
-/* FULL UNCROPPED POSTERS */
-
-.card img {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.poster {
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    display: grid;
-    place-items: center;
-    text-align: center;
-    padding: 12px;
-    color: #77cfe5;
-    font-size: 12px;
-    letter-spacing: 2px;
-    background: linear-gradient(
-        110deg,
-        #102538 20%,
-        #1c4058 45%,
-        #102538 70%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.8s infinite linear;
-}
-
-.poster.unavailable {
-    animation: none;
-    background: #102538;
-}
-
-@keyframes shimmer {
-    from {
-        background-position: 200% 0;
-    }
-    to {
-        background-position: -200% 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .poster {
-        animation: none;
-    }
-
-    .card {
-        transition: none;
-    }
-}
-
-
-/* CARD INFORMATION */
-
-.body {
-    padding: 15px;
-}
-
-.body h3 {
-    margin: 8px 0;
-    font-size: 18px;
-}
-
-.tag {
-    color: #6ceaff;
-    font-size: 13px;
-}
-
-.rating {
-    color: #ffd58a;
-}
-
-p {
-    overflow-wrap: anywhere;
-    line-height: 1.5;
-}
-
-a {
-    color: #6ceaff;
-}
-
-
-/* STATISTICS */
-
-.stat {
-    padding: 18px;
-    flex: 1;
-    min-width: 130px;
-}
-
-.stat strong {
-    display: block;
-    font-size: 30px;
-    color: #6ceaff;
-}
-
-.bar {
-    height: 8px;
-    background: #56d9f5;
-    border-radius: 3px;
-    margin: 8px 0 20px;
-}
-
-
-/* STATUS AND FOOTER */
-
-#status, #artStatus {
-    font-size: 13px;
-    color: #91b5ca;
-}
-
-#artStatus {
-    margin-top: 6px;
-}
-
-footer {
-    padding: 24px;
-    text-align: center;
-    color: #91b5ca;
-}
-
-[hidden] {
-    display: none !important;
-}
-
-
-/* MOBILE SUPPORT */
-
-@media (max-width: 600px) {
-
-    header, main {
-        padding: 14px;
-    }
-
-    .grid {
-        grid-template-columns: repeat(
-            2,
-            minmax(0, 1fr)
-        );
-        gap: 10px;
-    }
-
-    .body {
-        padding: 10px;
-    }
-
-    .body h3 {
-        font-size: 14px;
-    }
-
-    .tag {
-        font-size: 11px;
-    }
-
-    button, input, select {
-        font-size: 12px;
-        padding: 10px;
-    }
-
-    .stat strong {
-        font-size: 24px;
-    }
-
-    .stat {
-        min-width: 90px;
-        padding: 12px;
-    }
-
-}
-
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top right,#12334c,#07121f 60%);color:#e1f5ff;font:16px system-ui;min-height:100vh}
+header,main{max-width:1300px;margin:auto;padding:24px}
+header{border-bottom:1px solid #28536b}
+small,.muted{color:#91b5ca}
+h1{font-size:clamp(32px,6vw,58px);margin:12px 0;letter-spacing:-2px}
+h2{font-weight:500}
+nav,.controls,.stats{display:flex;gap:10px;flex-wrap:wrap}
+button,input,select{background:#10283a;color:#e1f5ff;border:1px solid #37667d;padding:12px;border-radius:5px;font:inherit;max-width:100%}
+button{cursor:pointer;transition:border-color .2s,color .2s}
+button.active,button:hover,button:focus-visible{border-color:#63eaff;color:#63eaff;box-shadow:0 0 12px #27d9ff30}
+button:disabled{opacity:.55;cursor:wait}
+input{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:20px;align-items:start}
+.card,.stat{background:#102538c9;border:1px solid #28536b;border-radius:8px;overflow:hidden;min-width:0}
+.card{transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:#63eaff}
+/* Keep every poster at its own natural aspect ratio: no cropping or bars. */
+.card img{display:block;width:100%;height:auto;aspect-ratio:auto 2/3}
+.poster{width:100%;aspect-ratio:2/3;display:grid;place-items:center;text-align:center;padding:12px;color:#77cfe5;font-size:12px;letter-spacing:1px;background:linear-gradient(145deg,#183c54,#0b1827)}
+.body{padding:15px;overflow-wrap:anywhere}
+.body h3{margin:8px 0;font-size:18px}
+.tag{color:#6ceaff;font-size:13px}
+.rating{color:#ffd58a}
+p{overflow-wrap:anywhere;line-height:1.5;white-space:pre-line}
+a{color:#6ceaff}
+.stat{padding:18px;flex:1;min-width:130px}
+.stat strong{display:block;font-size:30px;color:#6ceaff}
+.bar{height:8px;background:#56d9f5;border-radius:3px;margin:8px 0 20px}
+#status,#artStatus,#extra{font-size:13px;color:#91b5ca}
+#artStatus{margin-top:5px}#extra:not(:empty){margin-top:18px}
+footer{padding:24px;text-align:center;color:#91b5ca;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){header,main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.body{padding:10px}.body h3{font-size:14px}.tag{font-size:11px}button,input,select{font-size:12px;padding:10px}.stat{min-width:90px;padding:12px}.stat strong{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.card,button{transition:none}.card:hover{transform:none}}
 </style>
-
 </head>
-
 <body>
-
 <header>
-
-    <small>◈ ARTO / PERSONAL ANIME DATABASE</small>
-
-    <h1>Arto Anime List</h1>
-
-    <nav id="nav"></nav>
-
+  <small>◈ ARTO / PERSONAL ANIME DATABASE</small>
+  <h1>Arto Anime List</h1>
+  <nav id="nav" aria-label="Website pages"></nav>
 </header>
-
 <main>
-
-    <div id="status" role="status">
-        Connecting to Google Sheets…
-    </div>
-
-    <div id="artStatus" role="status"></div>
-
-    <h2 id="heading"></h2>
-
-    <div id="stats" class="stats"></div>
-
-    <div class="controls" id="controls">
-
-        <input
-            id="search"
-            placeholder="Search anime…"
-            aria-label="Search"
-        >
-
-        <select id="genre" aria-label="Genre"></select>
-
-        <select id="priority" aria-label="Priority"></select>
-
-        <select id="sort" aria-label="Sort">
-
-            <option value="sheet">Sheet order</option>
-
-            <option value="rating">Highest rating</option>
-
-            <option value="title">Title A–Z</option>
-
-        </select>
-
-    </div>
-
-    <div id="grid" class="grid"></div>
-
-    <div id="extra"></div>
-
+  <div id="status" role="status">Connecting to Google Sheets…</div>
+  <div id="artStatus" role="status"></div>
+  <h2 id="heading"></h2>
+  <div id="stats" class="stats"></div>
+  <div class="controls" id="controls" hidden>
+    <input id="search" placeholder="Search anime…" aria-label="Search anime">
+    <select id="genre" aria-label="Genre"></select>
+    <select id="priority" aria-label="Priority"></select>
+    <select id="sort" aria-label="Sort">
+      <option value="sheet">Sheet order</option>
+      <option value="rating">Highest rating</option>
+      <option value="title">Title A–Z</option>
+    </select>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div id="extra"></div>
 </main>
-
-<footer>
-
-    READ ONLY · Data from Google Sheets · Artwork from AniList
-
-</footer>
-
+<footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources</footer>
 <script>
+'use strict';
 
-/* ========================================
-   GOOGLE SHEETS CONFIGURATION
-   ======================================== */
-
-const ID =
-    '10fDap3XoO8Hnq4b0c_UryWwvPbZdYTtMLPtCfO-x564';
-
+// ===========================================================
+// CONFIGURATION — Google Sheet stays the source of truth.
+// ===========================================================
+const ID = '10fDap3XoO8Hnq4b0c_UryWwvPbZdYTtMLPtCfO-x564';
+const SHEET_CACHE = 'arto-sheet-v1:' + ID;
+const COVER_CACHE = 'arto-direct-cover-v1:';
+const SYNC_INTERVAL = 120000;
 const $ = id => document.getElementById(id);
+const pages = ['Home','Animes Done Watching','Watchlist','Recommendations by Friends','Anime Games','Statistics'];
+const clean = s => String(s ?? '').replace(/^[*?]+\s*/, '').trim();
+const normalise = s => clean(s).normalize('NFKC').replace(/[‘’]/g,"'").replace(/\s+/g,' ').toLowerCase();
+const matchText = s => normalise(s).normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,'');
+const isDone = r => normalise(r[4]) === 'done';
+const node = (tag,txt='',cls='') => {const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;};
+const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
+const lookup = obj => new Map(Object.entries(obj).map(([k,v])=>[normalise(k),v]));
+const getStorage = k => {try{return localStorage.getItem(k);}catch{return null;}};
+const putStorage = (k,v) => {try{localStorage.setItem(k,v);}catch{}};
+function validURL(s){try{const u=new URL(String(s||''));return u.protocol==='https:'?u.href:'';}catch{return '';}}
+let rows=[],page='Home',busy=false,hasData=false,sheetRequest=0;
 
-let rows = [];
-let page = 'Home';
-let busy = false;
-
-
-/* ========================================
-   WEBSITE PAGES
-   ======================================== */
-
-const pages = [
-    'Home',
-    'Animes Done Watching',
-    'Watchlist',
-    'Recommendations by Friends',
-    'Anime Games',
-    'Statistics'
-];
-
-const pageTitles = {
-    'Home': "Arto's Favourite Animes",
-    'Animes Done Watching': 'Animes Done Watching',
-    'Watchlist': 'Watchlist',
-    'Recommendations by Friends': 'Recommendations by Friends',
-    'Anime Games': 'Anime Games',
-    'Statistics': 'Statistics'
+// ===========================================================
+// DIRECT POSTER URLS — no anime API search for these titles.
+// Compact MyAnimeList paths below come from the individual title
+// records in https://github.com/meesvandongen/anime-dataset
+// (data/anime/<MAL ID>.json). Other URLs are linked poster URLs
+// from title pages on TheAnimeList and NIPANIPA. Image rights
+// remain with the respective owners. Links can change upstream.
+// ===========================================================
+const MAL = path => 'https://cdn.myanimelist.net/images/anime/' + path;
+const ANI = path => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/' + path;
+const directPosters = {
+  'Attack on Titan': MAL('10/47347.jpg'), // MAL 16498
+  '86: EIGHTY-SIX': MAL('1987/117507.jpg'), // 41457
+  'Cyberpunk: Edgerunners': MAL('1818/126435.jpg'), // 42310
+  'Sword Art Online': MAL('11/39717.jpg'), // 11757
+  'Sword Art Online II': MAL('1223/121999.jpg'), // 21881
+  'Sword Art Online Movie: Ordinal Scale': MAL('1557/123313.jpg'), // 31765
+  'Sword Art Online: Alicization': MAL('1993/93837.jpg'), // 36474
+  'Sword Art Online Progressive: Aria of a Starless Night': MAL('1590/116274.jpg'), // 42916
+  'Sword Art Online Progressive: Scherzo of Deep Night': MAL('1656/126446.jpg'), // 50275
+  'Sword Art Online: Alicization - War of Underworld': MAL('1630/103417.jpg'), // 39597
+  'Sword Art Online: Alicization - War of Underworld Part 2': MAL('1438/105106.jpg'), // 40540
+  'The Ramparts of Ice': ANI('large/bx186497-uwPrNPphXvjP.jpg'),
+  'The Ramparts of Ice Season 2': ANI('large/bx213805-Nokui3uWlIlw.png'),
+  'Blue Box': MAL('1341/145349.jpg'), // 57181
+  'Blue Box Season 2': ANI('large/bx189123-0secXELIhkIW.jpg'),
+  'Violet Evergarden': MAL('1795/95088.webp'), // 33352
+  'MF Ghost': MAL('1249/132348.jpg'), // 50695
+  'Your Lie In April': MAL('1405/143284.jpg'), // 23273
+  'Suzume': MAL('1598/128450.webp'), // 50594
+  'Rising of Shield Hero': MAL('1490/101365.jpg'), // 35790
+  'Rising of Shield Hero Season 2': MAL('1143/121873.jpg'), // 40356
+  'Alya Sometimes Hides Her Feelings in Russian': MAL('1596/152806.jpg'), // 54744
+  'Alya Sometimes Hides Her Feelings in Russian Season 2': ANI('large/bx181641-4BnzXGnA7CJL.jpg'),
+  'The Dangers in my Heart': MAL('1545/133887.webp'), // 52578
+  'The Dangers in my Heart Season 3': ANI('medium/bx209247-PAwWUmhyvBuJ.jpg'),
+  'Call of the Night': MAL('1045/123711.jpg'), // 50346
+  'Horimiya': MAL('1695/111486.jpg'), // 42897
+  'Your Name.': MAL('5/87048.jpg'), // 32281
+  'A Silent Voice': MAL('1122/96435.jpg'), // 28851
+  'Weathering With You': MAL('1880/101146.jpg'), // 38826
+  'I Want To Eat Your Pancreas': MAL('1768/93291.jpg'), // 36098
+  'Josee, the Tiger and the Fish': MAL('1714/108892.webp'), // 40787
+  'The Fragrant Flower Blooms with Dignity': MAL('1744/150433.webp'), // 59845
+  'Love Unseen Beneath the Clear Night Sky': MAL('1145/158339.jpg'), // 62936
+  'The Cold Sato-san is Only Sweet to Me': ANI('large/bx209502-C81oN8M4Smlo.jpg'),
+  'Witch on the Holy Night': ANI('large/bx143103-vvsaIpZPpIuE.png'),
+  'Oh Boy, Was I Wrong About Her': MAL('1352/158564.jpg'), // 56735
+  'I Made Friends with the Second Prettiest Girl in my Class': MAL('1423/155713.jpg'), // 56734
+  'The Tunnel to Summer, the Exit of Goodbyes': MAL('1462/125397.webp'), // 50593
+  'DemVAMPS': 'https://cdn.nipanipa.com/media/aae6d7655b5e31b15e07c37cdcf0833b-t.webp',
+  'Firefly Wedding': ANI('large/bx205909-DM0fAzNQulod.jpg'),
+  'Chitose is in the Ramune Bottle': MAL('1015/151233.jpg'), // 59517
+  'Love, Chunibyo & Other Delusions': MAL('1905/142840.jpg'), // 14741
+  'Spice and Wolf': MAL('1059/142414.jpg'), // 51122 (2024 adaptation)
+  'The Girl I Like Forgot Her Glasses': ANI('large/bx160188-4RvYLaru3vKj.jpg'),
+  'Now That We Draw': ANI('large/bx202564-gLnCiyS8vHsB.jpg'),
+  'The Garden of Words': MAL('1597/112995.jpg'), // 16782
+  '5 Centimeters per Second': MAL('1410/112994.webp'), // 1689
+  'The Girl Who Leapt Through Time': MAL('1/2432.webp'), // 2236
+  "My Stepmom's Daughter Is My Ex": MAL('1708/123281.jpg'), // 49470
+  'Can a Boy-Girl Friendship Survive': MAL('1429/150067.jpg'), // 52709
+  'The Case Study of Vanitas': MAL('1401/118483.jpg'), // 48580
+  'I Want to Love You Till Your Dying Day': MAL('1096/158712.jpg'), // 61126
+  'Tomo-chan is a Girl!': MAL('1444/131828.jpg'), // 52305
+  'Golden Time': MAL('12/52091.webp'), // 17895
+  'The Angel Next Door Spoils Me Rotten': MAL('1240/133638.jpg'), // 50739
+  'You and I Are Polar Opposites': ANI('large/bx184951-s8Lg2muPBhdX.jpg'),
+  'Guilty Crown': MAL('1566/133912.jpg'), // 10793
+  'Pseudo Harem': MAL('1607/143547.jpg'), // 54968
+  'Summoned to Another World for a Second Time': MAL('1387/134151.jpg'), // 50220
+  'Our Dating Story: The Experienced You and The Inexperienced Me': MAL('1848/140019.jpg'), // 52990
+  'Tsukigakirei': MAL('2/85592.jpg'), // 34822
+  'Even a Replica Can Fall in Love': MAL('1148/155671.jpg'), // 61013
+  "The Guy She Was Interested In Wasn't a Guy At All": ANI('large/bx186822-9zsR5NtOP0yJ.jpg'),
+  "Shikimori's Not Just a Cutie": MAL('1995/121695.jpg'), // 45613
+  'Fruits Basket': MAL('1447/99827.jpg'), // 38680 (2019 adaptation)
+  'Kaiju No. 8': MAL('1370/140362.jpg'), // 52588
+  "Frieren: Beyond Journey's End": MAL('1015/138006.jpg'), // 52991
+  'My Dress-Up Darling': MAL('1179/119897.jpg'), // 48736
+  'Fullmetal Alchemist: Brotherhood': MAL('1208/94745.webp'), // 5114
+  'Made in Abyss': MAL('6/86733.jpg'), // 34599
+  'Parasyte: The Maxim': MAL('3/73178.jpg'), // 22535
+  'Steins;Gate': MAL('1935/127974.jpg'), // 9253
+  'Erased': MAL('10/77957.jpg'), // 31043
+  'Heavenly Delusion': MAL('1121/133132.jpg'), // 53393
+  "Hell's Paradise": MAL('1075/131925.jpg'), // 46569
+  'Gachiakuta': MAL('1682/150432.jpg'), // 59062
+  'Lord of Mysteries': MAL('1952/149229.webp'), // 49818
+  'Akudama Drive': MAL('1468/109172.jpg'), // 41433
+  'Tokyo Ghoul': MAL('1498/134443.jpg'), // 22319
+  'Ninja Kamui': MAL('1142/141351.jpg'), // 56285
+  'Bungo Stray Dogs': MAL('3/79409.jpg'), // 31478
+  'Kabaneri of the Iron Fortress': MAL('12/79164.webp') // 28623
 };
 
-
-/* ========================================
-   HELPER FUNCTIONS
-   ======================================== */
-
-const clean = s =>
-    String(s || '')
-        .replace(/^[*?]+\s*/, '')
-        .trim();
-
-const normalise = s =>
-    clean(s)
-        .replace(/[’‘]/g, "'")
-        .replace(/\s+/g, ' ')
-        .toLowerCase();
-
-const isDone = r =>
-    String(r[4] || '')
-        .trim()
-        .toLowerCase() === 'done';
-
-const sleep = ms =>
-    new Promise(resolve => setTimeout(resolve, ms));
-
-const node = (tag, txt, cls) => {
-
-    let e = document.createElement(tag);
-
-    e.textContent = txt ?? '';
-
-    if (cls) e.className = cls;
-
-    return e;
-
-};
-
-const score = s => {
-
-    let a = String(s).match(
-        /(?:^|:)\s*(\d+(?:\.\d+)?)/g
-    );
-
-    return a
-        ? a.map(x => Number(x.replace(':', '')))
-            .reduce((a, b) => a + b, 0) / a.length
-        : null;
-
-};
-
-
-/* ========================================
-   ALL ANIME TITLE ALIASES
-   ======================================== */
-
-const aliases = {
-
-    // FAVOURITE ANIMES
-
-    'AOT': 'Shingeki no Kyojin',
-
-    '86': '86',
-
-    'SAO': 'Sword Art Online',
-
-    'CPER': 'Cyberpunk: Edgerunners',
-
-    'The Ramparts of Ice': 'Koori no Jouheki',
-
-    'Blue Box': 'Ao no Hako',
-
-    'Violet Evergarden': 'Violet Evergarden',
-
-
-    // COMPLETED ANIMES
-
-    'MF Ghost': 'MF Ghost',
-
-    'Cyberpunk: Edgerunners': 'Cyberpunk: Edgerunners',
-
-    '86: EIGHTY-SIX': '86',
-
-    'Your Lie In April': 'Shigatsu wa Kimi no Uso',
-
-    'Attack on Titan': 'Shingeki no Kyojin',
-
-    'Suzume': 'Suzume no Tojimari',
-
-    'Rising of Shield Hero': 'Tate no Yuusha no Nariagari',
-
-    'Alya Sometimes Hides Her Feelings in Russian':
-        'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san',
-
-    'The Dangers in my Heart':
-        'Boku no Kokoro no Yabai Yatsu',
-
-    'Call of the Night': 'Yofukashi no Uta',
-
-    'Horimiya': 'Horimiya',
-
-    'Your Name.': 'Kimi no Na wa.',
-
-    'Your Name': 'Kimi no Na wa.',
-
-    'A Silent Voice': 'Koe no Katachi',
-
-    'Weathering With You': 'Tenki no Ko',
-
-    'I Want To Eat Your Pancreas':
-        'Kimi no Suizou wo Tabetai',
-
-    'Josee, the Tiger and the Fish':
-        'Josee to Tora to Sakana-tachi',
-
-    'The Fragrant Flower Blooms with Dignity':
-        'Kaoru Hana wa Rin to Saku',
-
-
-    // SWORD ART ONLINE
-
-    'Sword Art Online': 'Sword Art Online',
-
-    'Sword Art Online Aincrad Arc':
-        'Sword Art Online',
-
-    'Sword Art Online Fairy Dance Arc':
-        'Sword Art Online',
-
-    'Sword Art Online Phantom Bullet Arc':
-        'Sword Art Online II',
-
-    'Sword Art Online Calibur Arc':
-        'Sword Art Online II',
-
-    "Sword Art Online Mother's Rosario Arc":
-        'Sword Art Online II',
-
-    'Sword Art Online Ordinal Scale':
-        'Sword Art Online: Ordinal Scale',
-
-    'Sword Art Online Aria of a Starless Night':
-        'Sword Art Online: Progressive - Hoshi Naki Yoru no Aria',
-
-    'Sword Art Online Scherzo of Deep Night':
-        'Sword Art Online: Progressive - Kuraki Yuuyami no Scherzo',
-
-    'Sword Art Online Project Alicization Arc':
-        'Sword Art Online: Alicization',
-
-    'Sword Art Online Alicization Arc':
-        'Sword Art Online: Alicization',
-
-    'Sword Art Online War of Underworld Arc':
-        'Sword Art Online: Alicization - War of Underworld',
-
-    'Sword Art Online War of Underworld Part 2':
-        'Sword Art Online: Alicization - War of Underworld Part 2',
-
-
-    // ONGOING AND ON-PAUSE
-
-    'Love Unseen Beneath the Clear Night Sky':
-        'Toumei na Yoru ni Kakeru Kimi to, Me ni Mienai Koi wo Shita.',
-
-    "Devil's Crest": "Devil's Crest",
-
-
-    // NEXT AND VERY HIGH PRIORITY
-
-    'The Cold Sato-san is Only Sweet to Me':
-        'Shio Taiou no Satou-san ga Ore ni dake Amai',
-
-    'Witch on the Holy Night':
-        'Mahoutsukai no Yoru',
-
-    'To You in the Beyond':
-        'To You in the Beyond',
-
-    'Oh Boy, Was I Wrong About Her':
-        'Oh Boy, Was I Wrong About Her',
-
-    'Are You a Jirai Girl, Chihara-san?':
-        'Jirai nan desu ka? Chihara-san',
-
-    'I Made Friends with the Second Prettiest Girl in my Class':
-        'Class de 2-banme ni Kawaii Onnanoko to Tomodachi ni Natta',
-
-    'The Tunnel to Summer, the Exit of Goodbyes':
-        'Natsu e no Tunnel, Sayonara no Deguchi',
-
-    'DemVAMPS': 'DemVAMPS',
-
-    'Firefly Wedding': 'Hotaru no Yomeiri',
-
-    'Chitose is in the Ramune Bottle':
-        'Chitose-kun wa Ramune Bin no Naka',
-
-    'Love, Chunibyo & Other Delusions':
-        'Chuunibyou demo Koi ga Shitai!',
-
-    'Spice and Wolf':
-        'Ookami to Koushinryou: Merchant Meets the Wise Wolf',
-
-    'The Girl I Like Forgot Her Glasses':
-        'Suki na Ko ga Megane wo Wasureta',
-
-
-    // HIGH PRIORITY
-
-    'Now That We Draw': 'Kakunaru Ue wa',
-
-    'The Garden of Words': 'Kotonoha no Niwa',
-
-    '5 Centimeters per Second':
-        'Byousoku 5 Centimeter',
-
-    'The Girl Who Leapt Through Time':
-        'Toki wo Kakeru Shoujo',
-
-    "My Stepmom's Daughter Is My Ex":
-        'Mamahaha no Tsurego ga Moto Kano datta',
-
-    'Can a Boy-Girl Friendship Survive':
-        'Danjo no Yuujou wa Seiritsu suru? (Iya, Shinai!!)',
-
-    'The Case Study of Vanitas':
-        'Vanitas no Carte',
-
-    'I Want to Love You Till Your Dying Day':
-        'Kimi ga Shinu made Koi wo Shitai',
-
-    'Tomo-chan is a Girl!':
-        'Tomo-chan wa Onnanoko!',
-
-    'Golden Time': 'Golden Time',
-
-
-    // MEDIUM PRIORITY
-
-    'The Angel Next Door Spoils Me Rotten':
-        'Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken',
-
-    'Isshiki-san wa Koi wo Shiritai':
-        'Isshiki-san wa Koi wo Shiritai',
-
-    'You and I Are Polar Opposites':
-        'Seihantai na Kimi to Boku',
-
-    'Guilty Crown': 'Guilty Crown',
-
-    'Pseudo Harem(this is NOT a harem anime(i think...?))':
-        'Giji Harem',
-
-    'Pseudo Harem': 'Giji Harem',
-
-    'KAIJU GIRL CARAMELISE':
-        'Otome Kaijuu Caramelise',
-
-    'Summoned to Another World for a Second Time':
-        'Isekai Shoukan wa Nidome desu',
-
-    'Our Dating Story: The Experienced You and The Inexperienced Me':
-        'Keikenzumi na Kimi to, Keiken Zero na Ore ga, Otsukiai suru Hanashi.',
-
-    'Tsukigakirei': 'Tsuki ga Kirei',
-
-    'Even a Replica Can Fall in Love':
-        'Replica datte, Koi wo Suru.',
-
-
-    // LOW AND VERY LOW PRIORITY
-
-    "The Guy She Was Interested In Wasn't a Guy At All":
-        'Ki ni Natteru Hito ga Otoko Janakatta',
-
-    "Shikimori's Not Just a Cutie":
-        'Kawaii dake ja Nai Shikimori-san',
-
-    'Fruits Basket': 'Fruits Basket (2019)',
-
-    'Kaiju No. 8': 'Kaijuu 8-gou',
-
-    'My Awkward Senpai': 'Bukiyou na Senpai.',
-
-    "Frieren: Beyond Journey's End":
-        'Sousou no Frieren',
-
-    'My Dress-Up Darling':
-        'Sono Bisque Doll wa Koi wo Suru',
-
-
-    // RECOMMENDATIONS BY FRIENDS
-
-    'Fullmetal Alchemist: Brotherhood':
-        'Hagane no Renkinjutsushi: FULLMETAL ALCHEMIST',
-
-    'Made in Abyss': 'Made in Abyss',
-
-    'Parasyte: The Maxim':
-        'Kiseijuu: Sei no Kakuritsu',
-
-    'Steins;Gate': 'Steins;Gate',
-
-    'Erased': 'Boku dake ga Inai Machi',
-
-    'Heavenly Delusion': 'Tengoku Daimakyou',
-
-    "Hell's Paradise": 'Jigokuraku',
-
-    'Gachiakuta': 'Gachiakuta',
-
-    'Lord of Mysteries': 'Guimi Zhi Zhu',
-
-    'Akudama Drive': 'Akudama Drive',
-
-    'Tokyo Ghoul': 'Tokyo Ghoul',
-
-    'Ninja Kamui': 'Ninja Kamui',
-
-    'Bungo Stray Dogs': 'Bungou Stray Dogs',
-
-    'Kabaneri of the Iron Fortress':
-        'Koutetsujou no Kabaneri',
-
-    'False Memories': 'False Memories'
-
-};
-
-
-/* ========================================
-   SEASON-SPECIFIC ALIASES
-   ======================================== */
-
-const seasonAliases = {
-
-    'Blue Box|Season 1':
-        'Ao no Hako',
-
-    'Blue Box|Season 2':
-        'Ao no Hako 2nd Season',
-
-    'Blue Box|Season 2(Airing)':
-        'Ao no Hako 2nd Season',
-
-    'The Ramparts of Ice|Season 1 Only':
-        'Koori no Jouheki',
-
-    'The Ramparts of Ice|Season 2(Airing)':
-        'Koori no Jouheki 2nd Season',
-
-    'Alya Sometimes Hides Her Feelings in Russian|Season 1':
-        'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san',
-
-    'Alya Sometimes Hides Her Feelings in Russian|Season 2(Not Out Yet)':
-        'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san 2nd Season',
-
-    'The Dangers in my Heart|Season 1 & 2':
-        'Boku no Kokoro no Yabai Yatsu',
-
-    'The Dangers in my Heart|Season 3(Not Out Yet)':
-        'Boku no Kokoro no Yabai Yatsu 3rd Season',
-
-    'Rising of Shield Hero|Season 1':
-        'Tate no Yuusha no Nariagari',
-
-    'Rising of Shield Hero|Season 2 Onwards':
-        'Tate no Yuusha no Nariagari Season 2',
-
-    'Sword Art Online|Aincrad(SAO)':
-        'Sword Art Online',
-
-    'Sword Art Online|Fairy Dance(ALO)':
-        'Sword Art Online',
-
-    'Sword Art Online|Phantom Bullet(GGO)':
-        'Sword Art Online II',
-
-    'Sword Art Online|Calibur(ALO)':
-        'Sword Art Online II',
-
-    "Sword Art Online|Mother's Rosario(ALO)":
-        'Sword Art Online II',
-
-    'Sword Art Online|Ordinal Scale(IRL)':
-        'Sword Art Online: Ordinal Scale',
-
-    'Sword Art Online|Project Alicization(RATH)':
-        'Sword Art Online: Alicization',
-
-    'Sword Art Online|Aria of a Starless Night(SAO)':
-        'Sword Art Online: Progressive - Hoshi Naki Yoru no Aria',
-
-    'Sword Art Online|Scherzo of Deep Night(SAO)':
-        'Sword Art Online: Progressive - Kuraki Yuuyami no Scherzo'
-
-};
-
-
-/* ========================================
-   OPTIONAL CUSTOM POSTERS
-   ======================================== */
-
+// Optional: paste an HTTPS image URL here for unique arc artwork.
+// A title|arc key overrides only that arc, not other SAO entries.
 const customPosters = {
-
-    'Sword Art Online Aincrad Arc': '',
-
-    'Sword Art Online Fairy Dance Arc': '',
-
-    'Sword Art Online Phantom Bullet Arc': '',
-
-    'Sword Art Online Calibur Arc': '',
-
-    "Sword Art Online Mother's Rosario Arc": '',
-
-    'Sword Art Online Ordinal Scale': '',
-
-    'Sword Art Online Project Alicization Arc': '',
-
-    'Sword Art Online Aria of a Starless Night': '',
-
-    'Sword Art Online Scherzo of Deep Night': '',
-
-    'Sword Art Online War of Underworld Arc': '',
-
-    'DemVAMPS': '',
-
-    'False Memories': ''
-
+  'Sword Art Online|Aincrad(SAO)': '',
+  'Sword Art Online|Fairy Dance(ALO)': '',
+  'Sword Art Online|Phantom Bullet(GGO)': '',
+  'Sword Art Online|Calibur(ALO)': '',
+  "Sword Art Online|Mother's Rosario(ALO)": '',
+  'False Memories': ''
 };
 
+// ===========================================================
+// TITLE / SEASON ALIASES — display names in the sheet never change.
+// ===========================================================
+const aliases = {
+  'AOT':'Attack on Titan','Shingeki no Kyojin':'Attack on Titan',
+  '86':'86: EIGHTY-SIX','86 Eighty-Six':'86: EIGHTY-SIX',
+  'SAO':'Sword Art Online','CPER':'Cyberpunk: Edgerunners',
+  'The Rising of the Shield Hero':'Rising of Shield Hero',
+  'Your Name':'Your Name.','Kimi no Na wa.':'Your Name.',
+  'Ao no Hako':'Blue Box','Koori no Jouheki':'The Ramparts of Ice',
+  'Boku no Kokoro no Yabai Yatsu':'The Dangers in my Heart',
+  'Sword Art Online Aincrad Arc':'Sword Art Online',
+  'Sword Art Online Fairy Dance Arc':'Sword Art Online',
+  'Sword Art Online Phantom Bullet Arc':'Sword Art Online II',
+  'Sword Art Online Calibur Arc':'Sword Art Online II',
+  "Sword Art Online Mother's Rosario Arc":'Sword Art Online II',
+  'Sword Art Online Ordinal Scale':'Sword Art Online Movie: Ordinal Scale',
+  'Sword Art Online the Movie: Ordinal Scale':'Sword Art Online Movie: Ordinal Scale',
+  'Sword Art Online Project Alicization Arc':'Sword Art Online: Alicization',
+  'Sword Art Online Alicization Arc':'Sword Art Online: Alicization',
+  'Sword Art Online Aria of a Starless Night':'Sword Art Online Progressive: Aria of a Starless Night',
+  'Sword Art Online Scherzo of Deep Night':'Sword Art Online Progressive: Scherzo of Deep Night',
+  'Sword Art Online War of Underworld Arc':'Sword Art Online: Alicization - War of Underworld',
+  'Sword Art Online War of Underworld Part 2':'Sword Art Online: Alicization - War of Underworld Part 2',
+  'Pseudo Harem(this is NOT a harem anime(i think...?))':'Pseudo Harem',
+  'Giji Harem':'Pseudo Harem','Fruits Basket (2019)':'Fruits Basket'
+};
 
-/* ========================================
-   NORMALISED TITLE LOOKUPS
-   ======================================== */
+// Alternative names for exact-match fallback searches (not used by
+// the direct URLs unless an image fails to load).
+const searchAliases = {
+  '86: EIGHTY-SIX':'86',
+  'Rising of Shield Hero':'Tate no Yuusha no Nariagari',
+  'Rising of Shield Hero Season 2':'Tate no Yuusha no Nariagari Season 2',
+  'The Ramparts of Ice':'Koori no Jouheki',
+  'The Ramparts of Ice Season 2':'Koori no Jouheki 2nd Season',
+  'Blue Box':'Ao no Hako','Blue Box Season 2':'Ao no Hako Season 2',
+  'Alya Sometimes Hides Her Feelings in Russian':'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san',
+  'Alya Sometimes Hides Her Feelings in Russian Season 2':'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san Season 2',
+  'The Dangers in my Heart':'Boku no Kokoro no Yabai Yatsu',
+  'The Dangers in my Heart Season 3':'Boku no Kokoro no Yabai Yatsu 3rd Season',
+  'Sword Art Online Progressive: Aria of a Starless Night':'Sword Art Online: Progressive Movie - Hoshi Naki Yoru no Aria',
+  'Sword Art Online Progressive: Scherzo of Deep Night':'Sword Art Online: Progressive Movie - Kuraki Yuuyami no Scherzo',
+  'Sword Art Online: Alicization - War of Underworld Part 2':'Sword Art Online: Alicization - War of Underworld 2nd Season',
+  "Devil's Crest":"Demons' Crest",
+  'The Cold Sato-san is Only Sweet to Me':'Shio Taiou no Satou-san ga Ore ni dake Amai',
+  'To You in the Beyond':'Doko yori mo Tooi Basho ni Iru Kimi e',
+  'Are You a Jirai Girl, Chihara-san?':'Jirai nan desu ka? Chihara-san',
+  'Witch on the Holy Night':'Mahoutsukai no Yoru',
+  'Now That We Draw':'Kakunaru Ue wa',
+  'Isshiki-san wa Koi wo Shiritai':'Isshiki-san wa Koi wo Shiritai.',
+  'KAIJU GIRL CARAMELISE':'Otome Kaijuu Carameliser',
+  'My Awkward Senpai':'Bukiyou na Senpai.',
+  'Spice and Wolf':'Ookami to Koushinryou: Merchant Meets the Wise Wolf',
+  'Fruits Basket':'Fruits Basket 1st Season',
+  'Can a Boy-Girl Friendship Survive':'Danjo no Yuujou wa Seiritsu suru? (Iya, Shinai!!)'
+};
+const aliasLookup=lookup(aliases),searchLookup=lookup(searchAliases),directLookup=lookup(directPosters),customLookup=lookup(customPosters);
 
-const aliasLookup = new Map(
-    Object.entries(aliases).map(
-        ([key, value]) => [
-            normalise(key),
-            value
-        ]
-    )
-);
-
-const seasonLookup = new Map(
-    Object.entries(seasonAliases).map(
-        ([key, value]) => [
-            normalise(key),
-            value
-        ]
-    )
-);
-
-const customLookup = new Map(
-    Object.entries(customPosters).map(
-        ([key, value]) => [
-            normalise(key),
-            value
-        ]
-    )
-);
-
-
-/* ========================================
-   HIGH-SPEED ARTWORK CONFIGURATION
-   ======================================== */
-
-const BATCH_SIZE = 10;
-
-const BATCH_DELAY = 500;
-
-const CACHE_PREFIX = 'arto-cover-fast-v1:';
-
-const CACHE_DURATION =
-    30 * 24 * 60 * 60 * 1000;
-
-const covers = new Map();
-
-const pending = new Map();
-
-const activeRequests = new Map();
-
-const failedUntil = new Map();
-
-let working = false;
-
-let pumpTimer = null;
-
-
-/* ========================================
-   RESOLVE ANIME ARTWORK TITLE
-   ======================================== */
-
-function resolveArtwork(title, season = '') {
-
-    let original = clean(title);
-
-    let seasonKey =
-        original + '|' + String(season).trim();
-
-    let custom =
-        customLookup.get(normalise(seasonKey)) ||
-        customLookup.get(normalise(original));
-
-    let key =
-        seasonLookup.get(normalise(seasonKey)) ||
-        aliasLookup.get(normalise(original)) ||
-        original;
-
-    return {
-        key,
-        custom,
-        original
-    };
-
+function resolveArtwork(title,season='',override=''){
+  const raw=clean(title), rawSeason=String(season||'').trim();
+  let key=aliasLookup.get(normalise(raw))||raw;
+  const t=normalise(key), s=normalise(rawSeason);
+  const seasonNo=s.match(/^season\s*(\d+)/i);
+  // Combined seasons get the first season's poster, not a guessed sequel.
+  if(t==='sword art online'){
+    if(/war of underworld/.test(s)) key='Sword Art Online: Alicization - War of Underworld'+(/part\s*2|2nd season/.test(s)?' Part 2':'');
+    else if(/ordinal scale/.test(s))key='Sword Art Online Movie: Ordinal Scale';
+    else if(/aria of a starless night/.test(s))key='Sword Art Online Progressive: Aria of a Starless Night';
+    else if(/scherzo of deep night/.test(s))key='Sword Art Online Progressive: Scherzo of Deep Night';
+    else if(/alicization/.test(s))key='Sword Art Online: Alicization';
+    else if(/phantom bullet|calibur|mother.?s rosario/.test(s)||seasonNo?.[1]==='2')key='Sword Art Online II';
+    else if(seasonNo?.[1]==='3')key='Sword Art Online: Alicization';
+  }else if(seasonNo&&Number(seasonNo[1])>1&&!/\b(?:season\s*\d+|\d+(?:st|nd|rd|th)\s+season)\b/i.test(key)){
+    key += ' Season '+Number(seasonNo[1]);
+  }
+  const custom=validURL(override)||validURL(customLookup.get(normalise(raw+'|'+rawSeason)))||validURL(customLookup.get(normalise(raw)))||validURL(customLookup.get(normalise(key)));
+  return {key,query:searchLookup.get(normalise(key))||key,custom,direct:directLookup.get(normalise(key))||''};
 }
 
-
-/* ========================================
-   INSTANT CACHE RETRIEVAL
-   ======================================== */
-
-function getCached(key) {
-
-    if (covers.has(key)) {
-
-        return covers.get(key);
-
-    }
-
-    try {
-
-        let saved = localStorage.getItem(
-            CACHE_PREFIX + key
-        );
-
-        if (saved) {
-
-            let data = JSON.parse(saved);
-
-            if (
-                data.url &&
-                Date.now() - data.time < CACHE_DURATION
-            ) {
-
-                covers.set(key, data.url);
-
-                return data.url;
-
-            }
-
-            localStorage.removeItem(
-                CACHE_PREFIX + key
-            );
-
-        }
-
-        // REUSE POSTERS FROM PREVIOUS WEBSITE VERSION
-
-        let previous = localStorage.getItem(
-            'arto-cover-v3:' + key
-        );
-
-        if (previous) {
-
-            saveCached(key, previous);
-
-            return previous;
-
-        }
-
-    } catch {}
-
-    return null;
-
+// ===========================================================
+// POSTER ENGINE — direct image requests, native browser caching.
+// Only missing posters use Jikan (unofficial MAL API). Only when
+// near the viewport. No AniList GraphQL, batches or preloading of
+// other pages, no delay on direct or cached images.
+// ===========================================================
+const found=new Map(),failed=new Map(),pending=new Map(),inFlight=new Map();
+const observed=new WeakMap();
+let running=false,ratePause=0,nextRequest=0;
+const CACHE_TTL=30*24*60*60*1000;
+function cached(key){
+  const k=normalise(key),mem=found.get(k);
+  if(mem&&Date.now()-mem.time<CACHE_TTL)return mem.url;
+  try{const v=JSON.parse(getStorage(COVER_CACHE+k)||'null');if(v&&Date.now()-v.time<CACHE_TTL&&validURL(v.url)){found.set(k,v);return v.url;}}catch{}
+  return '';
 }
-
-
-function saveCached(key, url) {
-
-    if (!url) return;
-
-    covers.set(key, url);
-
-    try {
-
-        localStorage.setItem(
-
-            CACHE_PREFIX + key,
-
-            JSON.stringify({
-                url,
-                time: Date.now()
-            })
-
-        );
-
-    } catch {}
-
+function saveCover(key,url){const v={url,time:Date.now()};found.set(normalise(key),v);putStorage(COVER_CACHE+normalise(key),JSON.stringify(v));}
+function unavailable(el,text='◈ ARTWORK UNAVAILABLE'){if(el?.isConnected)el.textContent=text;}
+function showImage(el,url,info,index,onFailure){
+  if(!el.isConnected)return;
+  const img=document.createElement('img');
+  img.alt=el.dataset.title+' cover';
+  img.width=200;img.height=300; // Reserve space until natural proportions are known.
+  // Eager for the first row or two; lazy below the fold.
+  img.loading=index<6?'eager':'lazy';
+  img.decoding='async';
+  if(index<3)img.fetchPriority='high';
+  img.referrerPolicy='no-referrer';
+  img.onerror=()=>{if(!img.isConnected)return;img.replaceWith(el);onFailure?.();};
+  img.src=url;
+  el.replaceWith(img);
 }
-
-
-/* ========================================
-   DISPLAY POSTER
-   ======================================== */
-
-function apply(el, url) {
-
-    if (!el || !el.isConnected) return;
-
-    if (!url) {
-
-        el.textContent = '◈ ARTWORK UNAVAILABLE';
-
-        el.classList.add('unavailable');
-
-        return;
-
-    }
-
-    let im = document.createElement('img');
-
-    im.alt = el.dataset.title + ' cover';
-
-    im.loading = 'lazy';
-
-    im.decoding = 'async';
-
-    im.onerror = () => {
-
-        el.textContent = '◈ ARTWORK UNAVAILABLE';
-
-        el.classList.add('unavailable');
-
-        im.replaceWith(el);
-
-    };
-
-    im.src = url;
-
-    el.replaceWith(im);
-
+function showFallback(el,info,index,url){
+  if(!url){unavailable(el);return;}
+  showImage(el,url,info,index,()=>unavailable(el));
 }
-
-
-/* ========================================
-   ARTWORK STATUS
-   ======================================== */
-
-function updateArtworkStatus() {
-
-    let count =
-        pending.size + activeRequests.size;
-
-    $('artStatus').textContent = count
-        ? '◈ Loading artwork · ' + count + ' remaining'
-        : '';
-
-}
-
-
-/* ========================================
-   REQUEST ARTWORK WITHOUT DUPLICATES
-   ======================================== */
-
-function requestArtwork(
-    title,
-    season = '',
-    el = null,
-    priority = false
-) {
-
-    let { key, custom, original } =
-        resolveArtwork(title, season);
-
-    if (!key) return;
-
-    // CUSTOM POSTER: INSTANT
-
-    if (custom) {
-
-        apply(el, custom);
-
-        return;
-
-    }
-
-    // CACHED POSTER: INSTANT
-
-    let cached = getCached(key);
-
-    if (cached) {
-
-        apply(el, cached);
-
-        return;
-
-    }
-
-    // TEMPORARY FAILURE CACHE
-
-    if (
-        failedUntil.has(key) &&
-        failedUntil.get(key) > Date.now()
-    ) {
-
-        apply(el, null);
-
-        return;
-
-    }
-
-    // JOIN EXISTING REQUEST
-
-    let existing =
-        activeRequests.get(key) ||
-        pending.get(key);
-
-    if (existing) {
-
-        if (el) existing.elements.add(el);
-
-        if (priority) existing.priority = true;
-
-        return;
-
-    }
-
-    // ADD NEW REQUEST
-
-    pending.set(key, {
-
-        key,
-
-        original,
-
-        priority,
-
-        elements: new Set(el ? [el] : []),
-
-        retries: 0
-
+function cover(title,el,season,override,index){
+  const info=resolveArtwork(title,season,override);
+  const saved=cached(info.key);
+  // Custom > direct > cached fallback. Direct images never enter a queue.
+  const url=info.custom||info.direct||saved;
+  if(url){
+    showImage(el,url,info,index,()=>{
+      if(info.custom){unavailable(el,'◈ CUSTOM ARTWORK UNAVAILABLE');return;}
+      if(saved&&saved!==url){showFallback(el,info,index,saved);return;}
+      observeMissing(el,info,index,url);
     });
-
-    updateArtworkStatus();
-
-    schedulePump();
-
+  }else observeMissing(el,info,index,'');
+}
+const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);const data=observed.get(entry.target);if(data)enqueue(entry.target,data);}
+},{rootMargin:'300px'}):null;
+function observeMissing(el,info,index,skip){
+  if(!el.isConnected)return;
+  el.textContent='◈ ARTWORK PENDING';
+  const data={info,index,skip};
+  if(observer){observed.set(el,data);observer.observe(el);}else enqueue(el,data);
+}
+function artStatus(){const n=pending.size+inFlight.size;$('artStatus').textContent=n?(Date.now()<ratePause?'◈ Missing artwork lookup temporarily paused':'◈ Looking up '+n+' missing poster'+(n===1?'':'s')):'';}
+function enqueue(el,data){
+  if(!el.isConnected)return;
+  const {info,index,skip}=data,k=normalise(info.key),saved=cached(info.key);
+  if(saved&&saved!==skip){showFallback(el,info,index,saved);return;}
+  if((failed.get(k)||0)>Date.now()){unavailable(el);return;}
+  let job=inFlight.get(k)||pending.get(k);
+  if(!job){job={k,info,waiters:[]};pending.set(k,job);}
+  job.waiters.push({el,index,skip});
+  artStatus();void pump();
+}
+function candidateNames(a){return [a.title,a.title_english,a.title_japanese,...(a.title_synonyms||[]),...(a.titles||[]).map(t=>t.title)].filter(Boolean);}
+function chooseExact(list,info){
+  const names=new Set([info.key,info.query].map(matchText));
+  const matches=list.filter(a=>candidateNames(a).some(n=>names.has(matchText(n))));
+  const unique=[...new Map(matches.map(a=>[a.mal_id,a])).values()];
+  // Never use a fuzzy first result; ambiguous titles stay unassigned.
+  if(unique.length!==1)return '';
+  const a=unique[0];return validURL(a.images?.webp?.image_url||a.images?.jpg?.image_url||a.images?.jpg?.large_image_url);
+}
+async function lookupMissing(info){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const u=new URL('https://api.jikan.moe/v4/anime');
+    u.searchParams.set('q',info.query);u.searchParams.set('limit','10');u.searchParams.set('sfw','true');
+    const res=await fetch(u,{signal:controller.signal});
+    if(res.status===429){const header=res.headers.get('Retry-After'),seconds=Number(header);ratePause=Date.now()+Math.max(60000,header&&Number.isFinite(seconds)?seconds*1000:0);return {limited:true};}
+    if(!res.ok)throw Error('Poster lookup failed');
+    const data=await res.json();return {url:chooseExact(Array.isArray(data.data)?data.data:[],info)};
+  }finally{clearTimeout(timeout);}
+}
+async function pump(){
+  if(running)return;running=true;
+  try{
+    while(pending.size){
+      // Ignore cards removed by navigation or search.
+      for(const [k,j] of pending){j.waiters=j.waiters.filter(w=>w.el.isConnected);if(!j.waiters.length)pending.delete(k);}
+      if(!pending.size)break;
+      if(Date.now()<ratePause){artStatus();await sleep(ratePause-Date.now());continue;}
+      const wait=nextRequest-Date.now();if(wait>0)await sleep(wait);
+      const job=pending.values().next().value;if(!job)break;
+      pending.delete(job.k);job.waiters=job.waiters.filter(w=>w.el.isConnected);if(!job.waiters.length)continue;
+      inFlight.set(job.k,job);nextRequest=Date.now()+1100;artStatus();
+      let result;
+      try{result=await lookupMissing(job.info);}catch{result={url:'',error:true};}
+      inFlight.delete(job.k);
+      if(result.limited){
+        // No endless retries. The user can retry missing artwork with Sync.
+        for(const w of job.waiters)unavailable(w.el,'◈ LOOKUP RATE LIMITED');
+        failed.set(job.k,ratePause);
+        for(const [k,j] of pending){for(const w of j.waiters)unavailable(w.el,'◈ LOOKUP RATE LIMITED');failed.set(k,ratePause);}
+        pending.clear();break;
+      }
+      if(result.url){
+        saveCover(job.info.key,result.url);
+        for(const w of job.waiters)showFallback(w.el,job.info,w.index,result.url!==w.skip?result.url:'');
+      }else{
+        failed.set(job.k,Date.now()+(result.error?60000:3600000));
+        for(const w of job.waiters)unavailable(w.el);
+      }
+      artStatus();
+    }
+  }finally{running=false;artStatus();if(pending.size)void pump();}
 }
 
-
-function cover(title, el, season = '') {
-
-    requestArtwork(
-        title,
-        season,
-        el,
-        true
-    );
-
+// ===========================================================
+// GOOGLE SHEETS SYNC — read only; show last saved rows immediately
+// on repeat visits, then sync. No repaint if sheet is unchanged.
+// A:N are the original columns. Optional O = Poster URL for B.
+// Optional P = recommendation poster URL; Q = favourite poster URL.
+// ===========================================================
+function restoreSheet(){
+  try{const v=JSON.parse(getStorage(SHEET_CACHE)||'null');if(v&&Array.isArray(v.rows)&&v.rows.every(Array.isArray)){rows=v.rows;hasData=true;$('status').textContent='◈ Saved list · refreshing from Google Sheets…';}}catch{}
 }
-
-
-/* ========================================
-   BATCH REQUEST SCHEDULER
-   ======================================== */
-
-function schedulePump() {
-
-    if (working || pumpTimer) return;
-
-    pumpTimer = setTimeout(() => {
-
-        pumpTimer = null;
-
-        pump();
-
-    }, 40);
-
+function load(force=false){
+  if(busy)return;busy=true;$('refresh').disabled=true;
+  const script=document.createElement('script');
+  const callback='artoReceive'+(++sheetRequest);
+  let settled=false;
+  const timer=setTimeout(()=>finish('Connection timed out. Check sheet sharing and retry.'),15000);
+  function finish(error){if(settled)return;settled=true;clearTimeout(timer);script.remove();delete window[callback];busy=false;$('refresh').disabled=false;if(error){$('status').textContent=(hasData?'◈ Showing saved list · ':'')+error;if(!hasData)$('extra').textContent='No sheet data loaded. Use Sync to retry.';}}
+  window[callback]=d=>{
+    if(d.status==='error'||!Array.isArray(d.table?.rows)){finish('Sheet access failed. Check Viewer sharing permissions.');return;}
+    const fresh=d.table.rows.map(r=>Array.from({length:17},(_,i)=>{const c=r.c?.[i];return c?String(c.f??c.v??''):'';})).filter(r=>r.some(v=>v.trim()));
+    if(fresh[0]?.[1]?.includes('Anime Title'))fresh.shift();
+    const changed=!hasData||JSON.stringify(fresh)!==JSON.stringify(rows);
+    rows=fresh;hasData=true;putStorage(SHEET_CACHE,JSON.stringify({rows,time:Date.now()}));
+    $('status').textContent='● LIVE SYNC · '+new Date().toLocaleTimeString();
+    finish();
+    if(changed||force){if(force)failed.clear();filters();render();}
+  };
+  script.onerror=()=>finish('Unable to connect to Google Sheets.');
+  script.src=`https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?headers=0&range=A3:Q&tqx=responseHandler:${callback}&_=${Date.now()}`;
+  document.head.append(script);
 }
-
-
-/* ========================================
-   FETCH MULTIPLE ANIME IN ONE API REQUEST
-   ======================================== */
-
-async function fetchBatch(batch) {
-
-    let variables = {};
-
-    let definitions = [];
-
-    let fields = [];
-
-    batch.forEach((job, i) => {
-
-        variables['s' + i] = job.key;
-
-        definitions.push('$s' + i + ': String');
-
-        fields.push(`
-
-            anime${i}: Media(
-                search: $s${i},
-                type: ANIME
-            ) {
-
-                id
-
-                title {
-                    romaji
-                    english
-                }
-
-                coverImage {
-                    large
-                    extraLarge
-                }
-
-            }
-
-        `);
-
-    });
-
-    let query = `
-
-        query(${definitions.join(', ')}) {
-
-            ${fields.join('\n')}
-
-        }
-
-    `;
-
-    let controller = new AbortController();
-
-    let timeout = setTimeout(
-        () => controller.abort(),
-        20000
-    );
-
-    try {
-
-        let response = await fetch(
-
-            'https://graphql.anilist.co',
-
-            {
-
-                method: 'POST',
-
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-
-                body: JSON.stringify({
-                    query,
-                    variables
-                }),
-
-                signal: controller.signal
-
-            }
-
-        );
-
-        // RATE LIMIT
-
-        if (response.status === 429) {
-
-            let retryAfter =
-                Number(response.headers.get('Retry-After')) || 60;
-
-            return {
-                rateLimited: true,
-                wait: Math.max(retryAfter, 1) * 1000
-            };
-
-        }
-
-        let data = await response.json();
-
-        // GRAPHQL CAN RETURN PARTIAL RESULTS
-
-        if (!response.ok && !data.data) {
-
-            throw new Error(
-                'AniList request failed: ' + response.status
-            );
-
-        }
-
-        return {
-
-            results: batch.map((job, i) => {
-
-                let media = data.data?.['anime' + i];
-
-                return {
-
-                    job,
-
-                    url:
-                        media?.coverImage?.large ||
-                        media?.coverImage?.extraLarge ||
-                        null
-
-                };
-
-            })
-
-        };
-
-    } finally {
-
-        clearTimeout(timeout);
-
-    }
-
+function library(){return rows.filter(r=>/^\d+$/.test(String(r[0]||'').trim())&&String(r[1]||'').trim());}
+function listForPage(){const a=library();return page==='Animes Done Watching'?a.filter(isDone):page==='Watchlist'?a.filter(r=>!isDone(r)):a;}
+function filters(){
+  const source=listForPage();
+  for(const [id,i] of [['genre',2],['priority',4]]){
+    const e=$(id),old=e.value;
+    e.replaceChildren(new Option(id==='genre'?'All genres':'All priorities',''));
+    [...new Set(source.map(r=>r[i]).filter(Boolean))].sort().forEach(v=>e.add(new Option(v,v)));
+    e.value=[...e.options].some(o=>o.value===old)?old:'';
+  }
+  if(page==='Animes Done Watching')$('priority').value='';
 }
-
-
-/* ========================================
-   SUPER-FAST BATCH ARTWORK ENGINE
-   ======================================== */
-
-async function pump() {
-
-    if (working) return;
-
-    working = true;
-
-    try {
-
-        while (pending.size) {
-
-            // CURRENT PAGE ARTWORK ALWAYS GOES FIRST
-
-            let batch = [...pending.values()]
-
-                .sort(
-                    (a, b) =>
-                        Number(b.priority) -
-                        Number(a.priority)
-                )
-
-                .slice(0, BATCH_SIZE);
-
-            batch.forEach(job => {
-
-                pending.delete(job.key);
-
-                activeRequests.set(job.key, job);
-
-            });
-
-            updateArtworkStatus();
-
-            try {
-
-                let result = await fetchBatch(batch);
-
-                // AUTOMATIC RATE LIMIT RECOVERY
-
-                if (result.rateLimited) {
-
-                    batch.forEach(job => {
-
-                        activeRequests.delete(job.key);
-
-                        pending.set(job.key, job);
-
-                    });
-
-                    $('artStatus').textContent =
-                        '◈ AniList rate limit · Retrying shortly';
-
-                    await sleep(result.wait);
-
-                    continue;
-
-                }
-
-                // DISPLAY ALL RETURNED POSTERS
-
-                for (let { job, url } of result.results) {
-
-                    activeRequests.delete(job.key);
-
-                    if (url) {
-
-                        saveCached(job.key, url);
-
-                        job.elements.forEach(el =>
-                            apply(el, url)
-                        );
-
-                    } else {
-
-                        // RETRY USING ORIGINAL TITLE
-
-                        if (
-                            job.original !== job.key &&
-                            job.retries === 0
-                        ) {
-
-                            let originalKey = job.original;
-
-                            let cached = getCached(originalKey);
-
-                            if (cached) {
-
-                                saveCached(job.key, cached);
-
-                                job.elements.forEach(el =>
-                                    apply(el, cached)
-                                );
-
-                                continue;
-
-                            }
-
-                            let fallback =
-
-                                activeRequests.get(originalKey) ||
-
-                                pending.get(originalKey);
-
-                            if (fallback) {
-
-                                job.elements.forEach(el =>
-                                    fallback.elements.add(el)
-                                );
-
-                                fallback.priority =
-                                    fallback.priority ||
-                                    job.priority;
-
-                            } else {
-
-                                pending.set(originalKey, {
-
-                                    key: originalKey,
-
-                                    original: originalKey,
-
-                                    priority: job.priority,
-
-                                    elements: job.elements,
-
-                                    retries: 1
-
-                                });
-
-                            }
-
-                            failedUntil.set(
-                                job.key,
-                                Date.now() + 60000
-                            );
-
-                        } else {
-
-                            failedUntil.set(
-                                job.key,
-                                Date.now() + 10 * 60000
-                            );
-
-                            job.elements.forEach(el =>
-                                apply(el, null)
-                            );
-
-                        }
-
-                    }
-
-                }
-
-            } catch (error) {
-
-                // RETRY TEMPORARY NETWORK ERRORS
-
-                for (let job of batch) {
-
-                    activeRequests.delete(job.key);
-
-                    if (job.retries < 2) {
-
-                        job.retries++;
-
-                        pending.set(job.key, job);
-
-                    } else {
-
-                        failedUntil.set(
-                            job.key,
-                            Date.now() + 60000
-                        );
-
-                        job.elements.forEach(el =>
-                            apply(el, null)
-                        );
-
-                    }
-
-                }
-
-                await sleep(1500);
-
-            }
-
-            updateArtworkStatus();
-
-            if (pending.size) {
-
-                await sleep(BATCH_DELAY);
-
-            }
-
-        }
-
-    } finally {
-
-        working = false;
-
-        updateArtworkStatus();
-
-        if (pending.size) schedulePump();
-
-    }
-
+function score(s){const matches=String(s||'').match(/(?:^|:)\s*(\d+(?:\.\d+)?)/g);if(!matches)return null;const a=matches.map(x=>Number(x.replace(':',''))).filter(n=>Number.isFinite(n)&&n>=0&&n<=10);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;}
+function card(title,meta,rate,review,art=true,season='',override=''){
+  const c=node('article','','card'),index=$('grid').childElementCount;
+  let poster;
+  if(art){poster=node('div','◈ ARTWORK','poster');poster.dataset.title=title;c.append(poster);}
+  const b=node('div','','body');b.append(node('div',meta,'tag'),node('h3',title));
+  if(rate)b.append(node('div',rate,'rating'));
+  if(review)b.append(node('p',review));
+  c.append(b);$('grid').append(c);
+  if(poster)cover(title,poster,season,override,index);
 }
+function stat(n,t){const d=node('div','','stat');d.append(node('strong',String(n)),node('span',t));$('stats').append(d);}
+function summary(a){stat(a.length,'Anime entries');stat(a.filter(isDone).length,'Completed entries');const rated=a.map(r=>score(r[5])).filter(x=>x!==null);stat(rated.length?(rated.reduce((x,y)=>x+y,0)/rated.length).toFixed(2):'—','Mean entry rating / 10');}
 
-
-/* ========================================
-   BACKGROUND ARTWORK PRELOADING
-   ======================================== */
-
-function preloadArtwork() {
-
-    // COMPLETED ANIMES
-
-    library()
-        .filter(isDone)
-        .forEach(r => {
-
-            requestArtwork(
-                r[1],
-                r[3] || ''
-            );
-
-        });
-
-    // WATCHLIST
-
-    library()
-        .filter(r => !isDone(r))
-        .forEach(r => {
-
-            requestArtwork(
-                r[1],
-                r[3] || ''
-            );
-
-        });
-
-    // FRIEND RECOMMENDATIONS
-
-    rows.filter(r => r[8])
-        .forEach(r => {
-
-            requestArtwork(r[8]);
-
-        });
-
-    // FAVOURITE ANIMES
-
-    rows.filter(r => r[11])
-        .forEach(r => {
-
-            requestArtwork(
-
-                r[11].replace(
-                    /^Honourable Mention:\s*/i,
-                    ''
-                )
-
-            );
-
-        });
-
+// ===========================================================
+// PAGES, SEARCH, SORTING AND STATISTICS
+// ===========================================================
+function render(){
+  if(observer)observer.disconnect();
+  pending.clear();artStatus();
+  let a=library();
+  $('heading').textContent=page==='Home'?"Arto's Favourite Animes":page;
+  $('grid').replaceChildren();$('stats').replaceChildren();$('extra').replaceChildren();
+  $('controls').hidden=!['Animes Done Watching','Watchlist'].includes(page);
+  $('priority').hidden=page==='Animes Done Watching';
+  document.querySelectorAll('nav button[data-page]').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(!hasData){$('extra').textContent='Loading anime list…';return;}
+  if(page==='Home'||page==='Statistics')summary(a);
+  if(page==='Home'){
+    let rank=0;
+    rows.filter(r=>r[11]).forEach(r=>{const hon=/^Honourable Mention/i.test(r[11]);card(r[11].replace(/^Honourable Mention:\s*/i,''),hon?'HONOURABLE MENTION':'TOP '+(++rank),'','',true,'',r[16]);});return;
+  }
+  if(page==='Statistics'){
+    const counts=new Map();a.forEach(r=>{const g=r[2]||'Uncategorised';counts.set(g,(counts.get(g)||0)+1);});
+    for(const [g,n] of [...counts].sort((x,y)=>y[1]-x[1])){const bar=node('div','','bar');bar.style.width=(n/a.length*100)+'%';$('extra').append(node('div',g+' · '+n),bar);}return;
+  }
+  if(page==='Recommendations by Friends'){rows.filter(r=>r[8]).forEach(r=>card(r[8],r[9]||'','',r[10]?'Recommended by '+r[10]:'',true,'',r[15]));return;}
+  if(page==='Anime Games'){rows.filter(r=>r[12]).forEach(r=>card(r[12],'GAME','',r[13],false));return;}
+  a=listForPage();const q=normalise($('search').value);
+  a=a.filter(r=>normalise(r.slice(1,7).join(' ')).includes(q)&&(!$('genre').value||r[2]===$('genre').value)&&(page==='Animes Done Watching'||!$('priority').value||r[4]===$('priority').value));
+  if($('sort').value==='rating')a.sort((x,y)=>(score(y[5])??-1)-(score(x[5])??-1));
+  if($('sort').value==='title')a.sort((x,y)=>clean(x[1]).localeCompare(clean(y[1])));
+  a.forEach(r=>card(r[1],[r[2],r[3],r[4]].filter(Boolean).join(' · '),r[5]?'★ '+r[5]:'',r[6],true,r[3]||'',r[14]));
+  if(!a.length)$('extra').textContent='No matching entries.';
 }
-
-
-/* ========================================
-   GOOGLE SHEETS LIVE SYNC
-   ======================================== */
-
-function load() {
-
-    if (busy) return;
-
-    busy = true;
-
-    let script = document.createElement('script');
-
-    let timer = setTimeout(
-
-        () => finish(
-            'Connection timed out. Check sharing and retry.'
-        ),
-
-        15000
-
-    );
-
-    function finish(error) {
-
-        clearTimeout(timer);
-
-        script.remove();
-
-        busy = false;
-
-        if (error) {
-
-            $('status').textContent = error;
-
-        }
-
-    }
-
-    window.artoReceive = d => {
-
-        if (d.status === 'error' || !d.table) {
-
-            finish(
-                'Sheet access failed. Check Viewer sharing permissions.'
-            );
-
-            return;
-
-        }
-
-        let newRows = d.table.rows.map(r =>
-            r.c.map(c =>
-                c ? String(c.f ?? c.v ?? '') : ''
-            )
-        );
-
-        if (
-            newRows[0] &&
-            newRows[0][1]?.includes('Anime Title')
-        ) {
-
-            newRows.shift();
-
-        }
-
-        newRows = newRows.filter(r => r.some(Boolean));
-
-        // ONLY REDRAW IF GOOGLE SHEETS DATA CHANGED
-
-        let changed =
-
-            JSON.stringify(rows) !==
-            JSON.stringify(newRows);
-
-        rows = newRows;
-
-        $('status').textContent =
-
-            '● LIVE SYNC · ' +
-
-            new Date().toLocaleTimeString();
-
-        if (changed) {
-
-            filters();
-
-            render();
-
-            setTimeout(preloadArtwork, 100);
-
-        }
-
-        finish();
-
-    };
-
-    script.onerror = () =>
-
-        finish('Unable to connect to Google Sheets.');
-
-    script.src =
-
-        `https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?headers=0&range=A3:N&tqx=responseHandler:artoReceive&_=${Date.now()}`;
-
-    document.head.append(script);
-
-}
-
-
-/* ========================================
-   ANIME DATABASE
-   ======================================== */
-
-function library() {
-
-    return rows.filter(r =>
-
-        /^\d+$/.test(String(r[0] || '').trim())
-
-        && r[1]
-
-    );
-
-}
-
-
-/* ========================================
-   FILTER OPTIONS
-   ======================================== */
-
-function filters() {
-
-    let source = library();
-
-    if (page === 'Animes Done Watching') {
-
-        source = source.filter(isDone);
-
-    }
-
-    if (page === 'Watchlist') {
-
-        source = source.filter(r => !isDone(r));
-
-    }
-
-    for (let [id, i] of [
-
-        ['genre', 2],
-
-        ['priority', 4]
-
-    ]) {
-
-        let e = $(id);
-
-        let old = e.value;
-
-        e.replaceChildren(
-
-            new Option(
-
-                id === 'genre'
-                    ? 'All genres'
-                    : 'All priorities',
-
-                ''
-
-            )
-
-        );
-
-        [...new Set(
-
-            source.map(r => r[i]).filter(Boolean)
-
-        )]
-
-        .sort()
-
-        .forEach(v =>
-
-            e.add(new Option(v, v))
-
-        );
-
-        e.value = [...e.options].some(
-
-            o => o.value === old
-
-        ) ? old : '';
-
-    }
-
-}
-
-
-/* ========================================
-   CREATE ANIME CARDS
-   ======================================== */
-
-function card(
-
-    title,
-
-    meta,
-
-    rate,
-
-    review,
-
-    art = true,
-
-    season = ''
-
-) {
-
-    let c = node('article', '', 'card');
-
-    let poster = null;
-
-    if (art) {
-
-        poster = node(
-
-            'div',
-
-            '◈ LOADING ARTWORK',
-
-            'poster'
-
-        );
-
-        poster.dataset.title = title;
-
-        c.append(poster);
-
-    }
-
-    let b = node('div', '', 'body');
-
-    b.append(
-
-        node('div', meta, 'tag'),
-
-        node('h3', title)
-
-    );
-
-    if (rate) {
-
-        b.append(
-
-            node('div', rate, 'rating')
-
-        );
-
-    }
-
-    if (review) {
-
-        b.append(
-
-            node('p', review)
-
-        );
-
-    }
-
-    c.append(b);
-
-    $('grid').append(c);
-
-    // RETRIEVE CACHED ARTWORK IMMEDIATELY
-
-    if (poster) {
-
-        cover(title, poster, season);
-
-    }
-
-}
-
-
-/* ========================================
-   STATISTICS CARDS
-   ======================================== */
-
-function stat(n, t) {
-
-    let d = node('div', '', 'stat');
-
-    d.append(
-
-        node('strong', String(n)),
-
-        node('span', t)
-
-    );
-
-    $('stats').append(d);
-
-}
-
-
-/* ========================================
-   RENDER WEBSITE
-   ======================================== */
-
-function render() {
-
-    let a = library();
-
-    $('heading').textContent =
-        pageTitles[page] || page;
-
-    $('grid').replaceChildren();
-
-    $('stats').replaceChildren();
-
-    $('extra').replaceChildren();
-
-    $('controls').hidden = ![
-
-        'Animes Done Watching',
-
-        'Watchlist'
-
-    ].includes(page);
-
-    $('priority').hidden =
-        page === 'Animes Done Watching';
-
-    if (page === 'Animes Done Watching') {
-
-        $('priority').value = '';
-
-    }
-
-    document.querySelectorAll('nav button')
-
-        .forEach(b =>
-
-            b.classList.toggle(
-
-                'active',
-
-                b.dataset.page === page
-
-            )
-
-        );
-
-
-    // HOME AND STATISTICS
-
-    if (page === 'Home' || page === 'Statistics') {
-
-        stat(
-
-            a.length,
-
-            'Anime entries'
-
-        );
-
-        stat(
-
-            a.filter(isDone).length,
-
-            'Completed entries'
-
-        );
-
-        let rated = a
-
-            .map(r => score(r[5]))
-
-            .filter(x => x !== null);
-
-        stat(
-
-            rated.length
-
-                ? (
-
-                    rated.reduce((x, y) => x + y, 0) /
-
-                    rated.length
-
-                ).toFixed(2)
-
-                : '—',
-
-            'Mean entry rating / 10'
-
-        );
-
-    }
-
-
-    // ARTO'S FAVOURITE ANIMES
-
-    if (page === 'Home') {
-
-        let rank = 0;
-
-        rows.filter(r => r[11]).forEach(r => {
-
-            let t = r[11];
-
-            let hon =
-                /^Honourable Mention/i.test(t);
-
-            card(
-
-                t.replace(
-
-                    /^Honourable Mention:\s*/i,
-
-                    ''
-
-                ),
-
-                hon
-
-                    ? 'HONOURABLE MENTION'
-
-                    : 'TOP ' + (++rank),
-
-                '',
-
-                ''
-
-            );
-
-        });
-
-        return;
-
-    }
-
-
-    // STATISTICS PAGE
-
-    if (page === 'Statistics') {
-
-        let counts = {};
-
-        a.forEach(r => {
-
-            let genre =
-                r[2] || 'Uncategorised';
-
-            counts[genre] =
-                (counts[genre] || 0) + 1;
-
-        });
-
-        for (let [k, v] of Object.entries(counts)
-
-            .sort((a, b) => b[1] - a[1])) {
-
-            let bar = node('div', '', 'bar');
-
-            bar.style.width =
-                (v / a.length * 100) + '%';
-
-            $('extra').append(
-
-                node('div', k + ' · ' + v),
-
-                bar
-
-            );
-
-        }
-
-        return;
-
-    }
-
-
-    // RECOMMENDATIONS BY FRIENDS
-
-    if (page === 'Recommendations by Friends') {
-
-        rows.filter(r => r[8]).forEach(r => {
-
-            card(
-
-                r[8],
-
-                r[9],
-
-                '',
-
-                r[10]
-
-                    ? 'Recommended by ' + r[10]
-
-                    : ''
-
-            );
-
-        });
-
-        return;
-
-    }
-
-
-    // ANIME GAMES
-
-    if (page === 'Anime Games') {
-
-        rows.filter(r => r[12]).forEach(r => {
-
-            card(
-
-                r[12],
-
-                'GAME',
-
-                '',
-
-                r[13],
-
-                false
-
-            );
-
-        });
-
-        return;
-
-    }
-
-
-    // COMPLETED ANIMES
-
-    if (page === 'Animes Done Watching') {
-
-        a = a.filter(isDone);
-
-    }
-
-
-    // WATCHLIST
-
-    if (page === 'Watchlist') {
-
-        a = a.filter(r => !isDone(r));
-
-    }
-
-
-    // SEARCH AND FILTERING
-
-    let q = $('search').value
-
-        .trim()
-
-        .toLowerCase();
-
-    a = a.filter(r =>
-
-        r.slice(1, 7)
-
-            .join(' ')
-
-            .toLowerCase()
-
-            .includes(q)
-
-        && (
-
-            !$('genre').value ||
-
-            r[2] === $('genre').value
-
-        )
-
-        && (
-
-            !$('priority').value ||
-
-            r[4] === $('priority').value
-
-        )
-
-    );
-
-
-    // SORTING
-
-    if ($('sort').value === 'rating') {
-
-        a.sort((a, b) =>
-
-            (score(b[5]) ?? -1) -
-
-            (score(a[5]) ?? -1)
-
-        );
-
-    }
-
-    if ($('sort').value === 'title') {
-
-        a.sort((a, b) =>
-
-            clean(a[1]).localeCompare(
-
-                clean(b[1])
-
-            )
-
-        );
-
-    }
-
-
-    // DISPLAY ANIMES
-
-    a.forEach(r => {
-
-        card(
-
-            r[1],
-
-            [r[2], r[3], r[4]]
-
-                .filter(Boolean)
-
-                .join(' · '),
-
-            r[5]
-
-                ? '★ ' + r[5]
-
-                : '',
-
-            r[6],
-
-            true,
-
-            r[3] || ''
-
-        );
-
-    });
-
-    if (!a.length) {
-
-        $('extra').textContent =
-            'No matching entries.';
-
-    }
-
-}
-
-
-/* ========================================
-   NAVIGATION
-   ======================================== */
-
-for (let p of pages) {
-
-    let b = node('button', p);
-
-    b.dataset.page = p;
-
-    b.onclick = () => {
-
-        page = p;
-
-        $('search').value = '';
-
-        $('genre').value = '';
-
-        $('priority').value = '';
-
-        $('sort').value = 'sheet';
-
-        filters();
-
-        render();
-
-    };
-
-    $('nav').append(b);
-
-}
-
-
-/* ========================================
-   MANUAL SYNC
-   ======================================== */
-
-let refresh = node('button', '↻ Sync');
-
-refresh.onclick = load;
-
-$('nav').append(refresh);
-
-
-/* ========================================
-   OPTIMISED SEARCH
-   ======================================== */
-
 let searchTimer;
-
-$('search').addEventListener('input', () => {
-
-    clearTimeout(searchTimer);
-
-    searchTimer = setTimeout(render, 120);
-
-});
-
-for (let id of [
-
-    'genre',
-
-    'priority',
-
-    'sort'
-
-]) {
-
-    $(id).addEventListener(
-
-        'change',
-
-        render
-
-    );
-
-}
-
-
-/* ========================================
-   INITIAL WEBSITE LOAD
-   ======================================== */
-
-filters();
-
-render();
-
-load();
-
-setInterval(load, 120000);
-
+for(const p of pages){const b=node('button',p);b.type='button';b.dataset.page=p;b.onclick=()=>{clearTimeout(searchTimer);page=p;$('search').value='';$('genre').value='';$('priority').value='';$('sort').value='sheet';filters();render();};$('nav').append(b);}
+const refresh=node('button','↻ Sync');refresh.id='refresh';refresh.type='button';refresh.onclick=()=>load(true);$('nav').append(refresh);
+$('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120);});
+for(const id of ['genre','priority','sort'])$(id).addEventListener('change',render);
+restoreSheet();filters();render();load();setInterval(load,SYNC_INTERVAL);
 </script>
-
 </body>
-
 </html>
