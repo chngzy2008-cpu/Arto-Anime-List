@@ -8,11 +8,11 @@
 
 <title>Arto Anime List</title>
 
-<style>
+<link rel="preconnect" href="https://graphql.anilist.co">
+<link rel="preconnect" href="https://s4.anilist.co">
+<link rel="preconnect" href="https://docs.google.com">
 
-/* ==============================
-   GENERAL WEBSITE DESIGN
-   ============================== */
+<style>
 
 * {
     box-sizing: border-box;
@@ -54,11 +54,6 @@ h2 {
     font-weight: 500;
 }
 
-
-/* ==============================
-   NAVIGATION AND FILTERS
-   ============================== */
-
 nav, .controls, .stats {
     display: flex;
     gap: 10px;
@@ -91,9 +86,7 @@ input {
 }
 
 
-/* ==============================
-   ANIME CARD GRID
-   ============================== */
+/* ANIME GRID */
 
 .grid {
     display: grid;
@@ -124,10 +117,7 @@ input {
 }
 
 
-/* ==============================
-   FULL ANIME POSTERS
-   NO CROPPING OR EMPTY BARS
-   ============================== */
+/* FULL UNCROPPED POSTERS */
 
 .card img {
     display: block;
@@ -140,20 +130,47 @@ input {
     aspect-ratio: 2 / 3;
     display: grid;
     place-items: center;
+    text-align: center;
+    padding: 12px;
     color: #77cfe5;
     font-size: 12px;
     letter-spacing: 2px;
     background: linear-gradient(
-        145deg,
-        #183c54,
-        #0b1827
+        110deg,
+        #102538 20%,
+        #1c4058 45%,
+        #102538 70%
     );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s infinite linear;
+}
+
+.poster.unavailable {
+    animation: none;
+    background: #102538;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poster {
+        animation: none;
+    }
+
+    .card {
+        transition: none;
+    }
 }
 
 
-/* ==============================
-   ANIME CARD INFORMATION
-   ============================== */
+/* CARD INFORMATION */
 
 .body {
     padding: 15px;
@@ -183,9 +200,7 @@ a {
 }
 
 
-/* ==============================
-   STATISTICS
-   ============================== */
+/* STATISTICS */
 
 .stat {
     padding: 18px;
@@ -207,18 +222,20 @@ a {
 }
 
 
-/* ==============================
-   FOOTER AND SYNC STATUS
-   ============================== */
+/* STATUS AND FOOTER */
+
+#status, #artStatus {
+    font-size: 13px;
+    color: #91b5ca;
+}
+
+#artStatus {
+    margin-top: 6px;
+}
 
 footer {
     padding: 24px;
     text-align: center;
-    color: #91b5ca;
-}
-
-#status {
-    font-size: 13px;
     color: #91b5ca;
 }
 
@@ -227,9 +244,7 @@ footer {
 }
 
 
-/* ==============================
-   MOBILE SUPPORT
-   ============================== */
+/* MOBILE SUPPORT */
 
 @media (max-width: 600px) {
 
@@ -289,12 +304,13 @@ footer {
 
 </header>
 
-
 <main>
 
     <div id="status" role="status">
         Connecting to Google Sheets…
     </div>
+
+    <div id="artStatus" role="status"></div>
 
     <h2 id="heading"></h2>
 
@@ -308,29 +324,17 @@ footer {
             aria-label="Search"
         >
 
-        <select
-            id="genre"
-            aria-label="Genre">
-        </select>
+        <select id="genre" aria-label="Genre"></select>
 
-        <select
-            id="priority"
-            aria-label="Priority">
-        </select>
+        <select id="priority" aria-label="Priority"></select>
 
         <select id="sort" aria-label="Sort">
 
-            <option value="sheet">
-                Sheet order
-            </option>
+            <option value="sheet">Sheet order</option>
 
-            <option value="rating">
-                Highest rating
-            </option>
+            <option value="rating">Highest rating</option>
 
-            <option value="title">
-                Title A–Z
-            </option>
+            <option value="title">Title A–Z</option>
 
         </select>
 
@@ -342,19 +346,17 @@ footer {
 
 </main>
 
-
 <footer>
 
     READ ONLY · Data from Google Sheets · Artwork from AniList
 
 </footer>
 
-
 <script>
 
-/* ==============================
+/* ========================================
    GOOGLE SHEETS CONFIGURATION
-   ============================== */
+   ======================================== */
 
 const ID =
     '10fDap3XoO8Hnq4b0c_UryWwvPbZdYTtMLPtCfO-x564';
@@ -366,9 +368,9 @@ let page = 'Home';
 let busy = false;
 
 
-/* ==============================
+/* ========================================
    WEBSITE PAGES
-   ============================== */
+   ======================================== */
 
 const pages = [
     'Home',
@@ -389,9 +391,9 @@ const pageTitles = {
 };
 
 
-/* ==============================
+/* ========================================
    HELPER FUNCTIONS
-   ============================== */
+   ======================================== */
 
 const clean = s =>
     String(s || '')
@@ -409,6 +411,9 @@ const isDone = r =>
         .trim()
         .toLowerCase() === 'done';
 
+const sleep = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
 const node = (tag, txt, cls) => {
 
     let e = document.createElement(tag);
@@ -418,6 +423,7 @@ const node = (tag, txt, cls) => {
     if (cls) e.className = cls;
 
     return e;
+
 };
 
 const score = s => {
@@ -430,16 +436,17 @@ const score = s => {
         ? a.map(x => Number(x.replace(':', '')))
             .reduce((a, b) => a + b, 0) / a.length
         : null;
+
 };
 
 
-/* ==============================
-   ANIME TITLE ALIASES
-   ============================== */
+/* ========================================
+   ALL ANIME TITLE ALIASES
+   ======================================== */
 
 const aliases = {
 
-    // ARTO'S FAVOURITE ANIMES
+    // FAVOURITE ANIMES
 
     'AOT': 'Shingeki no Kyojin',
 
@@ -500,7 +507,7 @@ const aliases = {
         'Kaoru Hana wa Rin to Saku',
 
 
-    // SWORD ART ONLINE SEASON 1
+    // SWORD ART ONLINE
 
     'Sword Art Online': 'Sword Art Online',
 
@@ -509,9 +516,6 @@ const aliases = {
 
     'Sword Art Online Fairy Dance Arc':
         'Sword Art Online',
-
-
-    // SWORD ART ONLINE SEASON 2
 
     'Sword Art Online Phantom Bullet Arc':
         'Sword Art Online II',
@@ -522,9 +526,6 @@ const aliases = {
     "Sword Art Online Mother's Rosario Arc":
         'Sword Art Online II',
 
-
-    // SWORD ART ONLINE MOVIES
-
     'Sword Art Online Ordinal Scale':
         'Sword Art Online: Ordinal Scale',
 
@@ -533,9 +534,6 @@ const aliases = {
 
     'Sword Art Online Scherzo of Deep Night':
         'Sword Art Online: Progressive - Kuraki Yuuyami no Scherzo',
-
-
-    // SWORD ART ONLINE ALICIZATION
 
     'Sword Art Online Project Alicization Arc':
         'Sword Art Online: Alicization',
@@ -720,25 +718,20 @@ const aliases = {
 };
 
 
-/* ==============================
+/* ========================================
    SEASON-SPECIFIC ALIASES
-   ============================== */
+   ======================================== */
 
 const seasonAliases = {
-
-    // BLUE BOX
 
     'Blue Box|Season 1':
         'Ao no Hako',
 
-    'Blue Box|Season 2(Airing)':
-        'Ao no Hako 2nd Season',
-
     'Blue Box|Season 2':
         'Ao no Hako 2nd Season',
 
-
-    // THE RAMPARTS OF ICE
+    'Blue Box|Season 2(Airing)':
+        'Ao no Hako 2nd Season',
 
     'The Ramparts of Ice|Season 1 Only':
         'Koori no Jouheki',
@@ -746,17 +739,11 @@ const seasonAliases = {
     'The Ramparts of Ice|Season 2(Airing)':
         'Koori no Jouheki 2nd Season',
 
-
-    // ALYA
-
     'Alya Sometimes Hides Her Feelings in Russian|Season 1':
         'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san',
 
     'Alya Sometimes Hides Her Feelings in Russian|Season 2(Not Out Yet)':
         'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san 2nd Season',
-
-
-    // THE DANGERS IN MY HEART
 
     'The Dangers in my Heart|Season 1 & 2':
         'Boku no Kokoro no Yabai Yatsu',
@@ -764,17 +751,11 @@ const seasonAliases = {
     'The Dangers in my Heart|Season 3(Not Out Yet)':
         'Boku no Kokoro no Yabai Yatsu 3rd Season',
 
-
-    // RISING OF THE SHIELD HERO
-
     'Rising of Shield Hero|Season 1':
         'Tate no Yuusha no Nariagari',
 
     'Rising of Shield Hero|Season 2 Onwards':
         'Tate no Yuusha no Nariagari Season 2',
-
-
-    // SWORD ART ONLINE
 
     'Sword Art Online|Aincrad(SAO)':
         'Sword Art Online',
@@ -806,13 +787,9 @@ const seasonAliases = {
 };
 
 
-/* ==============================
-   CUSTOM POSTER OVERRIDES
-
-   OPTIONAL:
-   INSERT IMAGE ADDRESSES BETWEEN
-   THE EMPTY QUOTATION MARKS.
-   ============================== */
+/* ========================================
+   OPTIONAL CUSTOM POSTERS
+   ======================================== */
 
 const customPosters = {
 
@@ -843,9 +820,9 @@ const customPosters = {
 };
 
 
-/* ==============================
-   NORMALISE ALIAS LOOKUPS
-   ============================== */
+/* ========================================
+   NORMALISED TITLE LOOKUPS
+   ======================================== */
 
 const aliasLookup = new Map(
     Object.entries(aliases).map(
@@ -875,9 +852,741 @@ const customLookup = new Map(
 );
 
 
-/* ==============================
+/* ========================================
+   HIGH-SPEED ARTWORK CONFIGURATION
+   ======================================== */
+
+const BATCH_SIZE = 10;
+
+const BATCH_DELAY = 500;
+
+const CACHE_PREFIX = 'arto-cover-fast-v1:';
+
+const CACHE_DURATION =
+    30 * 24 * 60 * 60 * 1000;
+
+const covers = new Map();
+
+const pending = new Map();
+
+const activeRequests = new Map();
+
+const failedUntil = new Map();
+
+let working = false;
+
+let pumpTimer = null;
+
+
+/* ========================================
+   RESOLVE ANIME ARTWORK TITLE
+   ======================================== */
+
+function resolveArtwork(title, season = '') {
+
+    let original = clean(title);
+
+    let seasonKey =
+        original + '|' + String(season).trim();
+
+    let custom =
+        customLookup.get(normalise(seasonKey)) ||
+        customLookup.get(normalise(original));
+
+    let key =
+        seasonLookup.get(normalise(seasonKey)) ||
+        aliasLookup.get(normalise(original)) ||
+        original;
+
+    return {
+        key,
+        custom,
+        original
+    };
+
+}
+
+
+/* ========================================
+   INSTANT CACHE RETRIEVAL
+   ======================================== */
+
+function getCached(key) {
+
+    if (covers.has(key)) {
+
+        return covers.get(key);
+
+    }
+
+    try {
+
+        let saved = localStorage.getItem(
+            CACHE_PREFIX + key
+        );
+
+        if (saved) {
+
+            let data = JSON.parse(saved);
+
+            if (
+                data.url &&
+                Date.now() - data.time < CACHE_DURATION
+            ) {
+
+                covers.set(key, data.url);
+
+                return data.url;
+
+            }
+
+            localStorage.removeItem(
+                CACHE_PREFIX + key
+            );
+
+        }
+
+        // REUSE POSTERS FROM PREVIOUS WEBSITE VERSION
+
+        let previous = localStorage.getItem(
+            'arto-cover-v3:' + key
+        );
+
+        if (previous) {
+
+            saveCached(key, previous);
+
+            return previous;
+
+        }
+
+    } catch {}
+
+    return null;
+
+}
+
+
+function saveCached(key, url) {
+
+    if (!url) return;
+
+    covers.set(key, url);
+
+    try {
+
+        localStorage.setItem(
+
+            CACHE_PREFIX + key,
+
+            JSON.stringify({
+                url,
+                time: Date.now()
+            })
+
+        );
+
+    } catch {}
+
+}
+
+
+/* ========================================
+   DISPLAY POSTER
+   ======================================== */
+
+function apply(el, url) {
+
+    if (!el || !el.isConnected) return;
+
+    if (!url) {
+
+        el.textContent = '◈ ARTWORK UNAVAILABLE';
+
+        el.classList.add('unavailable');
+
+        return;
+
+    }
+
+    let im = document.createElement('img');
+
+    im.alt = el.dataset.title + ' cover';
+
+    im.loading = 'lazy';
+
+    im.decoding = 'async';
+
+    im.onerror = () => {
+
+        el.textContent = '◈ ARTWORK UNAVAILABLE';
+
+        el.classList.add('unavailable');
+
+        im.replaceWith(el);
+
+    };
+
+    im.src = url;
+
+    el.replaceWith(im);
+
+}
+
+
+/* ========================================
+   ARTWORK STATUS
+   ======================================== */
+
+function updateArtworkStatus() {
+
+    let count =
+        pending.size + activeRequests.size;
+
+    $('artStatus').textContent = count
+        ? '◈ Loading artwork · ' + count + ' remaining'
+        : '';
+
+}
+
+
+/* ========================================
+   REQUEST ARTWORK WITHOUT DUPLICATES
+   ======================================== */
+
+function requestArtwork(
+    title,
+    season = '',
+    el = null,
+    priority = false
+) {
+
+    let { key, custom, original } =
+        resolveArtwork(title, season);
+
+    if (!key) return;
+
+    // CUSTOM POSTER: INSTANT
+
+    if (custom) {
+
+        apply(el, custom);
+
+        return;
+
+    }
+
+    // CACHED POSTER: INSTANT
+
+    let cached = getCached(key);
+
+    if (cached) {
+
+        apply(el, cached);
+
+        return;
+
+    }
+
+    // TEMPORARY FAILURE CACHE
+
+    if (
+        failedUntil.has(key) &&
+        failedUntil.get(key) > Date.now()
+    ) {
+
+        apply(el, null);
+
+        return;
+
+    }
+
+    // JOIN EXISTING REQUEST
+
+    let existing =
+        activeRequests.get(key) ||
+        pending.get(key);
+
+    if (existing) {
+
+        if (el) existing.elements.add(el);
+
+        if (priority) existing.priority = true;
+
+        return;
+
+    }
+
+    // ADD NEW REQUEST
+
+    pending.set(key, {
+
+        key,
+
+        original,
+
+        priority,
+
+        elements: new Set(el ? [el] : []),
+
+        retries: 0
+
+    });
+
+    updateArtworkStatus();
+
+    schedulePump();
+
+}
+
+
+function cover(title, el, season = '') {
+
+    requestArtwork(
+        title,
+        season,
+        el,
+        true
+    );
+
+}
+
+
+/* ========================================
+   BATCH REQUEST SCHEDULER
+   ======================================== */
+
+function schedulePump() {
+
+    if (working || pumpTimer) return;
+
+    pumpTimer = setTimeout(() => {
+
+        pumpTimer = null;
+
+        pump();
+
+    }, 40);
+
+}
+
+
+/* ========================================
+   FETCH MULTIPLE ANIME IN ONE API REQUEST
+   ======================================== */
+
+async function fetchBatch(batch) {
+
+    let variables = {};
+
+    let definitions = [];
+
+    let fields = [];
+
+    batch.forEach((job, i) => {
+
+        variables['s' + i] = job.key;
+
+        definitions.push('$s' + i + ': String');
+
+        fields.push(`
+
+            anime${i}: Media(
+                search: $s${i},
+                type: ANIME
+            ) {
+
+                id
+
+                title {
+                    romaji
+                    english
+                }
+
+                coverImage {
+                    large
+                    extraLarge
+                }
+
+            }
+
+        `);
+
+    });
+
+    let query = `
+
+        query(${definitions.join(', ')}) {
+
+            ${fields.join('\n')}
+
+        }
+
+    `;
+
+    let controller = new AbortController();
+
+    let timeout = setTimeout(
+        () => controller.abort(),
+        20000
+    );
+
+    try {
+
+        let response = await fetch(
+
+            'https://graphql.anilist.co',
+
+            {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    query,
+                    variables
+                }),
+
+                signal: controller.signal
+
+            }
+
+        );
+
+        // RATE LIMIT
+
+        if (response.status === 429) {
+
+            let retryAfter =
+                Number(response.headers.get('Retry-After')) || 60;
+
+            return {
+                rateLimited: true,
+                wait: Math.max(retryAfter, 1) * 1000
+            };
+
+        }
+
+        let data = await response.json();
+
+        // GRAPHQL CAN RETURN PARTIAL RESULTS
+
+        if (!response.ok && !data.data) {
+
+            throw new Error(
+                'AniList request failed: ' + response.status
+            );
+
+        }
+
+        return {
+
+            results: batch.map((job, i) => {
+
+                let media = data.data?.['anime' + i];
+
+                return {
+
+                    job,
+
+                    url:
+                        media?.coverImage?.large ||
+                        media?.coverImage?.extraLarge ||
+                        null
+
+                };
+
+            })
+
+        };
+
+    } finally {
+
+        clearTimeout(timeout);
+
+    }
+
+}
+
+
+/* ========================================
+   SUPER-FAST BATCH ARTWORK ENGINE
+   ======================================== */
+
+async function pump() {
+
+    if (working) return;
+
+    working = true;
+
+    try {
+
+        while (pending.size) {
+
+            // CURRENT PAGE ARTWORK ALWAYS GOES FIRST
+
+            let batch = [...pending.values()]
+
+                .sort(
+                    (a, b) =>
+                        Number(b.priority) -
+                        Number(a.priority)
+                )
+
+                .slice(0, BATCH_SIZE);
+
+            batch.forEach(job => {
+
+                pending.delete(job.key);
+
+                activeRequests.set(job.key, job);
+
+            });
+
+            updateArtworkStatus();
+
+            try {
+
+                let result = await fetchBatch(batch);
+
+                // AUTOMATIC RATE LIMIT RECOVERY
+
+                if (result.rateLimited) {
+
+                    batch.forEach(job => {
+
+                        activeRequests.delete(job.key);
+
+                        pending.set(job.key, job);
+
+                    });
+
+                    $('artStatus').textContent =
+                        '◈ AniList rate limit · Retrying shortly';
+
+                    await sleep(result.wait);
+
+                    continue;
+
+                }
+
+                // DISPLAY ALL RETURNED POSTERS
+
+                for (let { job, url } of result.results) {
+
+                    activeRequests.delete(job.key);
+
+                    if (url) {
+
+                        saveCached(job.key, url);
+
+                        job.elements.forEach(el =>
+                            apply(el, url)
+                        );
+
+                    } else {
+
+                        // RETRY USING ORIGINAL TITLE
+
+                        if (
+                            job.original !== job.key &&
+                            job.retries === 0
+                        ) {
+
+                            let originalKey = job.original;
+
+                            let cached = getCached(originalKey);
+
+                            if (cached) {
+
+                                saveCached(job.key, cached);
+
+                                job.elements.forEach(el =>
+                                    apply(el, cached)
+                                );
+
+                                continue;
+
+                            }
+
+                            let fallback =
+
+                                activeRequests.get(originalKey) ||
+
+                                pending.get(originalKey);
+
+                            if (fallback) {
+
+                                job.elements.forEach(el =>
+                                    fallback.elements.add(el)
+                                );
+
+                                fallback.priority =
+                                    fallback.priority ||
+                                    job.priority;
+
+                            } else {
+
+                                pending.set(originalKey, {
+
+                                    key: originalKey,
+
+                                    original: originalKey,
+
+                                    priority: job.priority,
+
+                                    elements: job.elements,
+
+                                    retries: 1
+
+                                });
+
+                            }
+
+                            failedUntil.set(
+                                job.key,
+                                Date.now() + 60000
+                            );
+
+                        } else {
+
+                            failedUntil.set(
+                                job.key,
+                                Date.now() + 10 * 60000
+                            );
+
+                            job.elements.forEach(el =>
+                                apply(el, null)
+                            );
+
+                        }
+
+                    }
+
+                }
+
+            } catch (error) {
+
+                // RETRY TEMPORARY NETWORK ERRORS
+
+                for (let job of batch) {
+
+                    activeRequests.delete(job.key);
+
+                    if (job.retries < 2) {
+
+                        job.retries++;
+
+                        pending.set(job.key, job);
+
+                    } else {
+
+                        failedUntil.set(
+                            job.key,
+                            Date.now() + 60000
+                        );
+
+                        job.elements.forEach(el =>
+                            apply(el, null)
+                        );
+
+                    }
+
+                }
+
+                await sleep(1500);
+
+            }
+
+            updateArtworkStatus();
+
+            if (pending.size) {
+
+                await sleep(BATCH_DELAY);
+
+            }
+
+        }
+
+    } finally {
+
+        working = false;
+
+        updateArtworkStatus();
+
+        if (pending.size) schedulePump();
+
+    }
+
+}
+
+
+/* ========================================
+   BACKGROUND ARTWORK PRELOADING
+   ======================================== */
+
+function preloadArtwork() {
+
+    // COMPLETED ANIMES
+
+    library()
+        .filter(isDone)
+        .forEach(r => {
+
+            requestArtwork(
+                r[1],
+                r[3] || ''
+            );
+
+        });
+
+    // WATCHLIST
+
+    library()
+        .filter(r => !isDone(r))
+        .forEach(r => {
+
+            requestArtwork(
+                r[1],
+                r[3] || ''
+            );
+
+        });
+
+    // FRIEND RECOMMENDATIONS
+
+    rows.filter(r => r[8])
+        .forEach(r => {
+
+            requestArtwork(r[8]);
+
+        });
+
+    // FAVOURITE ANIMES
+
+    rows.filter(r => r[11])
+        .forEach(r => {
+
+            requestArtwork(
+
+                r[11].replace(
+                    /^Honourable Mention:\s*/i,
+                    ''
+                )
+
+            );
+
+        });
+
+}
+
+
+/* ========================================
    GOOGLE SHEETS LIVE SYNC
-   ============================== */
+   ======================================== */
 
 function load() {
 
@@ -888,10 +1597,13 @@ function load() {
     let script = document.createElement('script');
 
     let timer = setTimeout(
+
         () => finish(
             'Connection timed out. Check sharing and retry.'
         ),
+
         15000
+
     );
 
     function finish(error) {
@@ -903,7 +1615,9 @@ function load() {
         busy = false;
 
         if (error) {
+
             $('status').textContent = error;
+
         }
 
     }
@@ -920,37 +1634,58 @@ function load() {
 
         }
 
-        rows = d.table.rows.map(r =>
+        let newRows = d.table.rows.map(r =>
             r.c.map(c =>
                 c ? String(c.f ?? c.v ?? '') : ''
             )
         );
 
         if (
-            rows[0] &&
-            rows[0][1]?.includes('Anime Title')
+            newRows[0] &&
+            newRows[0][1]?.includes('Anime Title')
         ) {
-            rows.shift();
+
+            newRows.shift();
+
         }
 
-        rows = rows.filter(r => r.some(Boolean));
+        newRows = newRows.filter(r => r.some(Boolean));
+
+        // ONLY REDRAW IF GOOGLE SHEETS DATA CHANGED
+
+        let changed =
+
+            JSON.stringify(rows) !==
+            JSON.stringify(newRows);
+
+        rows = newRows;
 
         $('status').textContent =
+
             '● LIVE SYNC · ' +
+
             new Date().toLocaleTimeString();
 
-        filters();
+        if (changed) {
 
-        render();
+            filters();
+
+            render();
+
+            setTimeout(preloadArtwork, 100);
+
+        }
 
         finish();
 
     };
 
     script.onerror = () =>
+
         finish('Unable to connect to Google Sheets.');
 
     script.src =
+
         `https://docs.google.com/spreadsheets/d/${ID}/gviz/tq?headers=0&range=A3:N&tqx=responseHandler:artoReceive&_=${Date.now()}`;
 
     document.head.append(script);
@@ -958,23 +1693,26 @@ function load() {
 }
 
 
-/* ==============================
+/* ========================================
    ANIME DATABASE
-   ============================== */
+   ======================================== */
 
 function library() {
 
     return rows.filter(r =>
+
         /^\d+$/.test(String(r[0] || '').trim())
+
         && r[1]
+
     );
 
 }
 
 
-/* ==============================
-   SEARCH AND FILTER OPTIONS
-   ============================== */
+/* ========================================
+   FILTER OPTIONS
+   ======================================== */
 
 function filters() {
 
@@ -993,8 +1731,11 @@ function filters() {
     }
 
     for (let [id, i] of [
+
         ['genre', 2],
+
         ['priority', 4]
+
     ]) {
 
         let e = $(id);
@@ -1002,326 +1743,102 @@ function filters() {
         let old = e.value;
 
         e.replaceChildren(
+
             new Option(
+
                 id === 'genre'
                     ? 'All genres'
                     : 'All priorities',
+
                 ''
+
             )
+
         );
 
         [...new Set(
+
             source.map(r => r[i]).filter(Boolean)
+
         )]
+
         .sort()
+
         .forEach(v =>
+
             e.add(new Option(v, v))
+
         );
 
-        if (
-            [...e.options].some(o => o.value === old)
-        ) {
+        e.value = [...e.options].some(
 
-            e.value = old;
+            o => o.value === old
 
-        } else {
-
-            e.value = '';
-
-        }
+        ) ? old : '';
 
     }
 
 }
 
 
-/* ==============================
-   ANILIST ARTWORK SYSTEM
-   ============================== */
-
-let queue = [];
-
-let working = false;
-
-const covers = new Map();
-
-const CACHE_PREFIX = 'arto-cover-v3:';
-
-const sleep = ms =>
-    new Promise(resolve => setTimeout(resolve, ms));
-
-
-function cover(title, el, season = '') {
-
-    let originalTitle = clean(title);
-
-    let seasonKey =
-        originalTitle + '|' + String(season).trim();
-
-    // FIRST: CUSTOM POSTER
-
-    let custom =
-        customLookup.get(normalise(seasonKey)) ||
-        customLookup.get(normalise(originalTitle));
-
-    if (custom) {
-
-        apply(el, custom);
-
-        return;
-
-    }
-
-    // SECOND: SEASON-SPECIFIC TITLE
-
-    let key =
-        seasonLookup.get(normalise(seasonKey)) ||
-
-        // THIRD: GENERAL TITLE ALIAS
-
-        aliasLookup.get(normalise(originalTitle)) ||
-
-        // FOURTH: ORIGINAL ANIME TITLE
-
-        originalTitle;
-
-    if (covers.has(key)) {
-
-        apply(el, covers.get(key));
-
-        return;
-
-    }
-
-    queue.push([key, el]);
-
-    pump();
-
-}
-
-
-/* ==============================
-   DISPLAY ANIME POSTER
-   ============================== */
-
-function apply(el, url) {
-
-    if (!el.isConnected) return;
-
-    if (!url) {
-
-        el.textContent = '◈ ARTWORK UNAVAILABLE';
-
-        return;
-
-    }
-
-    let im = document.createElement('img');
-
-    im.alt = el.dataset.title + ' cover';
-
-    im.loading = 'lazy';
-
-    im.onerror = () => {
-
-        el.textContent = '◈ ARTWORK UNAVAILABLE';
-
-        im.replaceWith(el);
-
-    };
-
-    im.src = url;
-
-    el.replaceWith(im);
-
-}
-
-
-/* ==============================
-   ARTWORK REQUEST QUEUE
-   ============================== */
-
-async function pump() {
-
-    if (working) return;
-
-    working = true;
-
-    try {
-
-        while (queue.length) {
-
-            let [key, el] = queue.shift();
-
-            if (!el.isConnected) continue;
-
-            let url = covers.get(key);
-
-            if (!covers.has(key)) {
-
-                try {
-
-                    try {
-
-                        url = localStorage.getItem(
-                            CACHE_PREFIX + key
-                        );
-
-                    } catch {}
-
-                    if (!url) {
-
-                        let res = await fetch(
-                            'https://graphql.anilist.co',
-                            {
-                                method: 'POST',
-
-                                headers: {
-                                    'Content-Type':
-                                        'application/json'
-                                },
-
-                                body: JSON.stringify({
-
-                                    query: `
-                                        query($s:String) {
-                                            Media(
-                                                search:$s,
-                                                type:ANIME
-                                            ) {
-                                                coverImage {
-                                                    extraLarge
-                                                    large
-                                                }
-                                            }
-                                        }
-                                    `,
-
-                                    variables: {
-                                        s: key
-                                    }
-
-                                })
-                            }
-                        );
-
-                        // HANDLE ANILIST RATE LIMITS
-
-                        if (res.status === 429) {
-
-                            queue.unshift([key, el]);
-
-                            let retryAfter = Number(
-                                res.headers.get('Retry-After')
-                            ) || 60;
-
-                            await sleep(
-                                Math.max(retryAfter, 1) * 1000
-                            );
-
-                            continue;
-
-                        }
-
-                        if (res.ok) {
-
-                            let data = await res.json();
-
-                            url =
-                                data.data?.Media?.coverImage?.extraLarge ||
-                                data.data?.Media?.coverImage?.large;
-
-                        }
-
-                        if (url) {
-
-                            try {
-
-                                localStorage.setItem(
-                                    CACHE_PREFIX + key,
-                                    url
-                                );
-
-                            } catch {}
-
-                        }
-
-                        await sleep(2200);
-
-                    }
-
-                } catch {
-
-                    await sleep(2200);
-
-                }
-
-                if (url) {
-
-                    covers.set(key, url);
-
-                }
-
-            }
-
-            apply(el, url);
-
-        }
-
-    } finally {
-
-        working = false;
-
-    }
-
-}
-
-
-/* ==============================
+/* ========================================
    CREATE ANIME CARDS
-   ============================== */
+   ======================================== */
 
 function card(
+
     title,
+
     meta,
+
     rate,
+
     review,
+
     art = true,
+
     season = ''
+
 ) {
 
     let c = node('article', '', 'card');
 
+    let poster = null;
+
     if (art) {
 
-        let p = node(
+        poster = node(
+
             'div',
-            '◈ ARTWORK',
+
+            '◈ LOADING ARTWORK',
+
             'poster'
+
         );
 
-        p.dataset.title = title;
+        poster.dataset.title = title;
 
-        c.append(p);
-
-        setTimeout(
-            () => cover(title, p, season),
-            0
-        );
+        c.append(poster);
 
     }
 
     let b = node('div', '', 'body');
 
     b.append(
+
         node('div', meta, 'tag'),
+
         node('h3', title)
+
     );
 
     if (rate) {
 
         b.append(
+
             node('div', rate, 'rating')
+
         );
 
     }
@@ -1329,7 +1846,9 @@ function card(
     if (review) {
 
         b.append(
+
             node('p', review)
+
         );
 
     }
@@ -1338,20 +1857,31 @@ function card(
 
     $('grid').append(c);
 
+    // RETRIEVE CACHED ARTWORK IMMEDIATELY
+
+    if (poster) {
+
+        cover(title, poster, season);
+
+    }
+
 }
 
 
-/* ==============================
-   CREATE STATISTICS CARDS
-   ============================== */
+/* ========================================
+   STATISTICS CARDS
+   ======================================== */
 
 function stat(n, t) {
 
     let d = node('div', '', 'stat');
 
     d.append(
+
         node('strong', String(n)),
+
         node('span', t)
+
     );
 
     $('stats').append(d);
@@ -1359,9 +1889,9 @@ function stat(n, t) {
 }
 
 
-/* ==============================
-   RENDER WEBSITE PAGES
-   ============================== */
+/* ========================================
+   RENDER WEBSITE
+   ======================================== */
 
 function render() {
 
@@ -1377,8 +1907,11 @@ function render() {
     $('extra').replaceChildren();
 
     $('controls').hidden = ![
+
         'Animes Done Watching',
+
         'Watchlist'
+
     ].includes(page);
 
     $('priority').hidden =
@@ -1391,51 +1924,68 @@ function render() {
     }
 
     document.querySelectorAll('nav button')
+
         .forEach(b =>
+
             b.classList.toggle(
+
                 'active',
+
                 b.dataset.page === page
+
             )
+
         );
 
 
-    /* ==========================
-       HOME AND STATISTICS SUMMARY
-       ========================== */
+    // HOME AND STATISTICS
 
     if (page === 'Home' || page === 'Statistics') {
 
         stat(
+
             a.length,
+
             'Anime entries'
+
         );
 
         stat(
+
             a.filter(isDone).length,
+
             'Completed entries'
+
         );
 
         let rated = a
+
             .map(r => score(r[5]))
+
             .filter(x => x !== null);
 
         stat(
+
             rated.length
+
                 ? (
+
                     rated.reduce((x, y) => x + y, 0) /
+
                     rated.length
+
                 ).toFixed(2)
+
                 : '—',
 
             'Mean entry rating / 10'
+
         );
 
     }
 
 
-    /* ==========================
-       ARTO'S FAVOURITE ANIMES
-       ========================== */
+    // ARTO'S FAVOURITE ANIMES
 
     if (page === 'Home') {
 
@@ -1451,15 +2001,21 @@ function render() {
             card(
 
                 t.replace(
+
                     /^Honourable Mention:\s*/i,
+
                     ''
+
                 ),
 
                 hon
+
                     ? 'HONOURABLE MENTION'
+
                     : 'TOP ' + (++rank),
 
                 '',
+
                 ''
 
             );
@@ -1471,9 +2027,7 @@ function render() {
     }
 
 
-    /* ==========================
-       STATISTICS PAGE
-       ========================== */
+    // STATISTICS PAGE
 
     if (page === 'Statistics') {
 
@@ -1490,6 +2044,7 @@ function render() {
         });
 
         for (let [k, v] of Object.entries(counts)
+
             .sort((a, b) => b[1] - a[1])) {
 
             let bar = node('div', '', 'bar');
@@ -1499,10 +2054,7 @@ function render() {
 
             $('extra').append(
 
-                node(
-                    'div',
-                    k + ' · ' + v
-                ),
+                node('div', k + ' · ' + v),
 
                 bar
 
@@ -1515,9 +2067,7 @@ function render() {
     }
 
 
-    /* ==========================
-       RECOMMENDATIONS BY FRIENDS
-       ========================== */
+    // RECOMMENDATIONS BY FRIENDS
 
     if (page === 'Recommendations by Friends') {
 
@@ -1532,7 +2082,9 @@ function render() {
                 '',
 
                 r[10]
+
                     ? 'Recommended by ' + r[10]
+
                     : ''
 
             );
@@ -1544,9 +2096,7 @@ function render() {
     }
 
 
-    /* ==========================
-       ANIME GAMES
-       ========================== */
+    // ANIME GAMES
 
     if (page === 'Anime Games') {
 
@@ -1573,9 +2123,7 @@ function render() {
     }
 
 
-    /* ==========================
-       ANIMES DONE WATCHING
-       ========================== */
+    // COMPLETED ANIMES
 
     if (page === 'Animes Done Watching') {
 
@@ -1584,9 +2132,7 @@ function render() {
     }
 
 
-    /* ==========================
-       WATCHLIST
-       ========================== */
+    // WATCHLIST
 
     if (page === 'Watchlist') {
 
@@ -1595,19 +2141,22 @@ function render() {
     }
 
 
-    /* ==========================
-       SEARCH AND FILTERING
-       ========================== */
+    // SEARCH AND FILTERING
 
     let q = $('search').value
+
         .trim()
+
         .toLowerCase();
 
     a = a.filter(r =>
 
         r.slice(1, 7)
+
             .join(' ')
+
             .toLowerCase()
+
             .includes(q)
 
         && (
@@ -1629,9 +2178,7 @@ function render() {
     );
 
 
-    /* ==========================
-       SORTING
-       ========================== */
+    // SORTING
 
     if ($('sort').value === 'rating') {
 
@@ -1650,7 +2197,9 @@ function render() {
         a.sort((a, b) =>
 
             clean(a[1]).localeCompare(
+
                 clean(b[1])
+
             )
 
         );
@@ -1658,9 +2207,7 @@ function render() {
     }
 
 
-    /* ==========================
-       DISPLAY ANIME COLLECTION
-       ========================== */
+    // DISPLAY ANIMES
 
     a.forEach(r => {
 
@@ -1669,11 +2216,15 @@ function render() {
             r[1],
 
             [r[2], r[3], r[4]]
+
                 .filter(Boolean)
+
                 .join(' · '),
 
             r[5]
+
                 ? '★ ' + r[5]
+
                 : '',
 
             r[6],
@@ -1696,9 +2247,9 @@ function render() {
 }
 
 
-/* ==============================
-   NAVIGATION BUTTONS
-   ============================== */
+/* ========================================
+   NAVIGATION
+   ======================================== */
 
 for (let p of pages) {
 
@@ -1729,9 +2280,9 @@ for (let p of pages) {
 }
 
 
-/* ==============================
-   MANUAL SYNC BUTTON
-   ============================== */
+/* ========================================
+   MANUAL SYNC
+   ======================================== */
 
 let refresh = node('button', '↻ Sync');
 
@@ -1740,13 +2291,21 @@ refresh.onclick = load;
 $('nav').append(refresh);
 
 
-/* ==============================
-   FILTER EVENT LISTENERS
-   ============================== */
+/* ========================================
+   OPTIMISED SEARCH
+   ======================================== */
+
+let searchTimer;
+
+$('search').addEventListener('input', () => {
+
+    clearTimeout(searchTimer);
+
+    searchTimer = setTimeout(render, 120);
+
+});
 
 for (let id of [
-
-    'search',
 
     'genre',
 
@@ -1757,16 +2316,19 @@ for (let id of [
 ]) {
 
     $(id).addEventListener(
-        'input',
+
+        'change',
+
         render
+
     );
 
 }
 
 
-/* ==============================
-   INITIAL LOAD AND AUTO SYNC
-   ============================== */
+/* ========================================
+   INITIAL WEBSITE LOAD
+   ======================================== */
 
 filters();
 
