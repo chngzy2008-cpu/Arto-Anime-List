@@ -256,6 +256,182 @@
                     transform: none;
                 }
             }
+
+            /* Clickable anime cards and the on-demand details panel. */
+            .card.clickable {
+                cursor: pointer;
+            }
+
+            .card.clickable:focus-within {
+                border-color: #63eaff;
+            }
+
+            .details-trigger {
+                display: block;
+                width: 100%;
+                margin-top: 13px;
+                padding: 8px 10px;
+                text-align: left;
+                font-size: 12px;
+                color: #6ceaff;
+                background: #0c1d2c;
+            }
+
+            #animeDialog {
+                width: min(790px, calc(100% - 28px));
+                max-width: none;
+                max-height: min(86vh, 820px);
+                max-height: min(86dvh, 820px);
+                padding: 0;
+                overflow: auto;
+                overscroll-behavior: contain;
+                border: 1px solid #37667d;
+                border-radius: 14px;
+                background: #102538;
+                color: #e1f5ff;
+                box-shadow: 0 24px 90px #0009;
+            }
+
+            #animeDialog::backdrop {
+                background: #030a12cf;
+                backdrop-filter: blur(5px);
+            }
+
+            body.details-open {
+                overflow: hidden;
+            }
+
+            .detail-top {
+                position: sticky;
+                top: 0;
+                z-index: 1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 13px 22px;
+                background: #102538;
+                border-bottom: 1px solid #28536b;
+            }
+
+            .detail-top small {
+                color: #6ceaff;
+                letter-spacing: 1px;
+            }
+
+            #closeDetails {
+                flex-shrink: 0;
+                padding: 7px 12px;
+            }
+
+            .detail-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 205px) minmax(0, 1fr);
+                align-items: start;
+                gap: 25px;
+                padding: 24px;
+            }
+
+            .detail-layout:has(.detail-cover[hidden]) {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-cover {
+                width: 100%;
+                height: auto;
+                display: block;
+                border-radius: 7px;
+                border: 1px solid #28536b;
+            }
+
+            #detailTitle {
+                margin: 0 0 9px;
+                font-size: clamp(21px, 3.5vw, 32px);
+                line-height: 1.2;
+                overflow-wrap: anywhere;
+                font-weight: 650;
+            }
+
+            #detailMeta, #detailRelease, #detailFacts, #detailNotice {
+                font-size: 13px;
+                line-height: 1.6;
+                color: #91b5ca;
+                overflow-wrap: anywhere;
+            }
+
+            #detailMeta {
+                color: #6ceaff;
+            }
+
+            #detailRating {
+                font-size: 17px;
+                margin: 10px 0;
+            }
+
+            #detailGenres {
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                margin-top: 12px;
+            }
+
+            .detail-genre {
+                padding: 4px 9px;
+                border-radius: 20px;
+                font-size: 12px;
+                color: #9ee8f5;
+                background: #0b1c2b;
+                border: 1px solid #28536b;
+            }
+
+            .detail-section {
+                margin-top: 19px;
+                padding-top: 16px;
+                border-top: 1px solid #28536b;
+            }
+
+            .detail-section h3 {
+                font-size: 15px;
+                margin: 0 0 8px;
+            }
+
+            .detail-section p {
+                margin: 0;
+                font-size: 14px;
+                line-height: 1.7;
+            }
+
+            #detailNotice {
+                margin-top: 10px;
+            }
+
+            #detailRetry, #detailSource {
+                display: inline-block;
+                margin-top: 15px;
+                font-size: 13px;
+            }
+
+            #detailRetry {
+                margin-right: 12px;
+                padding: 7px 10px;
+            }
+
+            @media (max-width: 600px) {
+                .detail-layout {
+                    grid-template-columns: 1fr;
+                    gap: 17px;
+                    padding: 17px;
+                }
+
+                .detail-top {
+                    padding: 11px 17px;
+                }
+
+                .detail-cover {
+                    width: min(165px, 52%);
+                    margin: auto;
+                }
+            }
         </style>
     </head>
 
@@ -286,7 +462,36 @@
             <div id="extra"></div>
         </main>
 
-        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources · Direct artwork v2</footer>
+        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources · Direct artwork v3 · Clickable anime details</footer>
+
+        <dialog id="animeDialog" aria-labelledby="detailTitle">
+            <div class="detail-top">
+                <small>◈ ANIME DETAILS</small>
+                <button type="button" id="closeDetails" autofocus aria-label="Close anime details">✕ Close</button>
+            </div>
+            <div class="detail-layout">
+                <img class="detail-cover" id="detailPoster" alt="" hidden>
+                <div class="detail-info">
+                    <h2 id="detailTitle"></h2>
+                    <div id="detailMeta" hidden></div>
+                    <div id="detailRating" class="rating" hidden></div>
+                    <div id="detailRelease" hidden></div>
+                    <div id="detailFacts" hidden></div>
+                    <div id="detailGenres" hidden></div>
+                    <section class="detail-section">
+                        <h3>Synopsis</h3>
+                        <p id="detailSynopsis" role="status" aria-live="polite"></p>
+                        <div id="detailNotice" hidden></div>
+                        <button type="button" id="detailRetry" hidden>↻ Retry description</button>
+                        <a id="detailSource" target="_blank" rel="noopener noreferrer" hidden>View source ↗</a>
+                    </section>
+                    <section id="detailReviewSection" class="detail-section" hidden>
+                        <h3 id="detailReviewHeading">Arto's review</h3>
+                        <p id="detailReview"></p>
+                    </section>
+                </div>
+            </div>
+        </dialog>
 
         <script>
             'use strict';
@@ -581,6 +786,90 @@
             }
 
             // ===========================================================
+            // DESCRIPTION RECORDS — existing MAL IDs, plus AniList IDs
+            // already embedded in the AniList cover filenames.
+            // These do not change how the poster itself is downloaded.
+            // ===========================================================
+            const detailMalIds = {
+                'Attack on Titan': 16498,
+                '86: EIGHTY-SIX': 41457,
+                'Cyberpunk: Edgerunners': 42310,
+                'Sword Art Online': 11757,
+                'Sword Art Online II': 21881,
+                'Sword Art Online Movie: Ordinal Scale': 31765,
+                'Sword Art Online: Alicization': 36474,
+                'Sword Art Online Progressive: Aria of a Starless Night': 42916,
+                'Sword Art Online Progressive: Scherzo of Deep Night': 50275,
+                'Sword Art Online: Alicization - War of Underworld': 39597,
+                'Sword Art Online: Alicization - War of Underworld Part 2': 40540,
+                'Blue Box': 57181,
+                'Violet Evergarden': 33352,
+                'MF Ghost': 50695,
+                'Your Lie In April': 23273,
+                'Suzume': 50594,
+                'Rising of Shield Hero': 35790,
+                'Rising of Shield Hero Season 2': 40356,
+                'Alya Sometimes Hides Her Feelings in Russian': 54744,
+                'The Dangers in my Heart': 52578,
+                'Call of the Night': 50346,
+                'Horimiya': 42897,
+                'Your Name.': 32281,
+                'A Silent Voice': 28851,
+                'Weathering With You': 38826,
+                'I Want To Eat Your Pancreas': 36098,
+                'Josee, the Tiger and the Fish': 40787,
+                'The Fragrant Flower Blooms with Dignity': 59845,
+                'Love Unseen Beneath the Clear Night Sky': 62936,
+                'Oh Boy, Was I Wrong About Her': 56735,
+                'I Made Friends with the Second Prettiest Girl in my Class': 56734,
+                'The Tunnel to Summer, the Exit of Goodbyes': 50593,
+                'Chitose is in the Ramune Bottle': 59517,
+                'Love, Chunibyo & Other Delusions': 14741,
+                'Spice and Wolf': 51122,
+                'The Garden of Words': 16782,
+                '5 Centimeters per Second': 1689,
+                'The Girl Who Leapt Through Time': 2236,
+                "My Stepmom's Daughter Is My Ex": 49470,
+                'Can a Boy-Girl Friendship Survive': 52709,
+                'The Case Study of Vanitas': 48580,
+                'I Want to Love You Till Your Dying Day': 61126,
+                'Tomo-chan is a Girl!': 52305,
+                'Golden Time': 17895,
+                'The Angel Next Door Spoils Me Rotten': 50739,
+                'Guilty Crown': 10793,
+                'Pseudo Harem': 54968,
+                'Summoned to Another World for a Second Time': 50220,
+                'Our Dating Story: The Experienced You and The Inexperienced Me': 52990,
+                'Tsukigakirei': 34822,
+                'Even a Replica Can Fall in Love': 61013,
+                "Shikimori's Not Just a Cutie": 45613,
+                'Fruits Basket': 38680,
+                'Kaiju No. 8': 52588,
+                "Frieren: Beyond Journey's End": 52991,
+                'My Dress-Up Darling': 48736,
+                'Fullmetal Alchemist: Brotherhood': 5114,
+                'Made in Abyss': 34599,
+                'Parasyte: The Maxim': 22535,
+                'Steins;Gate': 9253,
+                'Erased': 31043,
+                'Heavenly Delusion': 53393,
+                "Hell's Paradise": 46569,
+                'Gachiakuta': 59062,
+                'Lord of Mysteries': 49818,
+                'Akudama Drive': 41433,
+                'Tokyo Ghoul': 22319,
+                'Ninja Kamui': 56285,
+                'Bungo Stray Dogs': 31478,
+                'Kabaneri of the Iron Fortress': 28623,
+                'To You in the Beyond': 63423,
+                'Isshiki-san wa Koi wo Shiritai': 62808,
+                'KAIJU GIRL CARAMELISE': 63150,
+                'My Awkward Senpai': 60531,
+                'False Memories': 60568
+            };
+            const detailMalLookup = lookup(detailMalIds);
+
+            // ===========================================================
             // POSTER ENGINE — direct image requests, native browser caching.
             // Only missing posters use Jikan (unofficial MAL API). Only when
             // near the viewport. No AniList GraphQL or batch searches.
@@ -588,7 +877,7 @@
             // ===========================================================
             const found = new Map(), failed = new Map(), pending = new Map(), inFlight = new Map();
             const observed = new WeakMap();
-            let running = false, ratePause = 0, nextRequest = 0;
+            let running = false, ratePause = 0;
             const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
 
             function cached(key) {
@@ -765,36 +1054,90 @@
                 return [a.title, a.title_english, a.title_japanese, ...(a.title_synonyms || []), ...(a.titles || []).map(t => t.title)].filter(Boolean);
             }
 
-            function chooseExact(list, info) {
+            function chooseExactRecord(list, info) {
                 const names = new Set([info.key, info.query].map(matchText));
                 const matches = list.filter(a => candidateNames(a).some(n => names.has(matchText(n))));
                 const unique = [...new Map(matches.map(a => [a.mal_id, a])).values()];
                 // Never use a fuzzy first result; ambiguous titles stay unassigned.
-                if (unique.length !== 1)
-                    return '';
-                const a = unique[0];
-                return validURL(a.images?.webp?.image_url || a.images?.jpg?.image_url || a.images?.jpg?.large_image_url);
+                return unique.length === 1 ? unique[0] : null;
+            }
+
+            // One paced request lane per provider. Jikan artwork fallbacks and
+            // descriptions share the same lane so they cannot exceed it together.
+            // No requests for descriptions are made until a card is opened.
+            const apiLanes = {
+                jikan: { tail: Promise.resolve(), next: 0, paused: 0, spacing: 1500 },
+                anilist: { tail: Promise.resolve(), next: 0, paused: 0, spacing: 2500 }
+            };
+
+            class LookupLimited extends Error {
+                constructor(until) {
+                    super('Provider rate limit');
+                    this.until = until;
+                }
+            }
+
+            function requestJSON(provider, url, options = {}) {
+                const lane = apiLanes[provider];
+                const job = lane.tail.then(async () => {
+                    if (Date.now() < lane.paused)
+                        throw new LookupLimited(lane.paused);
+                    const wait = lane.next - Date.now();
+                    if (wait > 0) await sleep(wait);
+                    if (Date.now() < lane.paused)
+                        throw new LookupLimited(lane.paused);
+
+                    lane.next = Date.now() + lane.spacing;
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 10000);
+                    try {
+                        const response = await fetch(url, { ...options, signal: controller.signal });
+                        const limited = () => {
+                            const retry = response.headers.get('Retry-After');
+                            const seconds = Number(retry);
+                            const retryMs = retry && Number.isFinite(seconds)
+                                ? seconds * 1000 : (Date.parse(retry || '') || 0) - Date.now();
+                            const reset = Number(response.headers.get('X-RateLimit-Reset')) * 1000 - Date.now();
+                            lane.paused = Date.now() + Math.max(60000, retryMs, reset);
+                            if (provider === 'jikan') ratePause = lane.paused;
+                            throw new LookupLimited(lane.paused);
+                        };
+                        if (response.status === 429) limited();
+                        if (response.status === 404) return null;
+                        if (!response.ok) throw new Error('Lookup failed: ' + response.status);
+                        const data = await response.json();
+                        if (data?.errors?.some(e => e.status === 429)) limited();
+                        if (data?.errors?.length && !data?.data)
+                            throw new Error('Metadata provider error');
+                        return data;
+                    } finally {
+                        clearTimeout(timeout);
+                    }
+                });
+                // Keep the lane usable after an unsuccessful request.
+                lane.tail = job.catch(() => {});
+                return job;
+            }
+
+            function jikanSearchURL(info) {
+                const url = new URL('https://api.jikan.moe/v4/anime');
+                url.searchParams.set('q', info.query);
+                url.searchParams.set('limit', '10');
+                url.searchParams.set('sfw', 'true');
+                return url;
             }
 
             async function lookupMissing(info) {
-                const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
                 try {
-                    const u = new URL('https://api.jikan.moe/v4/anime');
-                    u.searchParams.set('q', info.query);
-                    u.searchParams.set('limit', '10');
-                    u.searchParams.set('sfw', 'true');
-                    const res = await fetch(u, { signal: controller.signal });
-                    if (res.status === 429) {
-                        const header = res.headers.get('Retry-After'), seconds = Number(header);
-                        ratePause = Date.now() + Math.max(60000, header && Number.isFinite(seconds) ? seconds * 1000 : 0);
-                        return { limited: true };
-                    }
-                    if (!res.ok)
-                        throw Error('Poster lookup failed');
-                    const data = await res.json();
-                    return { url: chooseExact(Array.isArray(data.data) ? data.data : [], info) };
-                } finally {
-                    clearTimeout(timeout);
+                    const data = await requestJSON('jikan', jikanSearchURL(info));
+                    const record = chooseExactRecord(Array.isArray(data?.data) ? data.data : [], info);
+                    if (record) rememberDetails(info, malDetails(record));
+                    return {
+                        url: validURL(record?.images?.webp?.image_url || record?.images?.jpg?.image_url || record?.images?.jpg?.large_image_url)
+                    };
+                } catch (error) {
+                    if (error instanceof LookupLimited) return { limited: true };
+                    throw error;
                 }
             }
 
@@ -821,9 +1164,6 @@
                             pending.clear();
                             break;
                         }
-                        const wait = nextRequest - Date.now();
-                        if (wait > 0)
-                            await sleep(wait);
                         const job = pending.values().next().value;
                         if (!job)
                             break;
@@ -832,7 +1172,6 @@
                         if (!job.waiters.length)
                             continue;
                         inFlight.set(job.k, job);
-                        nextRequest = Date.now() + 1100;
                         artStatus();
                         let result;
                         try {
@@ -919,7 +1258,7 @@
 
             function warmKnownPosters() {
                 const network = navigator.connection;
-                if (document.hidden || network?.saveData || /^(slow-2g|2g)$/.test(network?.effectiveType || '')) return;
+                if (document.hidden || $('animeDialog').open || network?.saveData || /^(slow-2g|2g)$/.test(network?.effectiveType || '')) return;
 
                 // Do not compete with active-page image downloads.
                 const currentImages = [...$('grid').querySelectorAll('img')];
@@ -1055,6 +1394,251 @@
                 return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
             }
 
+            // ===========================================================
+            // ANIME DETAILS — open immediately; retrieve only the selected
+            // title's synopsis. Keep results in memory for this visit.
+            // ===========================================================
+            const detailCache = new Map();
+            const detailInFlight = new Map();
+            let currentDetail = null;
+            let detailVersion = 0;
+            let lastDetailTrigger = null;
+
+            function detailRecord(info) {
+                const malId = detailMalLookup.get(normalise(info.key));
+                if (malId) {
+                    return {
+                        provider: 'jikan', id: malId,
+                        url: 'https://myanimelist.net/anime/' + malId,
+                        label: 'MyAnimeList'
+                    };
+                }
+                const aniId = info.direct.match(/s4\.anilist\.co\/.*\/b(?:x)?(\d+)-/i)?.[1];
+                if (aniId) {
+                    return {
+                        provider: 'anilist', id: Number(aniId),
+                        url: 'https://anilist.co/anime/' + aniId,
+                        label: 'AniList'
+                    };
+                }
+                return {
+                    provider: 'jikan', id: null,
+                    url: 'https://myanimelist.net/anime.php?cat=anime&q=' + encodeURIComponent(info.query),
+                    label: 'MyAnimeList search'
+                };
+            }
+
+            function detailKey(info) {
+                return normalise(info.key);
+            }
+
+            function rememberDetails(info, data) {
+                if (data) detailCache.set(detailKey(info), data);
+            }
+
+            function malDetails(a) {
+                if (!a) return null;
+                return {
+                    title: a.title_english || a.title || '',
+                    synopsis: a.synopsis || '',
+                    format: a.type || '',
+                    episodes: a.episodes,
+                    duration: a.duration || '',
+                    year: a.year || a.aired?.prop?.from?.year,
+                    status: a.status || '',
+                    genres: (a.genres || []).map(g => g.name).filter(Boolean),
+                    url: validURL(a.url) || 'https://myanimelist.net/anime/' + a.mal_id,
+                    label: 'MyAnimeList (via Jikan)'
+                };
+            }
+
+            function prettyEnum(value) {
+                if (!value) return '';
+                if (['TV', 'OVA', 'ONA'].includes(value)) return value;
+                return value.toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+            }
+
+            function aniDetails(a) {
+                if (!a) return null;
+                // Convert trusted-source markup to text without inserting it
+                // into the visible page. Template contents remain inert.
+                const template = document.createElement('template');
+                template.innerHTML = String(a.description || '')
+                    .replace(/<br\s*\/?\s*>/gi, '\n')
+                    .replace(/<\/p>/gi, '\n\n');
+                return {
+                    title: a.title?.english || a.title?.romaji || '',
+                    synopsis: template.content.textContent.trim(),
+                    format: prettyEnum(a.format),
+                    episodes: a.episodes,
+                    duration: a.duration ? a.duration + ' min' : '',
+                    year: a.seasonYear || a.startDate?.year,
+                    status: prettyEnum(a.status),
+                    genres: a.genres || [],
+                    url: validURL(a.siteUrl) || 'https://anilist.co/anime/' + a.id,
+                    label: 'AniList'
+                };
+            }
+
+            async function fetchDetails(info) {
+                const source = detailRecord(info);
+                if (source.provider === 'anilist') {
+                    const data = await requestJSON('anilist', 'https://graphql.anilist.co', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({
+                            query: `query($id: Int!) {
+                                Media(id: $id, type: ANIME) {
+                                    id title { english romaji }
+                                    description(asHtml: true)
+                                    format episodes duration seasonYear startDate { year }
+                                    status genres siteUrl
+                                }
+                            }`,
+                            variables: { id: source.id }
+                        })
+                    });
+                    const record = data?.data?.Media;
+                    return record?.id === source.id ? aniDetails(record) : null;
+                }
+                if (source.id) {
+                    const data = await requestJSON('jikan', 'https://api.jikan.moe/v4/anime/' + source.id);
+                    const record = data?.data;
+                    return record?.mal_id === source.id ? malDetails(record) : null;
+                }
+                const data = await requestJSON('jikan', jikanSearchURL(info));
+                return malDetails(chooseExactRecord(Array.isArray(data?.data) ? data.data : [], info));
+            }
+
+            function getDetails(info) {
+                const key = detailKey(info);
+                if (detailCache.has(key)) return Promise.resolve(detailCache.get(key));
+                if (detailInFlight.has(key)) return detailInFlight.get(key);
+                const job = fetchDetails(info).then(result => {
+                    rememberDetails(info, result);
+                    return result;
+                }).finally(() => detailInFlight.delete(key));
+                detailInFlight.set(key, job);
+                return job;
+            }
+
+            function detailText(id, text) {
+                const el = $(id);
+                el.textContent = text || '';
+                el.hidden = !text;
+            }
+
+            function detailSource(url, label) {
+                const link = $('detailSource');
+                const safe = validURL(url);
+                link.hidden = !safe;
+                if (safe) {
+                    link.href = safe;
+                    link.textContent = 'View on ' + label + ' ↗';
+                } else {
+                    link.removeAttribute('href');
+                }
+            }
+
+            function showDetailDescription(data, entry) {
+                $('detailRetry').hidden = true;
+                if (!data) {
+                    $('detailSynopsis').textContent = 'No matching anime description was found.';
+                    detailText('detailNotice', 'The original poster and your spreadsheet entry are unchanged. You can use the source link below to look up the title.');
+                    return;
+                }
+                $('detailSynopsis').textContent = data.synopsis || 'A synopsis has not been published for this entry yet.';
+                detailText('detailRelease', data.title ? 'Catalogue entry: ' + data.title : '');
+                detailText('detailFacts', [
+                    data.format, data.year,
+                    data.episodes ? data.episodes + (data.episodes === 1 ? ' episode' : ' episodes') : '',
+                    data.duration, data.status
+                ].filter(Boolean).join(' · '));
+                const genres = $('detailGenres');
+                genres.replaceChildren(...data.genres.map(g => node('span', g, 'detail-genre')));
+                genres.hidden = !data.genres.length;
+                detailSource(data.url, data.label);
+                const isArc = /\barc\b/i.test(entry.title) || /aincrad|fairy dance|phantom bullet|calibur|mother.?s rosario/i.test(entry.season);
+                const isCombined = /all seasons|onwards|season\s*\d+\s*(?:&|and|,|\+|to|–|-)\s*(?:season\s*)?\d+/i.test(entry.season);
+                detailText('detailNotice', isArc || isCombined
+                    ? 'The synopsis describes the matched season or release, not necessarily this individual arc or all seasons.'
+                    : '');
+            }
+
+            async function loadDetailDescription(entry) {
+                const version = ++detailVersion;
+                $('detailRetry').hidden = true;
+                detailText('detailNotice', '');
+                $('detailSynopsis').textContent = 'Loading anime description…';
+                try {
+                    const data = await getDetails(entry.info);
+                    if (version !== detailVersion || !$('animeDialog').open) return;
+                    showDetailDescription(data, entry);
+                } catch (error) {
+                    if (version !== detailVersion || !$('animeDialog').open) return;
+                    $('detailSynopsis').textContent = 'The description is temporarily unavailable.';
+                    detailText('detailNotice', error instanceof LookupLimited
+                        ? 'The description provider is rate limited. You can retry after ' + new Date(error.until).toLocaleTimeString() + '. Your posters are unaffected.'
+                        : 'The description service could not be reached. Your poster and personal notes are still available.');
+                    $('detailRetry').hidden = false;
+                }
+            }
+
+            function openAnimeDetails(entry, card, trigger) {
+                currentDetail = entry;
+                lastDetailTrigger = trigger;
+                const dialog = $('animeDialog');
+                $('detailTitle').textContent = entry.title;
+                detailText('detailMeta', entry.meta);
+                detailText('detailRating', entry.rate ? "Arto's rating · " + entry.rate : '');
+                detailText('detailRelease', '');
+                detailText('detailFacts', '');
+                $('detailGenres').replaceChildren();
+                $('detailGenres').hidden = true;
+                $('detailReviewHeading').textContent = entry.recommendation ? 'Friend recommendation' : "Arto's review";
+                $('detailReview').textContent = entry.review || '';
+                $('detailReviewSection').hidden = !entry.review;
+                const poster = $('detailPoster');
+                const cardImage = card.querySelector('img');
+                const url = validURL(cardImage?.currentSrc || cardImage?.src)
+                    || entry.info.custom || cached(entry.info.key) || entry.info.direct;
+                poster.hidden = true;
+                poster.removeAttribute('src');
+                poster.alt = entry.title + ' cover';
+                poster.referrerPolicy = 'no-referrer';
+                poster.onerror = () => { poster.hidden = true; };
+                if (url) {
+                    poster.src = url;
+                    poster.hidden = false;
+                }
+                const source = detailRecord(entry.info);
+                detailSource(source.url, source.label);
+                if (!dialog.open) dialog.showModal();
+                document.body.classList.add('details-open');
+                dialog.scrollTop = 0;
+                $('closeDetails').focus({ preventScroll: true });
+                void loadDetailDescription(entry);
+            }
+
+            $('closeDetails').addEventListener('click', () => $('animeDialog').close());
+            $('detailRetry').addEventListener('click', () => {
+                if (currentDetail) void loadDetailDescription(currentDetail);
+            });
+            $('animeDialog').addEventListener('click', event => {
+                if (event.target !== $('animeDialog')) return;
+                const r = $('animeDialog').getBoundingClientRect();
+                if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)
+                    $('animeDialog').close();
+            });
+            $('animeDialog').addEventListener('close', () => {
+                ++detailVersion;
+                currentDetail = null;
+                document.body.classList.remove('details-open');
+                if (lastDetailTrigger?.isConnected) lastDetailTrigger.focus({ preventScroll: true });
+                lastDetailTrigger = null;
+                scheduleWarmup();
+            });
+
             function card(title, meta, rate, review, art = true, season = '', override = '') {
                 const c = node('article', '', 'card'), index = $('grid').childElementCount;
                 let poster;
@@ -1069,6 +1653,24 @@
                     b.append(node('div', rate, 'rating'));
                 if (review)
                     b.append(node('p', review));
+                if (art) {
+                    c.classList.add('clickable');
+                    const entry = {
+                        title, meta, rate, review, season,
+                        recommendation: page === 'Recommendations by Friends',
+                        info: resolveArtwork(title, season, override)
+                    };
+                    const trigger = node('button', 'View details ↗', 'details-trigger');
+                    trigger.type = 'button';
+                    trigger.setAttribute('aria-label', 'View details for ' + title);
+                    trigger.setAttribute('aria-haspopup', 'dialog');
+                    b.append(trigger);
+                    // A real keyboard-accessible button plus whole-card clicking.
+                    c.addEventListener('click', () => {
+                        if (window.getSelection()?.toString().trim()) return;
+                        openAnimeDetails(entry, c, trigger);
+                    });
+                }
                 c.append(b);
                 $('grid').append(c);
                 if (poster)
