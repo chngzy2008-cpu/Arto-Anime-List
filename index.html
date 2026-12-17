@@ -268,12 +268,213 @@ const clean = s =>
     String(s || '').replace(/^\*\??/, '').trim();
 
 const aliases = {
-    'AOT': 'Attack on Titan',
-    '86': '86: EIGHTY-SIX',
+
+    // ==========================
+    // ARTO'S FAVOURITE ANIMES
+    // ==========================
+
+    'AOT': 'Shingeki no Kyojin',
+    '86': '86',
     'SAO': 'Sword Art Online',
     'CPER': 'Cyberpunk: Edgerunners',
-    'Rising of Shield Hero': 'The Rising of the Shield Hero',
-    'The Dangers in my Heart': 'The Dangers in My Heart'
+    'The Ramparts of Ice': 'Koori no Jouheki',
+    'Blue Box': 'Ao no Hako',
+    'Violet Evergarden': 'Violet Evergarden',
+
+
+    // ==========================
+    // ANIMES DONE WATCHING
+    // ==========================
+
+    'MF Ghost': 'MF Ghost',
+    'Cyberpunk: Edgerunners': 'Cyberpunk: Edgerunners',
+    '86: EIGHTY-SIX': '86',
+    'Your Lie In April': 'Shigatsu wa Kimi no Uso',
+    'Attack on Titan': 'Shingeki no Kyojin',
+    'Suzume': 'Suzume no Tojimari',
+    'Rising of Shield Hero': 'Tate no Yuusha no Nariagari',
+    'Alya Sometimes Hides Her Feelings in Russian': 'Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san',
+    'The Dangers in my Heart': 'Boku no Kokoro no Yabai Yatsu',
+    'Call of the Night': 'Yofukashi no Uta',
+    'Horimiya': 'Horimiya',
+    'Your Name.': 'Kimi no Na wa.',
+    'A Silent Voice': 'Koe no Katachi',
+    'Weathering With You': 'Tenki no Ko',
+    'I Want To Eat Your Pancreas': 'Kimi no Suizou wo Tabetai',
+    'Josee, the Tiger and the Fish': 'Josee to Tora to Sakana-tachi',
+    'The Fragrant Flower Blooms with Dignity': 'Kaoru Hana wa Rin to Saku',
+
+
+    // ==========================
+    // SWORD ART ONLINE
+    // ==========================
+
+    'Sword Art Online': 'Sword Art Online',
+
+    'Sword Art Online Aincrad Arc': 'Sword Art Online',
+    'Sword Art Online Fairy Dance Arc': 'Sword Art Online',
+
+    'Sword Art Online Phantom Bullet Arc': 'Sword Art Online II',
+    'Sword Art Online Calibur Arc': 'Sword Art Online II',
+    "Sword Art Online Mother's Rosario Arc": 'Sword Art Online II',
+
+    'Sword Art Online Ordinal Scale': 'Sword Art Online: Ordinal Scale',
+
+    'Sword Art Online Project Alicization Arc': 'Sword Art Online: Alicization',
+    'Sword Art Online Alicization Arc': 'Sword Art Online: Alicization',
+
+    'Sword Art Online Aria of a Starless Night': 'Sword Art Online: Progressive - Hoshi Naki Yoru no Aria',
+
+    'Sword Art Online Scherzo of Deep Night': 'Sword Art Online: Progressive - Kuraki Yuuyami no Scherzo',
+
+    'Sword Art Online War of Underworld Arc': 'Sword Art Online: Alicization - War of Underworld',
+
+    'Sword Art Online War of Underworld Part 2': 'Sword Art Online: Alicization - War of Underworld Part 2',
+
+
+    // ==========================
+    // ONGOING AND ON-PAUSE
+    // ==========================
+
+    'Love Unseen Beneath the Clear Night Sky': 'Toumei na Yoru ni Kakeru Kimi to, Me ni Mienai Koi wo Shita.',
+    "Devil's Crest": "Devil's Crest",
+
+
+    // ==========================
+    // NEXT AND VERY HIGH PRIORITY
+    // ==========================
+
+    'The Cold Sato-san is Only Sweet to Me': 'Shio Taiou no Satou-san ga Ore ni dake Amai',
+
+    'Witch on the Holy Night': 'Mahoutsukai no Yoru',
+
+    'To You in the Beyond': 'To You in the Beyond',
+
+    'Oh Boy, Was I Wrong About Her': 'Oh Boy, Was I Wrong About Her',
+
+    'Are You a Jirai Girl, Chihara-san?': 'Jirai nan desu ka? Chihara-san',
+
+    'I Made Friends with the Second Prettiest Girl in my Class': 'Class de 2-banme ni Kawaii Onnanoko to Tomodachi ni Natta',
+
+    'The Tunnel to Summer, the Exit of Goodbyes': 'Natsu e no Tunnel, Sayonara no Deguchi',
+
+    'DemVAMPS': 'DemVAMPS',
+
+    'Firefly Wedding': 'Hotaru no Yomeiri',
+
+    'Chitose is in the Ramune Bottle': 'Chitose-kun wa Ramune Bin no Naka',
+
+    'Love, Chunibyo & Other Delusions': 'Chuunibyou demo Koi ga Shitai!',
+
+    'Spice and Wolf': 'Ookami to Koushinryou: Merchant Meets the Wise Wolf',
+
+    'The Girl I Like Forgot Her Glasses': 'Suki na Ko ga Megane wo Wasureta',
+
+
+    // ==========================
+    // HIGH PRIORITY
+    // ==========================
+
+    'Now That We Draw': 'Kakunaru Ue wa',
+
+    'The Garden of Words': 'Kotonoha no Niwa',
+
+    '5 Centimeters per Second': 'Byousoku 5 Centimeter',
+
+    'The Girl Who Leapt Through Time': 'Toki wo Kakeru Shoujo',
+
+    "My Stepmom's Daughter Is My Ex": 'Mamahaha no Tsurego ga Moto Kano datta',
+
+    'Can a Boy-Girl Friendship Survive': 'Danjo no Yuujou wa Seiritsu suru? (Iya, Shinai!!)',
+
+    'The Case Study of Vanitas': 'Vanitas no Carte',
+
+    'I Want to Love You Till Your Dying Day': 'Kimi ga Shinu made Koi wo Shitai',
+
+    'Tomo-chan is a Girl!': 'Tomo-chan wa Onnanoko!',
+
+    'Golden Time': 'Golden Time',
+
+
+    // ==========================
+    // MEDIUM PRIORITY
+    // ==========================
+
+    'The Angel Next Door Spoils Me Rotten': 'Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken',
+
+    'Isshiki-san wa Koi wo Shiritai': 'Isshiki-san wa Koi wo Shiritai',
+
+    'You and I Are Polar Opposites': 'Seihantai na Kimi to Boku',
+
+    'Guilty Crown': 'Guilty Crown',
+
+    'Pseudo Harem(this is NOT a harem anime(i think...?))': 'Giji Harem',
+
+    'Pseudo Harem': 'Giji Harem',
+
+    'KAIJU GIRL CARAMELISE': 'Otome Kaijuu Caramelise',
+
+    'Summoned to Another World for a Second Time': 'Isekai Shoukan wa Nidome desu',
+
+    'Our Dating Story: The Experienced You and The Inexperienced Me': 'Keikenzumi na Kimi to, Keiken Zero na Ore ga, Otsukiai suru Hanashi.',
+
+    'Tsukigakirei': 'Tsuki ga Kirei',
+
+    'Even a Replica Can Fall in Love': 'Replica datte, Koi wo Suru.',
+
+
+    // ==========================
+    // LOW AND VERY LOW PRIORITY
+    // ==========================
+
+    "The Guy She Was Interested In Wasn't a Guy At All": 'Ki ni Natteru Hito ga Otoko Janakatta',
+
+    "Shikimori's Not Just a Cutie": 'Kawaii dake ja Nai Shikimori-san',
+
+    'Fruits Basket': 'Fruits Basket (2019)',
+
+    'Kaiju No. 8': 'Kaijuu 8-gou',
+
+    'My Awkward Senpai': 'Bukiyou na Senpai.',
+
+    "Frieren: Beyond Journey's End": 'Sousou no Frieren',
+
+    'My Dress-Up Darling': 'Sono Bisque Doll wa Koi wo Suru',
+
+
+    // ==========================
+    // RECOMMENDATIONS BY FRIENDS
+    // ==========================
+
+    'Fullmetal Alchemist: Brotherhood': 'Hagane no Renkinjutsushi: FULLMETAL ALCHEMIST',
+
+    'Made in Abyss': 'Made in Abyss',
+
+    'Parasyte: The Maxim': 'Kiseijuu: Sei no Kakuritsu',
+
+    'Steins;Gate': 'Steins;Gate',
+
+    'Erased': 'Boku dake ga Inai Machi',
+
+    'Heavenly Delusion': 'Tengoku Daimakyou',
+
+    "Hell's Paradise": 'Jigokuraku',
+
+    'Gachiakuta': 'Gachiakuta',
+
+    'Lord of Mysteries': 'Guimi Zhi Zhu',
+
+    'Akudama Drive': 'Akudama Drive',
+
+    'Tokyo Ghoul': 'Tokyo Ghoul',
+
+    'Ninja Kamui': 'Ninja Kamui',
+
+    'Bungo Stray Dogs': 'Bungou Stray Dogs',
+
+    'Kabaneri of the Iron Fortress': 'Koutetsujou no Kabaneri',
+
+    'False Memories': 'False Memories'
 };
 
 
