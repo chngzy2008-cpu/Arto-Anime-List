@@ -401,6 +401,13 @@
                 line-height: 1.7;
             }
 
+            .synopsis-origin {
+                margin-top: 9px;
+                color: #91b5ca;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
             #detailNotice {
                 margin-top: 10px;
             }
@@ -462,7 +469,7 @@
             <div id="extra"></div>
         </main>
 
-        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources · Direct artwork v3 · Clickable anime details</footer>
+        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources · Direct artwork v3 · Instant anime synopses v1</footer>
 
         <dialog id="animeDialog" aria-labelledby="detailTitle">
             <div class="detail-top">
@@ -481,8 +488,13 @@
                     <section class="detail-section">
                         <h3>Synopsis</h3>
                         <p id="detailSynopsis" role="status" aria-live="polite"></p>
-                        <div id="detailNotice" hidden></div>
-                        <button type="button" id="detailRetry" hidden>↻ Retry description</button>
+                        <div id="detailSynopsisOrigin" class="synopsis-origin" hidden></div>
+                        <section id="detailFullSection" class="detail-section" hidden>
+                            <h3 id="detailFullHeading">Catalogue description</h3>
+                            <p id="detailFullSynopsis"></p>
+                        </section>
+                        <div id="detailNotice" role="status" hidden></div>
+                        <button type="button" id="detailRetry" aria-controls="detailFullSection" hidden>Load full catalogue details ↗</button>
                         <a id="detailSource" target="_blank" rel="noopener noreferrer" hidden>View source ↗</a>
                     </section>
                     <section id="detailReviewSection" class="detail-section" hidden>
@@ -1064,7 +1076,7 @@
 
             // One paced request lane per provider. Jikan artwork fallbacks and
             // descriptions share the same lane so they cannot exceed it together.
-            // No requests for descriptions are made until a card is opened.
+            // No description requests until needed; known titles have local text.
             const apiLanes = {
                 jikan: { tail: Promise.resolve(), next: 0, paused: 0, spacing: 1500 },
                 anilist: { tail: Promise.resolve(), next: 0, paused: 0, spacing: 2500 }
@@ -1395,8 +1407,142 @@
             }
 
             // ===========================================================
-            // ANIME DETAILS — open immediately; retrieve only the selected
-            // title's synopsis. Keep results in memory for this visit.
+            // INSTANT SYNOPSES — original, concise story summaries.
+            // Embedded text, not a bulk API download. No network request
+            // is needed to show these. Sequel entries use general premises.
+            // Recent/less familiar titles checked against these references:
+            // https://demvamps.com/en/
+            // https://sh-anime.shochiku.co.jp/kakekoi/en/
+            // https://kadokawa-anime.com/titles/entry-170.html
+            // https://sevenseasentertainment.com/series/now-that-we-draw/
+            // https://www.oricon-group.com/news/9574/
+            // https://us.oricon-group.com/news/8085/
+            // https://anilist.co/anime/207327
+            // https://anilist.co/anime/141953
+            // https://anilist.co/anime/200578
+            // https://theanimelist.net/anime/koori-no-jouheki
+            // https://animecorner.me/db/anime/oh-boy-was-i-wrong-about-her
+            // https://www.primevideo.com/detail/0TZ1D55TB7Z1BXMNJ105YAGT8O/
+            // ===========================================================
+            const instantSynopses = {
+                "Attack on Titan": "Humanity lives behind enormous walls to escape the Titans that roam outside. After his hometown is devastated, Eren Yeager joins the military alongside Mikasa and Armin, hoping to uncover the truth about their world and reclaim humanity's freedom.",
+                "86: EIGHTY-SIX": "The Republic of San Magnolia claims to fight a war with unmanned machines, but its weapons are secretly piloted by persecuted people from the Eighty-Sixth Sector. A young officer named Lena takes command of a squad led by Shin, bringing two very different worlds into contact.",
+                "Cyberpunk: Edgerunners": "In the technologically advanced and deeply unequal Night City, teenager David Martinez becomes a mercenary after a personal tragedy. His growing attachment to the people around him clashes with the dangerous demands of a life built on cybernetic enhancements.",
+                "Sword Art Online": "Kirito enters a virtual reality game only to discover that its players cannot log out. With real lives tied to their in-game survival, he and fellow player Asuna navigate a vast fantasy world while searching for a way home.",
+                "Sword Art Online II": "Kirito investigates a mysterious incident in the virtual shooter Gun Gale Online, where he meets the skilled sniper Sinon. The season also returns to Alfheim Online for new adventures with his friends and Asuna.",
+                "Sword Art Online Movie: Ordinal Scale": "A popular augmented reality game brings virtual battles into the real world. When former SAO players begin experiencing strange incidents connected to their memories, Kirito and Asuna must investigate the new technology.",
+                "Sword Art Online: Alicization": "Kirito awakens inside the Underworld, a simulated society populated by people who seem remarkably human. With a young swordsman named Eugeo, he sets out to find a childhood friend and uncover the rules governing their world.",
+                "Sword Art Online Progressive: Aria of a Starless Night": "The opening days of the Aincrad death game unfold largely through Asuna's perspective. With little experience in online games, she must find her footing in a world where failure can cost her life, eventually crossing paths with Kirito.",
+                "Sword Art Online Progressive: Scherzo of Deep Night": "Kirito and Asuna continue climbing Aincrad as rival guilds threaten the fragile cooperation between trapped players. A new floor brings challenges that test their growing partnership.",
+                "Sword Art Online: Alicization - War of Underworld": "As conflict spreads across the Underworld, Alice faces the burden of protecting the people she has come to care about. The simulated world's future becomes increasingly entangled with events outside it.",
+                "Sword Art Online: Alicization - War of Underworld Part 2": "The struggle for the Underworld intensifies as allies and enemies arrive from beyond the simulation. Alice, Asuna and their companions fight for the future of its inhabitants as the fate of Kirito remains uncertain.",
+                "The Ramparts of Ice": "Reserved high school student Koyuki keeps others at a distance. Her encounters with the outgoing Minato, her friend Miki and the kindhearted Yota gradually challenge the emotional walls she has built around herself.",
+                "The Ramparts of Ice Season 2": "Koyuki and her friends continue navigating the complicated boundaries between friendship, loneliness and romance. As they become closer, honest communication proves just as difficult as lowering their emotional defences.",
+                "Blue Box": "Taiki Inomata trains relentlessly at badminton while admiring Chinatsu Kano, a talented basketball player. An unexpected change in their living arrangements brings them closer, blending sporting ambitions with the uncertainty of first love.",
+                "Blue Box Season 2": "Taiki and Chinatsu continue pursuing their sporting goals while their feelings and friendships become more complicated. Balancing competitive pressure, school life and romance is increasingly difficult for the young athletes.",
+                "Violet Evergarden": "After a war, former soldier Violet becomes a professional letter writer. By helping strangers express their feelings, she begins to understand human emotions and the words spoken to her by someone she deeply cared for.",
+                "MF Ghost": "In a near-future Japan dominated by self-driving technology, the MFG racing competition keeps traditional motorsport alive. Young British-Japanese driver Kanata Rivington returns to Japan to race and search for his father.",
+                "Your Lie In April": "Piano prodigy Kosei Arima loses his ability to hear his own playing after a painful childhood experience. Meeting the free-spirited violinist Kaori Miyazono challenges him to reconnect with music and with the people around him.",
+                "Suzume": "A teenager named Suzume encounters a mysterious traveller and discovers doors that unleash disasters across Japan. Her journey to close them takes her through abandoned places and brings her face to face with memories of loss.",
+                "Rising of Shield Hero": "Naofumi Iwatani is summoned to a fantasy kingdom as one of four legendary heroes. Betrayed and isolated, he must survive using an unusual defensive weapon while building trust with companions who help him confront the kingdom's dangers.",
+                "Rising of Shield Hero Season 2": "Naofumi and his allies confront the threat posed by a gigantic Spirit Tortoise. Their efforts to protect their world lead them toward unfamiliar lands and new challenges.",
+                "Alya Sometimes Hides Her Feelings in Russian": "Alya is a talented but reserved student who occasionally expresses her affection for classmate Masachika Kuze in Russian. She assumes he cannot understand her, unaware that he secretly knows the language.",
+                "Alya Sometimes Hides Her Feelings in Russian Season 2": "Alya and Masachika's increasingly close partnership brings new romantic misunderstandings and school responsibilities. Her habit of hiding her feelings in Russian remains a source of comedy between the two classmates.",
+                "The Dangers in my Heart": "Kyotaro Ichikawa is an awkward, withdrawn middle schooler who initially imagines himself as an outsider. His unexpected friendship with popular classmate Anna Yamada reveals a gentler side of both of them as their feelings develop.",
+                "The Dangers in my Heart Season 3": "Kyotaro and Anna face the next stage of growing up as their relationship develops alongside school, friendships and their ambitions. This is a general premise for the continuing series, rather than a detailed season plot.",
+                "Call of the Night": "Restless teenager Ko Yamori wanders the city after dark and meets Nazuna, a vampire who introduces him to the pleasures of nighttime freedom. He becomes fascinated by her world and begins exploring what love and becoming a vampire might mean.",
+                "Horimiya": "Popular student Kyoko Hori and quiet classmate Izumi Miyamura discover that both hide surprising sides of themselves outside school. Their unlikely friendship develops into romance as they become part of a close circle of friends.",
+                "Your Name.": "A girl living in rural Japan and a boy in Tokyo begin mysteriously swapping bodies. As they learn about each other's lives, they discover a deeper connection that draws them toward an extraordinary mystery.",
+                "A Silent Voice": "Years after bullying a deaf classmate named Shoko Nishimiya, Shoya Ishida seeks to make amends. Their reunion explores guilt, isolation, communication and the possibility of learning to forgive oneself and others.",
+                "Weathering With You": "A runaway teenager arrives in a rain-soaked Tokyo and meets Hina, a girl with an unusual power over the weather. As they try to make a life for themselves, her gift brings choices with consequences far beyond their own lives.",
+                "I Want To Eat Your Pancreas": "A reserved high school student discovers that his outgoing classmate Sakura has a terminal pancreatic illness. Keeping her secret draws him into an unexpected friendship that challenges the way he approaches life and human connection.",
+                "Josee, the Tiger and the Fish": "University student Tsuneo takes a job assisting Josee, a wheelchair user with a vivid imagination and dreams of seeing the wider world. Their growing friendship pushes both of them to reconsider the futures they have imagined.",
+                "The Fragrant Flower Blooms with Dignity": "Rintaro Tsumugi, a gentle boy whose appearance often intimidates people, meets Kaoruko Waguri at his family's bakery. Their bond grows despite the rivalry and prejudices separating their neighbouring schools.",
+                "Love Unseen Beneath the Clear Night Sky": "Introverted university student Kakeru befriends Koharu, a cheerful young woman who is blind. Her wish to experience fireworks inspires him to open up and find ways to share the world with her.",
+                "The Cold Sato-san is Only Sweet to Me": "Sota discovers that the seemingly unapproachable Koharu Sato is actually shy and socially awkward. Their shared enthusiasm for sweets and photography gives the two classmates a chance to build a relationship away from their school reputations.",
+                "Witch on the Holy Night": "In late-1980s Japan, young mage Aoko Aozaki trains under the secluded witch Alice Kuonji. Their secretive lives are disrupted when an ordinary boy from the countryside becomes involved in their supernatural world.",
+                "Oh Boy, Was I Wrong About Her": "Hayato reunites with Haruki, a childhood friend he once mistook for a boy. Now attending the same high school, they discover that years apart have changed their lives without erasing the affection behind their old friendship.",
+                "I Made Friends with the Second Prettiest Girl in my Class": "Quiet high school student Maki Maehara unexpectedly befriends Umi Asanagi, a popular classmate with similar hobbies. Their relaxed time together outside school develops into a bond that feels very different from their public lives.",
+                "The Tunnel to Summer, the Exit of Goodbyes": "Kaoru discovers a mysterious tunnel said to grant wishes at the cost of time. He joins forces with transfer student Anzu to investigate its powers, confronting personal regrets and deciding what they truly want from the future.",
+                "DemVAMPS": "Lavinia is a reclusive vampire living in a world where her kind is gathering in Tokyo. Her connection with Yoh, a boy bound to serve her, lies at the heart of a short-form fantasy about vampires and humans.",
+                "Firefly Wedding": "In the Meiji era, an aristocratic young woman named Satoko is kidnapped and encounters a dangerous assassin. She proposes an unlikely marriage as a means of survival, beginning a relationship complicated by obsession, status and freedom.",
+                "Chitose is in the Ramune Bottle": "Saku Chitose is a popular, confident high school student whose teacher asks him to help a classmate return to school. The request tests his understanding of friendship, reputation and the pressures behind a seemingly ideal youth.",
+                "Love, Chunibyo & Other Delusions": "Yuta Togashi wants to leave behind the extravagant fantasies of his middle school years. His plans change when he meets Rikka, a girl who still embraces her imagined supernatural identity, leading to a playful and heartfelt romance.",
+                "Spice and Wolf": "Travelling merchant Kraft Lawrence encounters Holo, a wolf deity seeking to return to her distant homeland. Their journey mixes clever commercial negotiations, folklore and a steadily growing companionship.",
+                "The Girl I Like Forgot Her Glasses": "Komura has a crush on his classmate Mie, who frequently forgets her glasses. Helping her navigate everyday school life creates a series of sweet and awkward moments that bring them closer.",
+                "Now That We Draw": "Two high school students who dream of becoming manga creators are told their romance stories lack authenticity. To learn how relationships really work, Yuuki and Niina agree to pretend to date, with unexpectedly complicated results.",
+                "The Garden of Words": "An aspiring shoemaker skips school on rainy mornings and meets an older woman in a quiet Tokyo garden. Their shared refuge becomes a place where both can talk about the uncertainties they face.",
+                "5 Centimeters per Second": "Three connected stories follow Takaki as childhood friendship, distance and the passing years shape his relationships. The film examines how people carry memories of those they once hoped would remain in their lives.",
+                "The Girl Who Leapt Through Time": "High school student Makoto discovers that she can travel backwards through time. What begins as a way to fix small daily inconveniences soon reveals the unintended consequences of changing the lives of her friends.",
+                "My Stepmom's Daughter Is My Ex": "Former middle school couple Mizuto and Yume are reunited when their parents marry. Forced to live as step-siblings, they attempt to hide their past romance while discovering how much of their old relationship still affects them.",
+                "Can a Boy-Girl Friendship Survive": "Longtime friends Yu and Himari have promised to remain close while supporting each other's dreams. When another girl reconnects with Yu, their comfortable friendship begins to face unfamiliar romantic tensions.",
+                "The Case Study of Vanitas": "In a fantastical nineteenth-century Paris, vampire Noe encounters a human doctor named Vanitas who carries a mysterious book. Together they investigate a curse affecting vampires, despite their very different motives.",
+                "I Want to Love You Till Your Dying Day": "At a school that trains orphaned girls to serve as magical weapons, Sheena struggles with the violence expected of her. Her encounter with the mysterious Mimi creates a tender connection in a world where survival is never assured.",
+                "Tomo-chan is a Girl!": "Athletic and outspoken Tomo has fallen for her childhood friend Jun, who tends to treat her as one of the boys. With help from her friends, she tries to communicate her feelings without giving up what makes her herself.",
+                "Golden Time": "Banri Tada begins university in Tokyo after losing memories of his earlier life. His relationship with the energetic Koko Kaga brings joy and uncertainty as his past continues to influence his new identity.",
+                "The Angel Next Door Spoils Me Rotten": "Amane lends an umbrella to Mahiru, the admired girl living next door. Their small act of kindness leads to shared meals and everyday companionship, slowly changing two students who are accustomed to living independently.",
+                "You and I Are Polar Opposites": "Outgoing Suzuki finds herself attracted to the quiet and straightforward Tani. Their contrasting personalities make dating both awkward and rewarding as their classmates explore relationships of their own.",
+                "Guilty Crown": "In a Japan controlled by a powerful organisation following a catastrophic outbreak, student Shu becomes entangled with a resistance movement. An unusual power forces him to confront choices about loyalty, identity and the cost of rebellion.",
+                "Pseudo Harem": "Aspiring actress Rin uses her acting skills to play different personalities around her drama-club senior Eiji. Their playful performances provide the basis for a romance between two people rather than an actual harem.",
+                "Summoned to Another World for a Second Time": "A former hero is unexpectedly called back to a fantasy world he once saved. Now a student in his original world, he must reunite with old acquaintances and confront renewed conflict in the place he remembers.",
+                "Our Dating Story: The Experienced You and The Inexperienced Me": "Inexperienced student Ryuto starts dating the popular Runa after confessing his feelings. Their contrasting histories and expectations make their relationship an opportunity to learn about trust, insecurity and genuine intimacy.",
+                "Tsukigakirei": "Middle school classmates Kotaro and Akane develop a quiet first love as graduation approaches. Everyday messages, school activities and future plans capture the small uncertainties of their growing relationship.",
+                "Even a Replica Can Fall in Love": "Nao is a supernatural double who attends school whenever the girl she resembles prefers to stay home. Falling in love gives Nao wishes of her own, complicating the borrowed identity she has always accepted.",
+                "The Guy She Was Interested In Wasn't a Guy At All": "Aya falls for a mysterious music-shop clerk without realising that the person she admires is her female classmate Mitsuki. Their shared passion for rock music brings them together in a romance about identity and connection.",
+                "Shikimori's Not Just a Cutie": "Accident-prone Izumi dates Shikimori, a cheerful girl whose confident and protective side emerges whenever trouble strikes. The couple's daily adventures celebrate the way their different personalities complement each other.",
+                "Fruits Basket": "Orphaned teenager Tohru Honda comes to live with members of the Sohma family and discovers their supernatural connection to the Chinese zodiac. Her kindness gradually draws her into the family's complicated history and relationships.",
+                "Kaiju No. 8": "Kafka Hibino works cleaning up the aftermath of monster attacks while dreaming of joining Japan's Defence Force. After an unexpected transformation gives him a monster's powers, he must balance his ambitions with keeping his secret safe.",
+                "Frieren: Beyond Journey's End": "Elf mage Frieren outlives the companions with whom she once saved the world. A new journey with younger adventurers helps her understand the importance of the fleeting moments she previously overlooked.",
+                "My Dress-Up Darling": "Wakana Gojo enjoys making traditional dolls but keeps his hobby private until outgoing classmate Marin discovers his sewing skills. Their collaboration on cosplay allows both to express their passions and grow closer.",
+                "Fullmetal Alchemist: Brotherhood": "Brothers Edward and Alphonse Elric seek a way to restore what they lost during a forbidden alchemy experiment. Their travels reveal a conspiracy that places their personal quest within a much larger struggle over the country's future.",
+                "Made in Abyss": "Riko dreams of exploring the immense and mysterious Abyss, where relic hunters risk their lives. Accompanied by the robot boy Reg, she descends into a world of extraordinary discoveries and unsettling dangers.",
+                "Parasyte: The Maxim": "Alien parasites begin taking control of human bodies. When one fails to reach Shinichi Izumi's brain and instead inhabits his hand, the two are forced to coexist while confronting threats from both species.",
+                "Steins;Gate": "Self-proclaimed scientist Rintaro Okabe and his friends discover an unexpected way to influence the past. Their experiments lead to a dangerous struggle with cause and effect, forcing them to reconsider what changing time really costs.",
+                "Erased": "Satoru Fujinuma possesses an ability that sends him backwards in time near moments of danger. When tragedy returns him to his childhood, he tries to prevent a series of crimes and protect the people he once knew.",
+                "Heavenly Delusion": "In a ruined Japan, Maru and Kiruko search for a place known as Heaven. Elsewhere, children grow up within an isolated institution, and the connections between these two settings gradually deepen the story's mysteries.",
+                "Hell's Paradise": "A condemned shinobi is offered a pardon if he retrieves a legendary elixir from a mysterious island. Alongside his assigned executioner, he encounters strange inhabitants and questions what makes life worth preserving.",
+                "Gachiakuta": "Rudo lives in a society that throws its unwanted possessions and people into a vast pit. After being falsely accused and cast below, he encounters a dangerous world where discarded objects can become extraordinary tools.",
+                "Lord of Mysteries": "A man awakens in an unfamiliar, industrial-era fantasy world as Klein Moretti. Seeking a way home, he becomes involved with occult societies, supernatural pathways and secrets that challenge his understanding of reality.",
+                "Akudama Drive": "In a futuristic Kansai controlled by an authoritarian system, a group of notorious criminals is drawn into a mysterious job. An ordinary young woman caught in their midst must navigate the consequences of being mistaken for one of them.",
+                "Tokyo Ghoul": "After a life-changing encounter, university student Ken Kaneki becomes part ghoul and part human. Struggling to adapt to a hidden society of beings that feed on humans, he questions where he belongs.",
+                "Ninja Kamui": "A former ninja who has built a quiet life with his family is forced to confront the organisation he once left behind. His pursuit of justice uncovers the connection between traditional shinobi and powerful modern technology.",
+                "Bungo Stray Dogs": "Orphan Atsushi Nakajima joins a detective agency whose members possess supernatural abilities. Their unusual investigations bring them into conflict with criminal organisations in a city populated by characters inspired by literary figures.",
+                "Kabaneri of the Iron Fortress": "Humanity survives in fortified settlements connected by armoured trains while monstrous Kabane roam outside. Young engineer Ikoma and his companions face prejudice and danger as they search for a way to survive.",
+                "Devil's Crest": "Yuuma Ashihara joins his classmates in trying an immersive game called Actual Magic. When the virtual environment merges with reality, he finds himself in a dangerous new world where the familiar rules of the game no longer protect him.",
+                "To You in the Beyond": "Kazuki moves to an isolated island to escape his past and discovers an unconscious girl near a place associated with disappearances. Her fragmented memories point to a different era, drawing him into a mystery that connects time and identity.",
+                "Are You a Jirai Girl, Chihara-san?": "Unassuming student Kuroki is seated beside Chihara, whose distinctive fashion and reputation make her seem intimidating. As he gets to know her, her eccentric and unexpectedly endearing personality challenges his assumptions.",
+                "Isshiki-san wa Koi wo Shiritai": "A brilliant young police inspector loses her usual composure whenever she is near her colleague Rokutanda. The pair decide to try a secret relationship to understand feelings neither has much experience with.",
+                "KAIJU GIRL CARAMELISE": "High school student Kuroe lives with a condition that can transform her into a giant monster when her emotions become intense. Falling for a popular classmate makes hiding her secret much harder.",
+                "My Awkward Senpai": "A diligent but socially awkward office worker is assigned to mentor a friendly new colleague. Their everyday misunderstandings at work create opportunities for her to express the warmth she usually struggles to show.",
+                "False Memories": "Assuming this refers to False Memory (2026): Guan Chao searches for a way to return to the past and instead enters an organisation that manages memories. He joins its agents in confronting anomalies as he looks for a route back to reality."
+            };
+            const instantArcSynopses = {
+                "aincrad": "Kirito and Asuna become trapped inside the floating castle of Aincrad, where dying in the game means dying in reality. As they climb its floors, they learn to trust each other while searching for a way to free the surviving players.",
+                "fairy dance": "After the original SAO incident, Asuna remains trapped in another virtual world. Kirito enters Alfheim Online, where he meets Leafa and undertakes a journey through the land of the fairies to find her.",
+                "phantom bullet": "A series of unexplained incidents linked to the virtual shooter Gun Gale Online prompts Kirito to investigate. He teams up with Sinon, a talented sniper facing painful memories of her own.",
+                "calibur": "Kirito and his friends embark on an Alfheim Online quest to obtain the legendary sword Excalibur. Their adventure leads them into a conflict rooted in the game's Norse-inspired mythology.",
+                "mother's rosario": "Asuna meets Yuuki, an exceptionally skilled swordswoman, and joins her guild on a quest to leave a lasting mark in Alfheim Online. Their friendship reveals what virtual worlds can mean to people facing difficult circumstances in reality."
+            };
+            const instantSynopsisLookup = lookup(instantSynopses);
+
+            function getInstantSynopsis(entry) {
+                const title = normalise(entry.title);
+                const combined = normalise(entry.title + ' ' + (entry.season || ''));
+                if (/sword art online|^sao\b/.test(title)) {
+                    // Use the actual arc name when SAO entries share one poster.
+                    if (!/progressive|aria of a starless night|scherzo of deep night/.test(combined)) {
+                        for (const [arc, text] of Object.entries(instantArcSynopses)) {
+                            if (combined.includes(arc)) return text;
+                        }
+                    }
+                }
+                return instantSynopsisLookup.get(normalise(entry.info.key)) || '';
+            }
+
+            // ===========================================================
+            // ANIME DETAILS — instant local synopsis; full online catalogue
+            // details on request. New titles without local text look up once.
+            // Online results are held in memory for this visit only.
             // ===========================================================
             const detailCache = new Map();
             const detailInFlight = new Map();
@@ -1540,14 +1686,41 @@
                 }
             }
 
+            function detailScopeNote(entry) {
+                const isArc = /\barc\b/i.test(entry.title) || /aincrad|fairy dance|phantom bullet|calibur|mother.?s rosario/i.test(entry.season);
+                const isCombined = /all seasons|onwards|season\s*\d+\s*(?:&|and|,|\+|to|–|-)\s*(?:season\s*)?\d+/i.test(entry.season);
+                return isArc || isCombined
+                    ? 'Online catalogue details refer to the matched season or release, not necessarily the individual arc or every season.'
+                    : '';
+            }
+
+            function setDetailButton(label, disabled = false) {
+                const button = $('detailRetry');
+                button.textContent = label || 'Load full catalogue details ↗';
+                button.disabled = disabled;
+                button.hidden = !label;
+            }
+
             function showDetailDescription(data, entry) {
-                $('detailRetry').hidden = true;
+                const local = getInstantSynopsis(entry);
                 if (!data) {
-                    $('detailSynopsis').textContent = 'No matching anime description was found.';
-                    detailText('detailNotice', 'The original poster and your spreadsheet entry are unchanged. You can use the source link below to look up the title.');
+                    if (!local) $('detailSynopsis').textContent = 'No matching anime description was found.';
+                    detailText('detailNotice', 'No matching online catalogue entry was found. Your poster and personal notes are unchanged.');
+                    setDetailButton('↻ Retry catalogue lookup');
                     return;
                 }
-                $('detailSynopsis').textContent = data.synopsis || 'A synopsis has not been published for this entry yet.';
+                setDetailButton('');
+                const description = data.synopsis || 'A synopsis has not been published for this entry yet.';
+                if (local) {
+                    // Keep the short/arc-specific synopsis on screen, even
+                    // when the source supplies a season-level description.
+                    $('detailFullHeading').textContent = 'Catalogue description · ' + (data.label || 'Online source');
+                    $('detailFullSynopsis').textContent = description;
+                    $('detailFullSection').hidden = false;
+                } else {
+                    $('detailSynopsis').textContent = description;
+                    detailText('detailSynopsisOrigin', data.label || 'Online catalogue');
+                }
                 detailText('detailRelease', data.title ? 'Catalogue entry: ' + data.title : '');
                 detailText('detailFacts', [
                     data.format, data.year,
@@ -1558,29 +1731,53 @@
                 genres.replaceChildren(...data.genres.map(g => node('span', g, 'detail-genre')));
                 genres.hidden = !data.genres.length;
                 detailSource(data.url, data.label);
-                const isArc = /\barc\b/i.test(entry.title) || /aincrad|fairy dance|phantom bullet|calibur|mother.?s rosario/i.test(entry.season);
-                const isCombined = /all seasons|onwards|season\s*\d+\s*(?:&|and|,|\+|to|–|-)\s*(?:season\s*)?\d+/i.test(entry.season);
-                detailText('detailNotice', isArc || isCombined
-                    ? 'The synopsis describes the matched season or release, not necessarily this individual arc or all seasons.'
-                    : '');
+                detailText('detailNotice', detailScopeNote(entry));
+            }
+
+            // Runs synchronously when the card is clicked: no API or image
+            // download must finish before the description is readable.
+            function prepareDetailDescription(entry) {
+                ++detailVersion;
+                const local = getInstantSynopsis(entry);
+                $('detailFullSection').hidden = true;
+                $('detailFullSynopsis').textContent = '';
+                detailText('detailNotice', '');
+                $('detailSynopsis').textContent = local || 'Looking up this newly added anime…';
+                detailText('detailSynopsisOrigin', local ? 'Short story overview · built in to this website' : '');
+                if (local && /Season [2-9]|Part 2/i.test(entry.info.key)) {
+                    detailText('detailSynopsisOrigin', 'Short story overview · may describe the broader series or continuation');
+                }
+                const saved = detailCache.get(detailKey(entry.info));
+                if (saved) {
+                    showDetailDescription(saved, entry);
+                } else if (local) {
+                    // The synopsis is already there. Extra facts and the
+                    // provider's full description are optional, on demand.
+                    setDetailButton('Load full catalogue details ↗');
+                } else {
+                    void loadDetailDescription(entry);
+                }
             }
 
             async function loadDetailDescription(entry) {
                 const version = ++detailVersion;
-                $('detailRetry').hidden = true;
+                const local = getInstantSynopsis(entry);
+                setDetailButton('Loading catalogue details…', true);
                 detailText('detailNotice', '');
-                $('detailSynopsis').textContent = 'Loading anime description…';
+                if (!local) $('detailSynopsis').textContent = 'Loading anime description…';
                 try {
                     const data = await getDetails(entry.info);
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     showDetailDescription(data, entry);
                 } catch (error) {
                     if (version !== detailVersion || !$('animeDialog').open) return;
-                    $('detailSynopsis').textContent = 'The description is temporarily unavailable.';
+                    // Keep instant text readable even if the API fails or
+                    // rate limits the optional catalogue lookup.
+                    if (!local) $('detailSynopsis').textContent = 'The online description is temporarily unavailable.';
                     detailText('detailNotice', error instanceof LookupLimited
-                        ? 'The description provider is rate limited. You can retry after ' + new Date(error.until).toLocaleTimeString() + '. Your posters are unaffected.'
-                        : 'The description service could not be reached. Your poster and personal notes are still available.');
-                    $('detailRetry').hidden = false;
+                        ? 'The catalogue provider is rate limited. You can retry after ' + new Date(error.until).toLocaleTimeString() + '. Your posters and saved overview are unaffected.'
+                        : 'The online catalogue could not be reached. Your poster and personal notes are still available.');
+                    setDetailButton('↻ Retry catalogue lookup');
                 }
             }
 
@@ -1617,7 +1814,7 @@
                 document.body.classList.add('details-open');
                 dialog.scrollTop = 0;
                 $('closeDetails').focus({ preventScroll: true });
-                void loadDetailDescription(entry);
+                prepareDetailDescription(entry);
             }
 
             $('closeDetails').addEventListener('click', () => $('animeDialog').close());
@@ -1666,8 +1863,14 @@
                     trigger.setAttribute('aria-haspopup', 'dialog');
                     b.append(trigger);
                     // A real keyboard-accessible button plus whole-card clicking.
-                    c.addEventListener('click', () => {
-                        if (window.getSelection()?.toString().trim()) return;
+                    trigger.addEventListener('click', event => {
+                        event.stopPropagation();
+                        openAnimeDetails(entry, c, trigger);
+                    });
+                    c.addEventListener('click', event => {
+                        const selection = window.getSelection?.();
+                        if (event.target.tagName !== 'IMG' && selection?.toString().trim()
+                            && c.contains(selection.anchorNode)) return;
                         openAnimeDetails(entry, c, trigger);
                     });
                 }
