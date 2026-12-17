@@ -8,6 +8,7 @@
         <link rel="preconnect" href="https://docs.google.com">
         <link rel="preconnect" href="https://cdn.myanimelist.net">
         <link rel="preconnect" href="https://s4.anilist.co">
+        <link rel="preconnect" href="https://cdn.nipanipa.com">
 
         <style>
             * {
@@ -285,7 +286,7 @@
             <div id="extra"></div>
         </main>
 
-        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources</footer>
+        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources · Direct artwork v2</footer>
 
         <script>
             'use strict';
@@ -297,6 +298,10 @@
             const SHEET_CACHE = 'arto-sheet-v1:' + ID;
             const COVER_CACHE = 'arto-direct-cover-v1:';
             const SYNC_INTERVAL = 120000;
+            // Download other pages' known image files only after the current
+            // page finishes. No API lookups are used for this warm-up.
+            const WARM_OTHER_PAGES = true;
+            const WARM_CONCURRENCY = 2;
             const $ = id => document.getElementById(id);
             const pages = [
                 'Home',
@@ -436,7 +441,20 @@
                 'Tokyo Ghoul': MAL('1498/134443.jpg'), // 22319
                 'Ninja Kamui': MAL('1142/141351.jpg'), // 56285
                 'Bungo Stray Dogs': MAL('3/79409.jpg'), // 31478
-                'Kabaneri of the Iron Fortress': MAL('12/79164.webp') // 28623
+                'Kabaneri of the Iron Fortress': MAL('12/79164.webp'), // 28623
+
+                // Previously missing titles (direct links, no search required).
+                // AniList cover paths from NicheDB title records; MAL paths
+                // from the individual anime-dataset title records above.
+                "Devil's Crest": ANI('medium/b203275-YyNHygkzIjMC.jpg'), // AniList 203275
+                'To You in the Beyond': MAL('1860/159108.jpg'), // MAL 63423
+                'Are You a Jirai Girl, Chihara-san?': ANI('medium/bx204579-2MZs9F70Fp2M.png'), // AniList 204579
+                'Isshiki-san wa Koi wo Shiritai': MAL('1985/160227.jpg'), // MAL 62808
+                'KAIJU GIRL CARAMELISE': MAL('1981/156340.jpg'), // MAL 63150
+                'My Awkward Senpai': MAL('1257/152233.jpg'), // MAL 60531
+                // Assumption: the recommendation "False Memories" refers to
+                // the 2026 Chinese animated series False Memory (MAL 60568).
+                'False Memories': MAL('1288/147047.jpg')
             };
             // Optional: paste an HTTPS image URL here for unique arc artwork.
             // A title|arc key overrides only that arc, not other SAO entries.
@@ -482,7 +500,17 @@
                 'Sword Art Online War of Underworld Part 2': 'Sword Art Online: Alicization - War of Underworld Part 2',
                 'Pseudo Harem(this is NOT a harem anime(i think...?))': 'Pseudo Harem',
                 'Giji Harem': 'Pseudo Harem',
-                'Fruits Basket (2019)': 'Fruits Basket'
+                'Fruits Basket (2019)': 'Fruits Basket',
+                "Devils' Crest": "Devil's Crest",
+                "Demons' Crest": "Devil's Crest",
+                'Doko yori mo Tooi Basho ni Iru Kimi e': 'To You in the Beyond',
+                'Jirai nan desu ka? Chihara-san': 'Are You a Jirai Girl, Chihara-san?',
+                'Isshiki-san wa Koi wo Shiritai.': 'Isshiki-san wa Koi wo Shiritai',
+                'Isshiki-san Wants to Know Love': 'Isshiki-san wa Koi wo Shiritai',
+                'Otome Kaijuu Caraméliser': 'KAIJU GIRL CARAMELISE',
+                'Bukiyou na Senpai.': 'My Awkward Senpai',
+                'False Memory (2026)': 'False Memories',
+                'Jiyi Guanli Ju (2026)': 'False Memories'
             };
             // Alternative names for exact-match fallback searches (not used by
             // the direct URLs unless an image fails to load).
@@ -513,7 +541,8 @@
                 'My Awkward Senpai': 'Bukiyou na Senpai.',
                 'Spice and Wolf': 'Ookami to Koushinryou: Merchant Meets the Wise Wolf',
                 'Fruits Basket': 'Fruits Basket 1st Season',
-                'Can a Boy-Girl Friendship Survive': 'Danjo no Yuujou wa Seiritsu suru? (Iya, Shinai!!)'
+                'Can a Boy-Girl Friendship Survive': 'Danjo no Yuujou wa Seiritsu suru? (Iya, Shinai!!)',
+                'False Memories': 'Jiyi Guanli Ju (2026)'
             };
             const aliasLookup = lookup(aliases), searchLookup = lookup(searchAliases), directLookup = lookup(directPosters), customLookup = lookup(customPosters);
 
@@ -554,8 +583,8 @@
             // ===========================================================
             // POSTER ENGINE — direct image requests, native browser caching.
             // Only missing posters use Jikan (unofficial MAL API). Only when
-            // near the viewport. No AniList GraphQL, batches or preloading of
-            // other pages, no delay on direct or cached images.
+            // near the viewport. No AniList GraphQL or batch searches.
+            // Every known image starts loading immediately on the active page.
             // ===========================================================
             const found = new Map(), failed = new Map(), pending = new Map(), inFlight = new Map();
             const observed = new WeakMap();
@@ -597,17 +626,22 @@
                 img.alt = el.dataset.title + ' cover';
                 img.width = 200;
                 img.height = 300; // Reserve space until natural proportions are known.
-                // Eager for the first row or two; lazy below the fold.
-                img.loading = index < 6 ? 'eager' : 'lazy';
+                // Request every poster on this page immediately, not just
+                // the ones above the fold. Give the first row extra priority.
+                img.loading = 'eager';
                 img.decoding = 'async';
-                if (index < 3)
-                    img.fetchPriority = 'high';
+                img.fetchPriority = index < 5 ? 'high' : 'auto';
+                img.onload = () => {
+                    warmedURLs.add(url);
+                    scheduleWarmup();
+                };
                 img.referrerPolicy = 'no-referrer';
                 img.onerror = () => {
                     if (!img.isConnected)
                         return;
                     img.replaceWith(el);
                     onFailure?.();
+                    scheduleWarmup();
                 };
                 img.src = url;
                 el.replaceWith(img);
@@ -618,29 +652,50 @@
                     unavailable(el);
                     return;
                 }
-                showImage(el, url, info, index, () => unavailable(el));
+                showImage(el, url, info, index, () => {
+                    // Do not keep a broken fallback URL indefinitely.
+                    const k = normalise(info.key);
+                    found.delete(k);
+                    try { localStorage.removeItem(COVER_CACHE + k); } catch { }
+                    unavailable(el);
+                });
             }
 
             function cover(title, el, season, override, index) {
                 const info = resolveArtwork(title, season, override);
                 const saved = cached(info.key);
-                // Custom > direct > cached fallback. Direct images never enter a queue.
-                const url = info.custom || info.direct || saved;
-                if (url) {
+
+                // Explicit artwork overrides always win. A previously
+                // resolved fallback is reused instead of retrying a dead link.
+                if (info.custom) {
+                    showImage(el, info.custom, info, index, () => {
+                        unavailable(el, '◈ CUSTOM ARTWORK UNAVAILABLE');
+                    });
+                    return;
+                }
+
+                const candidates = [...new Set([saved, info.direct].filter(Boolean))];
+                let lastTried = '';
+
+                function tryNext() {
+                    if (!el.isConnected) return;
+                    const url = candidates.shift();
+                    if (!url) {
+                        observeMissing(el, info, index, lastTried);
+                        return;
+                    }
+                    lastTried = url;
                     showImage(el, url, info, index, () => {
-                        if (info.custom) {
-                            unavailable(el, '◈ CUSTOM ARTWORK UNAVAILABLE');
-                            return;
+                        if (url === saved) {
+                            const k = normalise(info.key);
+                            found.delete(k);
+                            try { localStorage.removeItem(COVER_CACHE + k); } catch { }
                         }
-                        if (saved && saved !== url) {
-                            showFallback(el, info, index, saved);
-                            return;
-                        }
-                        observeMissing(el, info, index, url);
+                        tryNext();
                     });
                 }
-                else
-                    observeMissing(el, info, index, '');
+
+                tryNext();
             }
 
             const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
@@ -758,9 +813,13 @@
                         if (!pending.size)
                             break;
                         if (Date.now() < ratePause) {
-                            artStatus();
-                            await sleep(ratePause - Date.now());
-                            continue;
+                            for (const [k, job] of pending) {
+                                for (const w of job.waiters)
+                                    unavailable(w.el, '◈ LOOKUP RATE LIMITED');
+                                failed.set(k, ratePause);
+                            }
+                            pending.clear();
+                            break;
                         }
                         const wait = nextRequest - Date.now();
                         if (wait > 0)
@@ -817,6 +876,81 @@
                         void pump();
                 }
             }
+
+            // ===========================================================
+            // IMAGE WARM-UP — actual image files, not metadata/API searches.
+            // Current page always wins; at most two low-priority image
+            // downloads for other pages are in flight. Browser caching rules
+            // still apply. Skip warming on data-saver or very slow networks.
+            // ===========================================================
+            const warmedURLs = new Set();
+            const warmAttempted = new Set();
+            const warmInFlight = new Map();
+            let warmTimer = null;
+
+            function knownPosterURLs() {
+                const urls = new Set();
+                const add = (title, season = '', override = '') => {
+                    const info = resolveArtwork(title, season, override);
+                    const url = info.custom || cached(info.key) || info.direct;
+                    if (url) urls.add(url);
+                };
+
+                // Favourites, completed list and friends first, then watchlist.
+                for (const r of rows) {
+                    if (r[11]) add(r[11].replace(/^Honourable Mention:\s*/i, ''), '', r[16]);
+                }
+                const a = library();
+                for (const r of a.filter(isDone)) add(r[1], r[3], r[14]);
+                for (const r of rows) {
+                    if (r[8]) add(r[8], '', r[15]);
+                }
+                for (const r of a.filter(r => !isDone(r))) add(r[1], r[3], r[14]);
+                return urls;
+            }
+
+            function scheduleWarmup() {
+                if (!WARM_OTHER_PAGES || !hasData || warmTimer !== null) return;
+                warmTimer = setTimeout(() => {
+                    warmTimer = null;
+                    warmKnownPosters();
+                }, 150);
+            }
+
+            function warmKnownPosters() {
+                const network = navigator.connection;
+                if (document.hidden || network?.saveData || /^(slow-2g|2g)$/.test(network?.effectiveType || '')) return;
+
+                // Do not compete with active-page image downloads.
+                const currentImages = [...$('grid').querySelectorAll('img')];
+                if (currentImages.some(img => !img.complete)) return;
+                for (const img of currentImages) {
+                    if (img.naturalWidth) warmedURLs.add(img.currentSrc || img.src);
+                }
+
+                for (const url of knownPosterURLs()) {
+                    if (warmInFlight.size >= WARM_CONCURRENCY) break;
+                    if (warmedURLs.has(url) || warmAttempted.has(url)) continue;
+                    warmAttempted.add(url);
+                    const img = new Image();
+                    img.fetchPriority = 'low';
+                    img.decoding = 'async';
+                    img.referrerPolicy = 'no-referrer';
+                    warmInFlight.set(url, img);
+                    const done = success => {
+                        if (success) warmedURLs.add(url);
+                        warmInFlight.delete(url);
+                        scheduleWarmup();
+                    };
+                    img.onload = () => done(true);
+                    img.onerror = () => done(false);
+                    img.src = url;
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) scheduleWarmup();
+            });
 
             // ===========================================================
             // GOOGLE SHEETS SYNC — read only; show last saved rows immediately
@@ -959,6 +1093,8 @@
             // ===========================================================
 
             function render() {
+                // Runs after this synchronous render, even on early returns.
+                scheduleWarmup();
                 if (observer)
                     observer.disconnect();
                 pending.clear();
