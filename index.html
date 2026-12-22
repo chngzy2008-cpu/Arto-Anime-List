@@ -752,6 +752,35 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
     }
     #nav #refresh:active { transform: translateY(-50%) scale(.97); }
 }
+
+/* Mobile carousel: full-bleed artwork, no letterboxing or empty image strip. */
+@media (max-width: 760px) {
+    #hero .hero-stage > .hero-panel {
+        min-height: 360px;
+        padding: 70px 18px 18px;
+    }
+    #hero .hero-stage > .hero-panel::before,
+    #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::before,
+    #hero .hero-stage > .hero-panel.hero-86.hero-fallback::before {
+        inset: 0;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center center;
+        filter: none;
+        opacity: 1;
+    }
+    /* Lena is on the right of the wide source image. */
+    #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::before {
+        background-position: right center;
+    }
+    #hero .hero-stage > .hero-panel::after,
+    #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::after,
+    #hero .hero-stage > .hero-panel.hero-86.hero-fallback::after {
+        background: linear-gradient(0deg, #07121ff5 0%, #07121fd9 32%, #07121f80 62%, #07121f18 100%);
+    }
+    #hero .hero-stage .hero-info { max-width: 100%; }
+    #hero .hero-stage .hero-info h2 { overflow-wrap: anywhere; }
+}
 </style>
     </head>
 
