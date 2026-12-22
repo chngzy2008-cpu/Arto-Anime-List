@@ -10,6 +10,8 @@
         <link rel="preconnect" href="https://cdn.myanimelist.net">
         <link rel="preconnect" href="https://s4.anilist.co">
         <link rel="preconnect" href="https://cdn.nipanipa.com">
+        <link rel="dns-prefetch" href="https://api.jikan.moe">
+        <link rel="dns-prefetch" href="https://graphql.anilist.co">
 
         <style>
             * {
@@ -1090,9 +1092,11 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             const observed = new WeakMap();
             let running = false, ratePause = 0;
             const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+            const coverMisses = new Set();
 
             function cached(key) {
                 const k = normalise(key), mem = found.get(k);
+                if (!mem && coverMisses.has(k)) return '';
                 if (mem && Date.now() - mem.time < CACHE_TTL)
                     return mem.url;
                 try {
@@ -1102,6 +1106,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                         return v.url;
                     }
                 } catch { }
+                coverMisses.add(k);
                 return '';
             }
 
@@ -1110,6 +1115,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     url,
                     time: Date.now()
                 };
+                warmURLList = null;
+                coverMisses.delete(normalise(key));
                 found.set(normalise(key), v);
                 putStorage(COVER_CACHE + normalise(key), JSON.stringify(v));
             }
@@ -1130,9 +1137,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 img.classList.add('image-loading');
                 img.width = 200;
                 img.height = 300; // Reserve space until natural proportions are known.
-                // Request every poster on this page immediately, not just
-                // the ones above the fold. Give the first row extra priority.
-                img.loading = 'eager';
+                // Prioritize the first row; defer distant images using native lazy loading.
+                img.loading = index < 8 ? 'eager' : 'lazy';
                 img.decoding = 'async';
                 img.fetchPriority = index < 5 ? 'high' : 'auto';
                 img.onload = () => {
@@ -1348,7 +1354,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 try {
                     const data = await requestJSON('jikan', jikanSearchURL(info));
                     const record = chooseExactRecord(Array.isArray(data?.data) ? data.data : [], info);
-                    if (record) rememberDetails(info, malDetails(record));
+                    // Artwork search results are not cached as full catalogue details.
                     return {
                         url: validURL(record?.images?.webp?.image_url || record?.images?.jpg?.image_url || record?.images?.jpg?.large_image_url)
                     };
@@ -1442,7 +1448,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             const warmedURLs = new Set();
             const warmAttempted = new Set();
             const warmInFlight = new Map();
-            let warmTimer = null;
+            let warmTimer = null, warmURLList = null;
 
             function knownPosterURLs() {
                 const urls = new Set();
@@ -1478,13 +1484,13 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 if (document.hidden || $('animeDialog').open || network?.saveData || /^(slow-2g|2g)$/.test(network?.effectiveType || '')) return;
 
                 // Do not compete with active-page image downloads.
-                const currentImages = [...$('grid').querySelectorAll('img')];
-                if (currentImages.some(img => !img.complete)) return;
+                const currentImages = [...document.querySelectorAll('#grid img, #hero img, #extra img')];
+                if (currentImages.some(img => !img.complete && (img.loading !== 'lazy' || img.getBoundingClientRect().top < innerHeight + 300))) return;
                 for (const img of currentImages) {
                     if (img.naturalWidth) warmedURLs.add(img.currentSrc || img.src);
                 }
 
-                for (const url of knownPosterURLs()) {
+                for (const url of (warmURLList ||= knownPosterURLs())) {
                     if (warmInFlight.size >= WARM_CONCURRENCY) break;
                     if (warmedURLs.has(url) || warmAttempted.has(url)) continue;
                     warmAttempted.add(url);
@@ -1563,8 +1569,9 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                         fresh.shift();
                     const changed = !hasData || JSON.stringify(fresh) !== JSON.stringify(rows);
                     rows = fresh;
+                    if (changed) warmURLList = null;
                     hasData = true;
-                    putStorage(SHEET_CACHE, JSON.stringify({
+                    if (changed) putStorage(SHEET_CACHE, JSON.stringify({
                         rows,
                         time: Date.now()
                     }));
@@ -1749,10 +1756,24 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             // ===========================================================
             // ANIME DETAILS — instant local synopsis; full online catalogue
             // details on request. New titles without local text look up once.
-            // Online results are held in memory for this visit only.
+            // Online results are cached for repeat visits (24-hour stored TTL).
             // ===========================================================
             const detailCache = new Map();
             const detailInFlight = new Map();
+            const DETAIL_STORE = "arto-overview-cache-v1:";
+            const DETAIL_TTL = 24 * 60 * 60 * 1000;
+            function savedDetails(info) {
+                const key = detailKey(info);
+                if (detailCache.has(key)) return detailCache.get(key);
+                try {
+                    const item = JSON.parse(getStorage(DETAIL_STORE + key) || "null");
+                    if (item && Date.now() - item.time < DETAIL_TTL && item.data && Array.isArray(item.data.genres)) {
+                        detailCache.set(key, item.data);
+                        return item.data;
+                    }
+                } catch {}
+                return null;
+            }
             let currentDetail = null;
             let detailVersion = 0;
             let lastDetailTrigger = null;
@@ -1788,6 +1809,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             function rememberDetails(info, data) {
                 if (data) {
                     detailCache.set(detailKey(info), data);
+                    putStorage(DETAIL_STORE + detailKey(info), JSON.stringify({time: Date.now(), data}));
                 }
             }
 
@@ -1878,7 +1900,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 
             function getDetails(info) {
                 const key = detailKey(info);
-                if (detailCache.has(key)) return Promise.resolve(detailCache.get(key));
+                const saved = savedDetails(info);
+                if (saved) return Promise.resolve(saved);
                 if (detailInFlight.has(key)) return detailInFlight.get(key);
                 const job = fetchDetails(info).then(result => {
                     rememberDetails(info, result);
@@ -1960,7 +1983,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 if (local && /Season [2-9]|Part 2/i.test(entry.info.key)) {
                     detailText('detailSynopsisOrigin', 'Short story overview · may describe the broader series or continuation');
                 }
-                const saved = detailCache.get(detailKey(entry.info));
+                const saved = savedDetails(entry.info);
                 if (saved) {
                     showDetailDescription(saved, entry);
                 } else if (local) {
@@ -2057,7 +2080,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             });
 
             function card(title, meta, rate, review, art = true, season = '', override = '', parts = null, context = '') {
-                const c = node('article', '', 'card'), index = $('grid').childElementCount;
+                const c = node('article', '', 'card'), index = $('grid').childElementCount + $('extra').querySelectorAll('.card').length;
                 let poster;
                 if (art) {
                     poster = node('div', '◈ ARTWORK', 'poster is-loading');
