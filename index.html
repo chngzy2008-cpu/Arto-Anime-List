@@ -2058,6 +2058,825 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 
 
             // Extra catalogue sections are fetched only when selected.
+            // Embedded starter metadata: selected titles, not exhaustive credits.
+            const instantExtra = {
+  "52034": {
+    "characters": [
+      {
+        "character": {
+          "name": "Ai Hoshino"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Rie Takahashi"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Aquamarine Hoshino"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Takeo Otsuka"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Ruby Hoshino"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Yurie Igoma"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Kana Arima"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Megumi Han"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Idol — YOASOBI"
+      ],
+      "endings": [
+        "Mephisto — Queen Bee"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "Oshi no Ko Season 2",
+            "url": "https://myanimelist.net/anime/55791"
+          }
+        ]
+      }
+    ]
+  },
+  "16498": {
+    "characters": [
+      {
+        "character": {
+          "name": "Eren Yeager"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Yuki Kaji"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Mikasa Ackerman"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Yui Ishikawa"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Armin Arlert"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Marina Inoue"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Guren no Yumiya — Linked Horizon",
+        "Jiyuu no Tsubasa — Linked Horizon"
+      ],
+      "endings": [
+        "Utsukushiki Zankoku na Sekai — Yoko Hikasa",
+        "great escape — cinema staff"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "Attack on Titan Season 2",
+            "url": "https://myanimelist.net/anime/25777"
+          }
+        ]
+      }
+    ]
+  },
+  "41457": {
+    "characters": [
+      {
+        "character": {
+          "name": "Shinei Nouzen"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Shoya Chiba"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Vladilena Milizé"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Ikumi Hasegawa"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "3-pun 29-byou — hitorie"
+      ],
+      "endings": [
+        "Avid — SawanoHiroyuki[nZk]:mizuki",
+        "Hands Up to the Sky — SawanoHiroyuki[nZk]:Laco"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "86 Part 2",
+            "url": "https://myanimelist.net/anime/48569"
+          }
+        ]
+      }
+    ]
+  },
+  "42310": {
+    "characters": [
+      {
+        "character": {
+          "name": "David Martinez"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "KENN"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Lucy"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Aoi Yuuki"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Rebecca"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Tomoyo Kurosawa"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "This Fffire — Franz Ferdinand"
+      ],
+      "endings": [
+        "Let You Down — Dawid Podsiadło"
+      ]
+    }
+  },
+  "11757": {
+    "characters": [
+      {
+        "character": {
+          "name": "Kirito"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Yoshitsugu Matsuoka"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Asuna"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Haruka Tomatsu"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "crossing field — LiSA",
+        "INNOCENCE — Eir Aoi"
+      ],
+      "endings": [
+        "Yume Sekai — Haruka Tomatsu",
+        "Overfly — Luna Haruna"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "Sword Art Online II",
+            "url": "https://myanimelist.net/anime/21881"
+          }
+        ]
+      }
+    ]
+  },
+  "33352": {
+    "characters": [
+      {
+        "character": {
+          "name": "Violet Evergarden"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Yui Ishikawa"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Gilbert Bougainvillea"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Daisuke Namikawa"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Sincerely — TRUE"
+      ],
+      "endings": [
+        "Michishirube — Minori Chihara"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "Violet Evergarden: The Movie",
+            "url": "https://myanimelist.net/anime/37987"
+          }
+        ]
+      }
+    ]
+  },
+  "57181": {
+    "characters": [
+      {
+        "character": {
+          "name": "Taiki Inomata"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Shoya Chiba"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Chinatsu Kano"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Reina Ueda"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Hina Chono"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Akari Kito"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Same Blue — Official HIGE DANdism",
+        "Saraba — Macaroni Enpitsu"
+      ],
+      "endings": [
+        "Teenage Blue — Eve",
+        "Contrast — TOMOO"
+      ]
+    }
+  },
+  "52991": {
+    "characters": [
+      {
+        "character": {
+          "name": "Frieren"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Atsumi Tanezaki"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Fern"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Kana Ichinose"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Stark"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Chiaki Kobayashi"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Yuusha — YOASOBI",
+        "Haru — Yorushika"
+      ],
+      "endings": [
+        "Anytime Anywhere — milet"
+      ]
+    }
+  },
+  "23273": {
+    "characters": [
+      {
+        "character": {
+          "name": "Kosei Arima"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Natsuki Hanae"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Kaori Miyazono"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Risa Taneda"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Hikaru Nara — Goose house",
+        "Nanairo Symphony — Coalamode."
+      ],
+      "endings": [
+        "Kirameki — wacci",
+        "Orange — 7!!"
+      ]
+    }
+  },
+  "42897": {
+    "characters": [
+      {
+        "character": {
+          "name": "Kyoko Hori"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Haruka Tomatsu"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Izumi Miyamura"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Koki Uchiyama"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Iro Kousui — Yoh Kamiyama"
+      ],
+      "endings": [
+        "Yakusoku — Friends"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "Horimiya: The Missing Pieces",
+            "url": "https://myanimelist.net/anime/54856"
+          }
+        ]
+      }
+    ]
+  },
+  "50346": {
+    "characters": [
+      {
+        "character": {
+          "name": "Ko Yamori"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Gen Sato"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Nazuna Nanakusa"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Sora Amamiya"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Daten — Creepy Nuts"
+      ],
+      "endings": [
+        "Yofukashi no Uta — Creepy Nuts"
+      ]
+    }
+  },
+  "52578": {
+    "characters": [
+      {
+        "character": {
+          "name": "Kyotaro Ichikawa"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Shun Horie"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Anna Yamada"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Hina Yomiya"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Shayou — Yorushika"
+      ],
+      "endings": [
+        "Sentimental — Kohana Lam"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "The Dangers in My Heart Season 2",
+            "url": "https://myanimelist.net/anime/55644"
+          }
+        ]
+      }
+    ]
+  },
+  "9253": {
+    "characters": [
+      {
+        "character": {
+          "name": "Rintaro Okabe"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Mamoru Miyano"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Kurisu Makise"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Asami Imai"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Mayuri Shiina"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Kana Hanazawa"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Hacking to the Gate — Kanako Ito"
+      ],
+      "endings": [
+        "Toki Tsukasadoru Juuni no Meiyaku — Yui Sakakibara"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "Steins;Gate 0",
+            "url": "https://myanimelist.net/anime/30484"
+          }
+        ]
+      }
+    ]
+  },
+  "48736": {
+    "characters": [
+      {
+        "character": {
+          "name": "Marin Kitagawa"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Hina Suguta"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Wakana Gojo"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Shoya Ishige"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "Sansan Days — Spira Spica"
+      ],
+      "endings": [
+        "Koi no Yukue — Akari Akase"
+      ]
+    }
+  },
+  "22319": {
+    "characters": [
+      {
+        "character": {
+          "name": "Ken Kaneki"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Natsuki Hanae"
+            }
+          }
+        ]
+      },
+      {
+        "character": {
+          "name": "Touka Kirishima"
+        },
+        "role": "Featured",
+        "voice_actors": [
+          {
+            "language": "Japanese",
+            "person": {
+              "name": "Sora Amamiya"
+            }
+          }
+        ]
+      }
+    ],
+    "music": {
+      "openings": [
+        "unravel — TK from Ling tosite sigure"
+      ],
+      "endings": [
+        "Seijatachi — People In The Box"
+      ]
+    },
+    "related": [
+      {
+        "relation": "Sequel / related release",
+        "entry": [
+          {
+            "name": "Tokyo Ghoul √A",
+            "url": "https://myanimelist.net/anime/27899"
+          }
+        ]
+      }
+    ]
+  }
+};
+            const extraDiskPrefix = 'arto-extra-v1:';
+            function readExtra(info, tab) {
+                try { const v=JSON.parse(getStorage(extraDiskPrefix+detailKey(info)+'|'+tab)||'null');
+                    return v && Date.now()-v.time < 30*86400000 ? v.data : null;
+                } catch { return null; }
+            }
+            function saveExtra(info,tab,data) {
+                if(data && (!data.fallbackAni || data.payload)) putStorage(extraDiskPrefix+detailKey(info)+'|'+tab,JSON.stringify({time:Date.now(),data}));
+            }
             const extraDetailCache = new Map();
             let extraDetailVersion = 0;
             function extraLink(label, url) {
@@ -2086,7 +2905,13 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 }
                 if (source.provider === 'jikan') {
                     const endpoint = {characters:'characters',music:'themes',related:'relations',artwork:'pictures'}[tab];
-                    const result = await requestJSON('jikan', 'https://api.jikan.moe/v4/anime/'+source.id+'/'+endpoint);
+                    let result;
+                    try { result = await requestJSON('jikan', 'https://api.jikan.moe/v4/anime/'+source.id+'/'+endpoint); }
+                    catch(error) { if(tab!=='music' || error instanceof LookupLimited) throw error; }
+                    if(tab==='music' && (!result?.data || (!result.data.openings?.length && !result.data.endings?.length))) {
+                        const full=await requestJSON('jikan','https://api.jikan.moe/v4/anime/'+source.id+'/full');
+                        if(full?.data?.theme) return full.data.theme;
+                    }
                     if (!result?.data) throw new Error('No catalogue data');
                     return result.data;
                 }
@@ -2117,7 +2942,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     }
                 } else if(tab==='related') {
                     if(ani) for(const c of data?.relations?.edges || []) { const n=c.node; add(n.title.english||n.title.romaji,n.coverImage?.large,n.siteUrl,c.relationType); }
-                    else for(const group of data || []) for(const n of group.entry || []) add(n.name,'',n.url,group.relation);
+                    else for(const group of data || []) for(const n of group.entry || []) add(n.name,resolveArtwork(n.name).direct,n.url,group.relation);
                 } else if(tab==='artwork') {
                     const urls=ani?[data?.coverImage?.extraLarge||data?.coverImage?.large,data?.bannerImage]: (data||[]).map(x=>x.jpg?.large_image_url||x.jpg?.image_url);
                     for(const url of [...new Set([info.custom,cached(info.key),info.direct,...urls])].filter(validURL)) add('Open full-size artwork',url,url,'');
@@ -2131,26 +2956,38 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 if(!panel.childElementCount) panel.append(node('p','No information is available for this section from the matched catalogue.'));
                 panel.append(extraLink('View catalogue source ↗',source.url));
             }
-            async function selectDetailTab(tab) {
+            async function selectDetailTab(tab, force = false) {
                 const version=++extraDetailVersion;
                 const entry=currentDetail, panel=$('detailExtra');
                 for(const b of $('detailTabs').querySelectorAll('button')) { const active=b.dataset.detailTab===tab; b.classList.toggle('active',active); b.setAttribute('aria-pressed',String(active)); }
                 $('detailOverview').hidden=tab!=='overview'; panel.hidden=tab==='overview';
                 if(tab==='overview'||!entry) return;
-                panel.textContent='Loading catalogue information…';
+                const savedExtra=readExtra(entry.info,tab);
+                const source=detailRecord(entry.info);
+                const seeded=source.provider==='jikan' ? instantExtra[source.id]?.[tab] : null;
+                if(savedExtra || seeded) {
+                    renderExtra(panel,tab,savedExtra || seeded,entry.info);
+                    if(!savedExtra && seeded) {
+                        panel.append(node('p','Selected built-in information. Load additional catalogue information for full credits and available portraits.'));
+                        const more=node('button','Load additional information'); more.type='button';
+                        more.onclick=()=>selectDetailTab(tab,true); panel.append(more);
+                    }
+                    if(!force) return;
+                } else panel.textContent='Loading catalogue information…';
                 if(tab==='artwork') { renderExtra(panel,tab,detailRecord(entry.info).provider==='anilist'?{}:[],entry.info); panel.append(node('p','Looking for additional artwork…')); }
                 const key=detailKey(entry.info)+'|'+tab;
                 try {
                     if(!extraDetailCache.has(key)) { const job=extraData(entry.info,tab); extraDetailCache.set(key,job); job.then(value=>{if(!value || (value.fallbackAni && !value.payload)) extraDetailCache.delete(key);},()=>extraDetailCache.delete(key)); }
                     const data=await extraDetailCache.get(key);
                     if(version!==extraDetailVersion||currentDetail!==entry||!$('animeDialog').open) return;
+                    saveExtra(entry.info,tab,data);
                     renderExtra(panel,tab,data,entry.info);
                 } catch(e) {
                     if(version!==extraDetailVersion||currentDetail!==entry) return;
-                    if(tab==='artwork') { renderExtra(panel,tab,detailRecord(entry.info).provider==='anilist'?{}:[],entry.info); } else panel.replaceChildren();
+                    if(tab==='artwork') { renderExtra(panel,tab,detailRecord(entry.info).provider==='anilist'?{}:[],entry.info); } else if(savedExtra || seeded) { renderExtra(panel,tab,savedExtra || seeded,entry.info); } else panel.replaceChildren();
                     panel.append(node('p', e instanceof LookupLimited ? 'Catalogue rate limited. Retry after '+new Date(e.until).toLocaleTimeString()+'.' : 'Catalogue request failed. Please retry or view the source.'));
                     panel.append(extraLink('View catalogue source ↗',detailRecord(entry.info).url));
-                    const retry=node('button','Retry'); retry.type='button'; retry.onclick=()=>selectDetailTab(tab); panel.append(retry);
+                    const retry=node('button','Retry'); retry.type='button'; retry.onclick=()=>selectDetailTab(tab,true); panel.append(retry);
                 }
             }
             $('detailTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-detail-tab]'); if(b) void selectDetailTab(b.dataset.detailTab);});
