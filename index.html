@@ -694,7 +694,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 #grid .global-result .body > :not(h3):not(.details-trigger) { display: none; }
 
 /* Game covers share the anime card layout without stretching fallback banners. */
-.card.game-card > img { object-fit: contain; background-color: #0b1e2e; }
+.card.game-card > img { object-fit: cover; background-color: #0b1e2e; }
 body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
 </style>
     </head>
@@ -2166,7 +2166,7 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
 
             // Game artwork is independent of anime metadata and API lookups.
             const gameCovers = new Map([
-                ['Attack on Titan 3', 601050], // Assumed to mean A.O.T. 2 / Final Battle (season 3).
+                ['Attack on Titan 3', 2916700], // A.O.T. 3 (2026), official Steam app ID.
                 ['Attack on Titan 2', 601050],
                 ['Sword Art Online: Fatal Bullet', 626690],
                 ['Sword Art Online: Hollow Realization', 607890],
@@ -2185,7 +2185,8 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
                 img.loading = 'lazy'; img.decoding = 'async';
                 img.width = 600; img.height = 900;
                 img.classList.add('image-loading');
-                const urls = ['https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/library_600x900.jpg', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/library_600x900.jpg', 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/header.jpg'];
+                const urls = ['https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/library_600x900.jpg', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/library_600x900.jpg'];
+                if (id === 2916700) urls.unshift('https://www.koeitecmoamerica.com/wp-content/uploads/2026/09/HRtAQ-qbAAAVJ0B-e1788936561932.jpg');
                 img.onload = () => img.classList.remove('image-loading');
                 img.onerror = () => { if (urls.length) img.src = urls.shift(); else { poster.textContent = '◈ GAME ARTWORK UNAVAILABLE'; img.replaceWith(poster); } };
                 poster.replaceWith(img); img.src = urls.shift();
