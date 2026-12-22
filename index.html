@@ -614,6 +614,11 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 #detailSynopsisOrigin, #detailNotice, #detailTrailer, #v3stream {
     display: none !important;
 }
+/* Quick watchlist status filters */
+#quickStatus { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+#quickStatus button { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:85px; padding:9px 14px; color:var(--status-color); background:#0b1e2e; border-color:var(--edge); font-size:12px; }
+#quickStatus button strong { font-size:20px; line-height:1.1; }
+#quickStatus button[aria-pressed="true"] { border-color:var(--status-color); background:#19374b; }
 </style>
     </head>
 
@@ -656,9 +661,14 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 <select id="sort" aria-label="Sort">
                     <option value="sheet">Sheet order</option>
                     <option value="rating">Highest rating</option>
+                    <option value="lowest">Lowest rating</option>
                     <option value="title">Title A–Z</option>
+                    <option value="title-desc">Title Z–A</option>
+                    <option value="watch-priority">Watching priority</option>
+                    <option value="random">Random order</option>
                 </select>
             </div>
+            <div id="quickStatus" role="group" aria-label="Quick watchlist status filters" hidden></div>
             <div id="count" aria-live="polite" hidden></div>
             <div id="grid" class="grid"></div>
             <div id="extra"></div>
@@ -2258,6 +2268,38 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             // PAGES, SEARCH, SORTING AND STATISTICS
             // ===========================================================
 
+            let quickStatus = '';
+            const quickGroups = [
+                ['', 'All', '#63eaff'], ['status-ongoing', 'On-going', '#63eaff'],
+                ['status-next', 'Next', '#ffd58a'], ['status-upcoming', 'Upcoming', '#b9a0ed'],
+                ['other', 'Other', '#91b5ca']
+            ];
+            function quickGroup(r) {
+                const k = statusClass(r[4]);
+                return ['status-ongoing','status-next','status-upcoming'].includes(k) ? k : 'other';
+            }
+            function renderQuickStatus() {
+                const host = $('quickStatus'), watch = listForPage();
+                host.replaceChildren();
+                for (const [key,label,color] of quickGroups) {
+                    const b = node('button'); b.type = 'button';
+                    b.style.setProperty('--status-color',color);
+                    b.setAttribute('aria-pressed', String(quickStatus === key && !$('priority').value));
+                    b.append(node('strong',String(key ? watch.filter(r=>quickGroup(r)===key).length : watch.length)),node('span',label));
+                    b.onclick = () => { quickStatus = key; $('priority').value = ''; render(); $('quickStatus').children[quickGroups.findIndex(g=>g[0]===key)]?.focus({preventScroll:true}); };
+                    host.append(b);
+                }
+            }
+            function sortLibrary(a, mode) {
+                const priority = r => ({'status-ongoing':0,'status-next':1,'status-upcoming':2,'status-other':3,'status-done':4})[statusClass(r[4])] ?? 3;
+                if (mode === 'rating') a.sort((x,y)=>(score(y[5]) ?? -1)-(score(x[5]) ?? -1));
+                if (mode === 'lowest') a.sort((x,y)=>(score(x[5]) ?? Infinity)-(score(y[5]) ?? Infinity));
+                if (mode === 'title') a.sort((x,y)=>clean(x[1]).localeCompare(clean(y[1])));
+                if (mode === 'title-desc') a.sort((x,y)=>clean(y[1]).localeCompare(clean(x[1])));
+                if (mode === 'watch-priority') a.sort((x,y)=>priority(x)-priority(y));
+                if (mode === 'random') for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+                return a;
+            }
             function render() {
                 // Runs after this synchronous render, even on early returns.
                 scheduleWarmup();
@@ -2279,6 +2321,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 $('extra').replaceChildren();
                 $('controls').hidden = !!globalQuery || !['Animes Done Watching', 'Watchlist'].includes(page);
                 $('priority').hidden = page === 'Animes Done Watching';
+                $('quickStatus').hidden = !hasData || !!globalQuery || page !== 'Watchlist';
+                if (!$('quickStatus').hidden) renderQuickStatus();
                 document.querySelectorAll('nav button[data-page]').forEach(b => {
                     const active = !globalQuery && b.dataset.page === page;
                     b.classList.toggle('active', active);
@@ -2328,10 +2372,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 a = listForPage();
                 const q = normalise($('search').value);
                 a = a.filter(r => normalise(r.slice(1, 7).join(' ')).includes(q) && (!$('genre').value || r[2] === $('genre').value) && (page === 'Animes Done Watching' || !$('priority').value || r[4] === $('priority').value));
-                if ($('sort').value === 'rating')
-                    a.sort((x, y) => (score(y[5]) ?? -1) - (score(x[5]) ?? -1));
-                if ($('sort').value === 'title')
-                    a.sort((x, y) => clean(x[1]).localeCompare(clean(y[1])));
+                if (page === 'Watchlist' && quickStatus) a = a.filter(r => quickGroup(r) === quickStatus);
+                sortLibrary(a, $('sort').value);
                 a.forEach(r => libraryCard(r));
                 showCount(a.length, 'entries');
                 if (!a.length)
@@ -2351,6 +2393,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     $('genre').value = '';
                     $('priority').value = '';
                     $('sort').value = 'sheet';
+                    quickStatus = '';
                     filters();
                     render();
                     animatePage();
@@ -2367,8 +2410,9 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 clearTimeout(searchTimer);
                 searchTimer = setTimeout(render, 120);
             });
-            for (const id of ['genre', 'priority', 'sort'])
+            for (const id of ['genre', 'sort'])
                 $(id).addEventListener('change', render);
+            $('priority').addEventListener('change', () => { quickStatus = ''; render(); });
             const storedDensity = getStorage('arto-card-density-v1');
             $('density').value = ['compact','normal','large'].includes(storedDensity) ? storedDensity : 'normal';
             document.body.dataset.density = $('density').value;
