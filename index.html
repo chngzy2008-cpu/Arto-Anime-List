@@ -692,6 +692,10 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 #hero .hero-stage .hero-carousel-controls { z-index:3; }
 /* Minimal global anime search cards; details remain available. */
 #grid .global-result .body > :not(h3):not(.details-trigger) { display: none; }
+
+/* Game covers share the anime card layout without stretching fallback banners. */
+.card.game-card > img { object-fit: contain; background-color: #0b1e2e; }
+body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
 </style>
     </head>
 
@@ -2160,6 +2164,33 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     cover(title, poster, season, override, index);
             }
 
+            // Game artwork is independent of anime metadata and API lookups.
+            const gameCovers = new Map([
+                ['Attack on Titan 3', 601050], // Assumed to mean A.O.T. 2 / Final Battle (season 3).
+                ['Attack on Titan 2', 601050],
+                ['Sword Art Online: Fatal Bullet', 626690],
+                ['Sword Art Online: Hollow Realization', 607890],
+                ['Sword Art Online: Last Recollection', 1566880]
+            ].map(([title, id]) => [matchText(title), id]));
+            function gameCard(title, review, context = '') {
+                card(title, 'GAME', '', review, false, '', '', null, context);
+                const c = $('grid').lastElementChild;
+                c.classList.add('game-card');
+                const poster = node('div', '◈ GAME ARTWORK', 'poster');
+                c.prepend(poster);
+                const id = gameCovers.get(matchText(title));
+                if (!id) { poster.textContent = '◈ GAME ARTWORK UNAVAILABLE'; return; }
+                const img = document.createElement('img');
+                img.alt = title + ' game cover';
+                img.loading = 'lazy'; img.decoding = 'async';
+                img.width = 600; img.height = 900;
+                img.classList.add('image-loading');
+                const urls = ['https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/library_600x900.jpg', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/' + id + '/library_600x900.jpg', 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + id + '/header.jpg'];
+                img.onload = () => img.classList.remove('image-loading');
+                img.onerror = () => { if (urls.length) img.src = urls.shift(); else { poster.textContent = '◈ GAME ARTWORK UNAVAILABLE'; img.replaceWith(poster); } };
+                poster.replaceWith(img); img.src = urls.shift();
+            }
+
             function stat(n, t) {
                 const d = node('div', '', 'stat');
                 d.append(node('strong', String(n)), node('span', t));
@@ -2260,7 +2291,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     $('grid').lastElementChild.classList.add('global-result');
                 }
                 for (const r of rows) {
-                    if (r[12] && matches(r[12], r[13])) card(r[12], 'GAME', '', r[13], false, '', '', null, 'Anime Games');
+                    if (r[12] && matches(r[12], r[13])) gameCard(r[12], r[13], 'Anime Games');
                 }
                 const n = $('grid').childElementCount;
                 showCount(n, n === 1 ? 'result' : 'results');
@@ -2504,7 +2535,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     return;
                 }
                 if (page === 'Anime Games') {
-                    rows.filter(r => r[12]).forEach(r => card(r[12], 'GAME', '', r[13], false));
+                    rows.filter(r => r[12]).forEach(r => gameCard(r[12], r[13]));
                     showCount($('grid').childElementCount, 'games');
                     return;
                 }
@@ -2586,7 +2617,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             }
             function v3Home(){const a=library();v3Strip('Continue watching',a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r)), $('extra'));v3Strip('Highest rated',a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));}
             function v3Compare(){const p=v3Panel('Compare two anime'),a=library(),wrap=node('div','','v3-compare'),out=node('div','','v3-compare');const selects=[0,1].map((_,i)=>{const e=node('select');e.setAttribute('aria-label','Anime '+(i+1));e.append(new Option('Choose anime',''),...a.map((r,j)=>new Option(r[1]+' · '+r[3],String(j))));wrap.append(e);return e;});p.append(wrap,out);const show=()=>{out.replaceChildren();for(const e of selects){const panel=node('div','','v3-panel');out.append(panel);if(e.value==='')continue;const r=a[Number(e.value)],info=resolveArtwork(r[1],r[3],r[14]),d=v3Data(r),url=info.custom||cached(info.key)||info.direct;if(url){const img=node('img');img.src=url;img.alt=r[1];panel.append(img);}panel.append(node('h3',r[1]),node('p',[r[2],r[3],r[4],r[5]?'★ '+r[5]:'Unrated',d?.year,d?.studios?.join(', ')].filter(Boolean).join(' · ')),node('p',getInstantSynopsis({title:r[1],season:r[3],info})));if(r[6]){const fold=node('details','','v3-spoiler');fold.open=true;fold.append(node('summary','Review'),node('p',r[6]));panel.append(fold);}}};selects.forEach(e=>e.onchange=show);}
-            function v3Render(){const a=library();switch(page){case 'Tier List':{const rated=a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5]));for(const [name,min,max,color] of [['S · Masterpiece',10,11,'#ff8585'],['A · Excellent',9,10,'#ffbf80'],['B · Very good',8,9,'#ffe38a'],['C · Good',7,8,'#d5e88a'],['D · Average',5,7,'#86d6a4'],['F · Below average',0,5,'#8cb8ed']])v3Strip(name,rated.filter(r=>score(r[5])>=min&&score(r[5])<max),$('extra'),color);v3Strip('Unranked',a.filter(r=>score(r[5])===null));return true;}
+            function v3Render(){const a=library();switch(page){case 'Tier List':{const rated=a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5]));for(const [name,min,max,color] of [['S · Masterpiece',10,11,'#ff8585'],['A · Excellent',9.5,10,'#ffbf80'],['B · Very Good',9,9.5,'#ffe38a'],['C · Good',8,9,'#d5e88a'],['D · Average',7,8,'#86d6a4'],['E · Below Average',5,7,'#8cb8ed'],['F · Terrible',0,5,'#b9a0ed']])v3Strip(name,rated.filter(r=>score(r[5])>=min&&score(r[5])<max),$('extra'),color);v3Strip('Unranked',a.filter(r=>score(r[5])===null));return true;}
                 case 'Compare':v3Compare();return true;
                 default:return false;}}
             for(const [id,key,attr] of [['v3view','arto-view-v3','view']]){const el=$(id);const saved=getStorage(key);if([...el.options].some(o=>o.value===saved))el.value=saved;document.body.dataset[attr]=el.value;el.onchange=()=>{document.body.dataset[attr]=el.value;putStorage(key,el.value);};}
