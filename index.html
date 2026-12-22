@@ -696,6 +696,22 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 /* Game covers share the anime card layout without stretching fallback banners. */
 .card.game-card > img { object-fit: cover; background-color: #0b1e2e; }
 body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
+
+/* Tier List only: wrap cards into responsive rows, including Unranked. */
+#extra .v3-strip.tier-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+    padding-bottom: 4px;
+}
+#extra .tier-wrap > .card { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+    #extra .v3-strip.tier-wrap {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 125px), 1fr));
+        gap: 10px;
+    }
+}
 </style>
     </head>
 
@@ -2613,7 +2629,7 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
             const v3Data=r=>detailCache.get(detailKey(resolveArtwork(r[1],r[3],r[14])));
             function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');p.append(node('h3',title));parent.append(p);return p;}
             function v3Strip(title,items,parent=$('extra'),color=''){
-                const p=v3Panel(title,parent), strip=node('div','','v3-strip');p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
+                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(page === 'Tier List') strip.classList.add('tier-wrap');p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
                 for(const r of items){libraryCard(r);strip.append($('grid').lastElementChild);}
             }
