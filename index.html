@@ -580,8 +580,8 @@
             }
         
 /* V3 optional presentation modes; original image sizing stays intact. */
-.v3-tools,.v3-filters {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
-.v3-tools select,.v3-filters select,.v3-filters input {min-width:0;flex:0 1 auto;max-width:100%}
+.v3-tools {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.v3-tools select {min-width:0;flex:0 1 auto;max-width:100%}
 .v3-panel {background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:16px;margin:16px 0;min-width:0}
 .v3-panel h3 {margin:0 0 12px;color:var(--cyan)}
 .v3-strip {display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x proximity;align-items:stretch}
@@ -599,8 +599,6 @@ body[data-view="list"] #grid>.card>img,body[data-view="list"] #grid>.card>.poste
 body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 .v3-link {display:inline-block;margin:8px 12px 0 0;overflow-wrap:anywhere}
 .v3-retry {display:block;margin:8px auto;padding:6px;font-size:12px}
-body[data-accent="violet"] {--cyan:#c4a5ff} body[data-accent="rose"] {--cyan:#ff9ab8} body[data-accent="mint"] {--cyan:#8cf1ba}
-body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not([data-accent="cyan"]) button:hover {color:var(--cyan);border-color:var(--cyan)}
 @media(max-width:600px){.v3-strip>.card{flex-basis:145px}.v3-tier .v3-strip>.card{flex-basis:125px}.v3-panel{padding:12px}.v3-compare{gap:8px}.v3-tools button{font-size:12px}}
 </style>
     </head>
@@ -632,11 +630,8 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                     </select>
                 </div>
             </div>
-            <div class="v3-tools" aria-label="Display and export settings">
+            <div class="v3-tools" aria-label="Display settings">
 <label for="v3view">View</label><select id="v3view"><option value="cards">Cards</option><option value="posters">Poster only</option><option value="list">List</option></select>
-<label for="v3accent">Accent</label><select id="v3accent"><option value="cyan">Cyan</option><option value="violet">Violet</option><option value="rose">Rose</option><option value="mint">Mint</option></select>
-<label><input type="checkbox" id="v3spoiler"> Hide reviews</label>
-<button id="v3csv" type="button">Export CSV</button><button id="v3json" type="button">Export JSON</button>
 </div><div id="stats" class="stats"></div>
             <div id="hero" hidden></div>
             <div id="picker" hidden aria-live="polite"></div>
@@ -650,13 +645,7 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                     <option value="title">Title A–Z</option>
                 </select>
             </div>
-            <div id="v3filters" class="v3-filters" hidden>
-<label>Genres (any)<select id="v3genres" multiple size="3" aria-label="Multiple genres"></select></label>
-<label>Minimum rating <input id="v3rating" type="number" min="0" max="10" step="0.5" placeholder="Any"></label>
-<label>Studio <input id="v3studio" placeholder="Any"></label><label>Year <input id="v3year" type="number" placeholder="Any"></label>
-<label>Format <select id="v3format"><option value="">Any</option><option>TV</option><option>Movie</option><option>OVA</option><option>ONA</option><option>Special</option></select></label>
-<button type="button" id="v3metadata">Load catalogue metadata for filters</button><button type="button" id="v3clear">Clear advanced filters</button><small id="v3filterstatus">Studio, year and format filters use loaded metadata only.</small>
-</div><div id="count" aria-live="polite" hidden></div>
+            <div id="count" aria-live="polite" hidden></div>
             <div id="grid" class="grid"></div>
             <div id="extra"></div>
         </main>
@@ -723,7 +712,7 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                 'Watchlist',
                 'Recommendations by Friends',
                 'Anime Games',
-                'Statistics', 'Tier List', 'Discover', 'Characters', 'Soundtracks', 'Anime Awards', 'Watch History', 'Recently Added', 'Compare'
+                'Statistics', 'Tier List', 'Compare'
             ];
             const clean = s => String(s ?? '').replace(/^[*?]+\s*/, '').trim();
             const normalise = s => clean(s).normalize('NFKC').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').toLowerCase();
@@ -2031,7 +2020,7 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                 $('detailReviewHeading').textContent = entry.recommendation ? 'Friend recommendation' : "Arto's review";
                 $('detailReview').textContent = entry.review || '';
                 $('detailReviewSection').hidden = !entry.review;
-                $('v3detailspoiler').open = !$('v3spoiler').checked;
+                $('v3detailspoiler').open = true;
                 $('v3sharestatus').textContent='';
                 const streamRow = library().find(r=>normalise(r[1])===normalise(entry.title)&&normalise(r[3])===normalise(entry.season));
                 const stream = validURL(streamRow?.[19]); $('v3stream').hidden=!stream; $('v3stream').removeAttribute('href'); if(stream) $('v3stream').href=stream;
@@ -2093,7 +2082,7 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                 if (review) {
                     const reviewBlock = node('div', '', 'review-block');
                     reviewBlock.append(node('div', ((context || page) === 'Recommendations by Friends') ? 'Friend recommendation' : art ? "Arto's review" : 'Notes', 'review-label'), node('p', review));
-                    if ($('v3spoiler').checked && art) { const fold=node('details','','v3-spoiler'); fold.append(node('summary','Reveal review'),reviewBlock); fold.onclick=e=>e.stopPropagation(); b.append(fold); } else b.append(reviewBlock);
+                    b.append(reviewBlock);
                 }
                 if (art) {
                     c.classList.add('clickable');
@@ -2235,7 +2224,7 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                 if (entry.rate) details.append(node('div', entry.rate, 'rating'));
                 const synopsis = getInstantSynopsis(entry);
                 if (synopsis) details.append(node('p', synopsis));
-                if (entry.review) { const fold=node('details','','v3-spoiler');fold.open=!$('v3spoiler').checked;fold.append(node('summary',"Arto's review"),node('p',entry.review));details.append(fold); }
+                if (entry.review) { const fold=node('details','','v3-spoiler');fold.open=true;fold.append(node('summary',"Arto's review"),node('p',entry.review));details.append(fold); }
                 const trigger = node('button', 'Explore anime ↗', 'primary-button');
                 trigger.type = 'button'; trigger.setAttribute('aria-haspopup', 'dialog');
                 trigger.onclick = () => openAnimeDetails(entry, panel, trigger);
@@ -2369,8 +2358,6 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                 $('stats').replaceChildren();
                 $('extra').replaceChildren();
                 $('controls').hidden = !!globalQuery || !['Animes Done Watching', 'Watchlist'].includes(page);
-                $('v3filters').hidden = $('controls').hidden;
-                if (!$('v3filters').hidden) v3PopulateGenres();
                 $('priority').hidden = page === 'Animes Done Watching';
                 document.querySelectorAll('nav button[data-page]').forEach(b => {
                     const active = !globalQuery && b.dataset.page === page;
@@ -2421,7 +2408,6 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                 a = listForPage();
                 const q = normalise($('search').value);
                 a = a.filter(r => normalise(r.slice(1, 7).join(' ')).includes(q) && (!$('genre').value || r[2] === $('genre').value) && (page === 'Animes Done Watching' || !$('priority').value || r[4] === $('priority').value));
-                a = a.filter(v3Filter);
                 if ($('sort').value === 'rating')
                     a.sort((x, y) => (score(y[5]) ?? -1) - (score(x[5]) ?? -1));
                 if ($('sort').value === 'title')
@@ -2445,7 +2431,6 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                     $('genre').value = '';
                     $('priority').value = '';
                     $('sort').value = 'sheet';
-                    v3ResetFilters();
                     filters();
                     render();
                     animatePage();
@@ -2490,43 +2475,19 @@ body[data-accent]:not([data-accent="cyan"]) button.active,body[data-accent]:not(
                 if (page === 'Statistics' && !$('globalSearch').value.trim()) updateCatalogueInsights(library());
             }, 60000);
             // V3: additive views; A:Q unchanged. Optional R:Y fields documented in README.
-            const v3Genres=r=>String(r[2]||'').split(/[,/;|&]+/).map(x=>x.trim()).filter(Boolean);
             const v3Data=r=>detailCache.get(detailKey(resolveArtwork(r[1],r[3],r[14])));
-            const v3Id=r=>String(r[0]);
-            const v3Button=(label,fn)=>{const b=node('button',label);b.type='button';b.onclick=fn;return b;};
             function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');p.append(node('h3',title));parent.append(p);return p;}
             function v3Strip(title,items,parent=$('extra'),color=''){
                 const p=v3Panel(title,parent), strip=node('div','','v3-strip');p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
                 for(const r of items){libraryCard(r);strip.append($('grid').lastElementChild);}
             }
-            function v3Home(){const a=library();v3Strip('Continue watching',a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r)), $('extra'));v3Strip('Highest rated',a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));v3Strip('Recently added',v3Dated(a,17).slice(0,12));}
-            function v3Dated(a,col){return a.filter(r=>r[col]&&Number.isFinite(Date.parse(r[col]))).sort((x,y)=>Date.parse(y[col])-Date.parse(x[col]));}
-            function v3PopulateGenres(){const e=$('v3genres'),old=new Set([...e.selectedOptions].map(x=>x.value));e.replaceChildren(...[...new Set(listForPage().flatMap(v3Genres))].sort().map(g=>new Option(g,g,false,old.has(g))));}
-            function v3Filter(r){const genres=[...$('v3genres').selectedOptions].map(x=>x.value),d=v3Data(r),rating=$('v3rating').value,studio=normalise($('v3studio').value),year=$('v3year').value,format=$('v3format').value;return (!genres.length||genres.some(g=>v3Genres(r).includes(g)))&&(!rating||(score(r[5])!==null&&score(r[5])>=Number(rating)))&&(!studio||d?.studios?.some(x=>normalise(x).includes(studio)))&&(!year||String(d?.year)===year)&&(!format||normalise(d?.format)===normalise(format));}
-            function v3ResetFilters(){for(const o of $('v3genres').options)o.selected=false;for(const id of ['v3rating','v3studio','v3year','v3format'])$(id).value='';}
-            let v3MetadataBusy=false;
-            $('v3metadata').onclick=async()=>{if(v3MetadataBusy)return;v3MetadataBusy=true;const b=$('v3metadata');b.disabled=true;const queue=listForPage().filter(r=>!v3Data(r)).slice(0,10);let n=0;for(const r of queue){try{await getDetails(resolveArtwork(r[1],r[3],r[14]));}catch(e){if(e instanceof LookupLimited)break;}n++;$('v3filterstatus').textContent=`Checked ${n}/${queue.length} entries`; }b.disabled=false;v3MetadataBusy=false;render();$('v3filterstatus').textContent='Batch finished. Loaded metadata is used; click again for more entries.';};
-            for(const id of ['v3genres','v3rating','v3studio','v3year','v3format'])$(id).addEventListener('change',render);
-            $('v3clear').onclick=()=>{v3ResetFilters();render();};
-            function v3Link(label,url){const a=node('a',label,'v3-link');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
-            function v3Collections(col,title,kind){const p=v3Panel(title);let n=0;for(const r of library()){if(!r[col])continue;for(const line of String(r[col]).split('\n').filter(Boolean)){const [name,url,rank]=line.split('|').map(x=>x.trim());const item=node('div','','v3-panel');item.append(node('strong',name),node('p',r[1]+(rank?' · '+rank:'')));if(validURL(url)){if(kind==='character'){const img=node('img');img.src=validURL(url);img.alt=name;img.loading='lazy';img.style.cssText='width:110px;height:auto;display:block';item.append(img);}else item.append(v3Link('Open soundtrack ↗',validURL(url)));}p.append(item);n++;}}if(!n)p.append(node('p','No entries yet. Add optional data to Google Sheets; see the setup guide.'));}
-            function v3Compare(){const p=v3Panel('Compare two anime'),a=library(),wrap=node('div','','v3-compare'),out=node('div','','v3-compare');const selects=[0,1].map((_,i)=>{const e=node('select');e.setAttribute('aria-label','Anime '+(i+1));e.append(new Option('Choose anime',''),...a.map((r,j)=>new Option(r[1]+' · '+r[3],String(j))));wrap.append(e);return e;});p.append(wrap,out);const show=()=>{out.replaceChildren();for(const e of selects){const panel=node('div','','v3-panel');out.append(panel);if(e.value==='')continue;const r=a[Number(e.value)],info=resolveArtwork(r[1],r[3],r[14]),d=v3Data(r),url=info.custom||cached(info.key)||info.direct;if(url){const img=node('img');img.src=url;img.alt=r[1];panel.append(img);}panel.append(node('h3',r[1]),node('p',[r[2],r[3],r[4],r[5]?'★ '+r[5]:'Unrated',d?.year,d?.studios?.join(', ')].filter(Boolean).join(' · ')),node('p',getInstantSynopsis({title:r[1],season:r[3],info})));if(r[6]){const fold=node('details','','v3-spoiler');fold.open=!$('v3spoiler').checked;fold.append(node('summary','Review'),node('p',r[6]));panel.append(fold);}}};selects.forEach(e=>e.onchange=show);}
+            function v3Home(){const a=library();v3Strip('Continue watching',a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r)), $('extra'));v3Strip('Highest rated',a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));}
+            function v3Compare(){const p=v3Panel('Compare two anime'),a=library(),wrap=node('div','','v3-compare'),out=node('div','','v3-compare');const selects=[0,1].map((_,i)=>{const e=node('select');e.setAttribute('aria-label','Anime '+(i+1));e.append(new Option('Choose anime',''),...a.map((r,j)=>new Option(r[1]+' · '+r[3],String(j))));wrap.append(e);return e;});p.append(wrap,out);const show=()=>{out.replaceChildren();for(const e of selects){const panel=node('div','','v3-panel');out.append(panel);if(e.value==='')continue;const r=a[Number(e.value)],info=resolveArtwork(r[1],r[3],r[14]),d=v3Data(r),url=info.custom||cached(info.key)||info.direct;if(url){const img=node('img');img.src=url;img.alt=r[1];panel.append(img);}panel.append(node('h3',r[1]),node('p',[r[2],r[3],r[4],r[5]?'★ '+r[5]:'Unrated',d?.year,d?.studios?.join(', ')].filter(Boolean).join(' · ')),node('p',getInstantSynopsis({title:r[1],season:r[3],info})));if(r[6]){const fold=node('details','','v3-spoiler');fold.open=true;fold.append(node('summary','Review'),node('p',r[6]));panel.append(fold);}}};selects.forEach(e=>e.onchange=show);}
             function v3Render(){const a=library();switch(page){case 'Tier List':{const rated=a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5]));for(const [name,min,max,color] of [['S · Masterpiece',9.5,11,'#ff8585'],['A · Excellent',8.5,9.5,'#ffbf80'],['B · Very good',7.5,8.5,'#ffe38a'],['C · Good',6.5,7.5,'#d5e88a'],['D · Average',5,6.5,'#86d6a4'],['F · Below average',0,5,'#8cb8ed']])v3Strip(name,rated.filter(r=>score(r[5])>=min&&score(r[5])<max),$('extra'),color);v3Strip('Unranked',a.filter(r=>score(r[5])===null));return true;}
-                case 'Discover':v3Discover();return true;
-                case 'Characters':v3Collections(20,'Favourite characters','character');return true;
-                case 'Soundtracks':v3Collections(21,'Anime soundtracks','music');return true;
-                case 'Anime Awards':{const p=v3Panel('Personal awards');let n=0;for(const r of a.filter(r=>r[22]))for(const award of r[22].split('\n').filter(Boolean)){const box=node('div','','v3-panel');box.append(node('h3',award));libraryCard(r);const c=$('grid').lastElementChild;c.style.maxWidth='240px';box.append(c);p.append(box);n++;}if(!n)p.append(node('p','Add award names in column W to choose your winners.'));return true;}
-                case 'Watch History':case 'Recently Added':{const col=page==='Watch History'?18:17,items=v3Dated(col===18?a.filter(isDone):a,col);for(const r of items)libraryCard(r, r[col]);showCount(items.length,'dated entries');if(!items.length)$('extra').textContent='No dates recorded yet. Add ISO dates in the optional Google Sheets columns.';return true;}
                 case 'Compare':v3Compare();return true;
                 default:return false;}}
-            function v3Discover(){const p=v3Panel('Recommendations based on your ratings'),a=library(),weights=new Map();for(const r of a.filter(isDone)){const rating=score(r[5]);if(rating===null||rating<7.5)continue;for(const g of v3Genres(r))weights.set(normalise(g),(weights.get(normalise(g))||0)+rating-7);}
-                const seeds=[...weights].sort((x,y)=>y[1]-x[1]);p.append(node('p',seeds.length?'Your strongest rated genres: '+seeds.slice(0,5).map(x=>x[0]).join(', '):'Rate completed anime to personalise discovery.'));const btn=v3Button('Find new anime',async()=>{btn.disabled=true;out.textContent='Loading recommendations…';try{const top=seeds.slice(0,3).map(x=>x[0]);const ids={'action':1,'adventure':2,'comedy':4,'drama':8,'fantasy':10,'horror':14,'mystery':7,'romance':22,'sci-fi':24,'science fiction':24,'slice of life':36,'sports':30,'supernatural':37,'thriller':41};const selected=[...new Set(top.map(g=>ids[g]).filter(Boolean))];const url=new URL('https://api.jikan.moe/v4/anime');url.searchParams.set('order_by','score');url.searchParams.set('sort','desc');url.searchParams.set('sfw','true');url.searchParams.set('limit','25');if(selected.length)url.searchParams.set('genres',String(selected[0]));const response=await requestJSON('jikan',url);const known=new Set(a.flatMap(r=>[r[1],resolveArtwork(r[1],r[3],r[14]).key]).map(matchText));const knownIds=new Set(a.map(r=>detailMalLookup.get(normalise(resolveArtwork(r[1],r[3],r[14]).key))).filter(Boolean));const ranked=(response?.data||[]).filter(x=>!knownIds.has(x.mal_id)&&!candidateNames(x).some(n=>known.has(matchText(n)))).map(x=>({x,g:(x.genres||[]).map(y=>y.name).filter(g=>weights.has(normalise(g)))})).sort((a,b)=>b.g.reduce((s,g)=>s+weights.get(normalise(g)),0)-a.g.reduce((s,g)=>s+weights.get(normalise(g)),0));out.replaceChildren();for(const {x,g} of ranked.slice(0,12)){const row=node('div','','v3-panel'),img=node('img');const poster=validURL(x.images?.jpg?.image_url);if(poster){img.src=poster;img.alt=x.title;img.loading='lazy';img.style.cssText='width:95px;height:auto;float:left;margin:0 12px 8px 0';row.append(img);}row.append(node('h3',x.title_english||x.title),node('p',g.length?'Matches your rated genres: '+g.join(', '):'Popular catalogue result; no exact genre match.'),node('p',String(x.synopsis||'').slice(0,220)+'…'));if(validURL(x.url))row.append(v3Link('Catalogue ↗',x.url));row.style.display='flow-root';out.append(row);}if(!ranked.length)out.textContent='No new matches in this batch.';}catch(e){out.textContent='Catalogue unavailable or rate limited. Try again later.';}finally{btn.disabled=false;}});const out=node('div');p.append(btn,out);}
-            function v3Download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=node('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-            $('v3json').onclick=()=>v3Download('arto-anime.json',JSON.stringify(rows,null,2),'application/json');
-            $('v3csv').onclick=()=>{const safe=v=>{let x=String(v??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};v3Download('arto-anime.csv',rows.map(r=>r.map(safe).join(',')).join('\r\n'),'text/csv;charset=utf-8');};
-            for(const [id,key,attr] of [['v3view','arto-view-v3','view'],['v3accent','arto-accent-v3','accent']]){const el=$(id);const saved=getStorage(key);if([...el.options].some(o=>o.value===saved))el.value=saved;document.body.dataset[attr]=el.value;el.onchange=()=>{document.body.dataset[attr]=el.value;putStorage(key,el.value);};}
-            $('v3spoiler').checked=getStorage('arto-spoiler-v3')==='true';$('v3spoiler').onchange=()=>{putStorage('arto-spoiler-v3',String($('v3spoiler').checked));render();};
+            for(const [id,key,attr] of [['v3view','arto-view-v3','view']]){const el=$(id);const saved=getStorage(key);if([...el.options].some(o=>o.value===saved))el.value=saved;document.body.dataset[attr]=el.value;el.onchange=()=>{document.body.dataset[attr]=el.value;putStorage(key,el.value);};}
             const v3DeepURL=entry=>{const u=new URL(location.href);u.hash='anime='+encodeURIComponent(entry.title)+'&season='+encodeURIComponent(entry.season||'');return u.href;};
             $('v3share').onclick=async()=>{if(!currentDetail)return;const url=v3DeepURL(currentDetail);try{await navigator.clipboard.writeText(url);$('v3sharestatus').textContent='Link copied.';}catch{$('v3sharestatus').textContent=url;}};
             let v3OpenedHash='';function v3OpenLink(){if(!hasData||!location.hash.startsWith('#anime=')||v3OpenedHash===location.hash)return;const q=new URLSearchParams(location.hash.slice(1)),r=library().find(r=>normalise(r[1])===normalise(q.get('anime'))&&normalise(r[3])===normalise(q.get('season')));if(!r)return;v3OpenedHash=location.hash;openAnimeDetails({title:r[1],season:r[3],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],info:resolveArtwork(r[1],r[3],r[14]),recommendation:false},node('div'),null);}
