@@ -576,6 +576,7 @@
             const ANI = path => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/' + path;
 
             const directPosters = {
+                'Oshi no Ko': MAL('1812/134736.jpg'), // MAL 52034
                 'Attack on Titan': MAL('10/47347.jpg'), // MAL 16498
                 '86: EIGHTY-SIX': MAL('1987/117507.jpg'), // 41457
                 'Cyberpunk: Edgerunners': MAL('1818/126435.jpg'), // 42310
@@ -690,6 +691,10 @@
             // ===========================================================
 
             const aliases = {
+                '[Oshi no Ko]': 'Oshi no Ko',
+                '【Oshi no Ko】': 'Oshi no Ko',
+                '〖Oshi no Ko〗': 'Oshi no Ko',
+                '【推しの子】': 'Oshi no Ko',
                 'AOT': 'Attack on Titan',
                 'Shingeki no Kyojin': 'Attack on Titan',
                 '86': '86: EIGHTY-SIX',
@@ -803,6 +808,7 @@
             // These do not change how the poster itself is downloaded.
             // ===========================================================
             const detailMalIds = {
+                'Oshi no Ko': 52034,
                 'Attack on Titan': 16498,
                 '86: EIGHTY-SIX': 41457,
                 'Cyberpunk: Edgerunners': 42310,
@@ -1425,6 +1431,7 @@
             // https://www.primevideo.com/detail/0TZ1D55TB7Z1BXMNJ105YAGT8O/
             // ===========================================================
             const instantSynopses = {
+                "Oshi no Ko": "Doctor Gorou Amemiya encounters his favourite idol, Ai Hoshino, when she secretly arrives at his hospital expecting twins. An extraordinary twist of fate connects him to her family, revealing the darker side of the entertainment industry as ambition, identity and hidden truths shape the lives of Aqua and Ruby.",
                 "Attack on Titan": "Humanity lives behind enormous walls to escape the Titans that roam outside. After his hometown is devastated, Eren Yeager joins the military alongside Mikasa and Armin, hoping to uncover the truth about their world and reclaim humanity's freedom.",
                 "86: EIGHTY-SIX": "The Republic of San Magnolia claims to fight a war with unmanned machines, but its weapons are secretly piloted by persecuted people from the Eighty-Sixth Sector. A young officer named Lena takes command of a squad led by Shin, bringing two very different worlds into contact.",
                 "Cyberpunk: Edgerunners": "In the technologically advanced and deeply unequal Night City, teenager David Martinez becomes a mercenary after a personal tragedy. His growing attachment to the people around him clashes with the dangerous demands of a life built on cybernetic enhancements.",
