@@ -56,7 +56,7 @@
             .controls,
             .stats {
                 display: flex;
-                gap: 10px;
+                gap: px;
                 flex-wrap: wrap;
             }
 
@@ -619,6 +619,51 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 #quickStatus button { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:85px; padding:9px 14px; color:var(--status-color); background:#0b1e2e; border-color:var(--edge); font-size:12px; }
 #quickStatus button strong { font-size:20px; line-height:1.1; }
 #quickStatus button[aria-pressed="true"] { border-color:var(--status-color); background:#19374b; }
+
+/* Motion layer — additive, no changes to catalogue logic. */
+@media (prefers-reduced-motion: no-preference) {
+    :root { --motion-ease: cubic-bezier(.22,1,.36,1); }
+    @keyframes arto-rise {
+        from { opacity: 0; translate: 0 18px; }
+        to { opacity: 1; translate: 0 0; }
+    }
+    @keyframes arto-header {
+        from { opacity: 0; translate: 0 -12px; }
+        to { opacity: 1; translate: 0 0; }
+    }
+    @keyframes arto-fade { from { opacity: .35; } to { opacity: 1; } }
+    @keyframes arto-grow { from { scale: 0 1; } to { scale: 1 1; } }
+    header .brand, header .global-search, .nav-shell {
+        animation: arto-header .55s var(--motion-ease) both;
+    }
+    header .global-search { animation-delay: 70ms; }
+    .nav-shell { animation-delay: 120ms; }
+    #status, .page-top, .v3-tools, #controls, #count, footer {
+        animation: arto-rise .55s var(--motion-ease) both;
+    }
+    .page-top { animation-delay: 100ms; }
+    .v3-tools, #controls { animation-delay: 150ms; }
+    #grid > .card, .v3-strip > .card, .stat, .hero-panel,
+    .dash-panel, .v3-panel, #quickStatus button, .picker-card {
+        animation: arto-rise .48s var(--motion-ease) both;
+        animation-delay: 0ms;
+    }
+    :is(#grid, .v3-strip, .stats, #quickStatus, .dashboard) > :nth-child(2) { animation-delay: 35ms; }
+    :is(#grid, .v3-strip, .stats, #quickStatus, .dashboard) > :nth-child(3) { animation-delay: 70ms; }
+    :is(#grid, .v3-strip, .stats, #quickStatus, .dashboard) > :nth-child(4) { animation-delay: 105ms; }
+    :is(#grid, .v3-strip) > :nth-child(n+5):nth-child(-n+12) { animation-delay: 140ms; }
+    /* Avoid stacking the old container animation over the new card motion. */
+    .grid.page-enter { animation: none; }
+    .hero-panel.page-enter { animation: arto-rise .48s var(--motion-ease) both; }
+    .card { transition: transform .25s var(--motion-ease), border-color .25s, box-shadow .25s; }
+    button, input, select { transition: background-color .2s, border-color .2s, color .2s, box-shadow .2s, transform .18s var(--motion-ease); }
+    button:not(:disabled):active { transform: scale(.97); }
+    .card img:not(.image-loading), .hero-panel img:not(.image-loading) { animation: arto-fade .35s ease-out both; }
+    .metric-fill, .bar { transform-origin: left center; animation: arto-grow .75s var(--motion-ease) both; }
+    #animeDialog[open] { animation: arto-rise .32s var(--motion-ease) both; }
+    #animeDialog[open]::backdrop { animation: arto-fade .25s ease-out both; }
+    #backTop:not([hidden]) { animation: arto-rise .25s var(--motion-ease) both; }
+}
 </style>
     </head>
 
