@@ -700,9 +700,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                             <p id="detailFullSynopsis"></p>
                         </section>
                         <div id="detailNotice" role="status" hidden></div>
-                        <button type="button" id="detailRetry" aria-controls="detailFullSection" hidden>Load full catalogue details ↗</button>
-                        <a id="detailTrailer" target="_blank" rel="noopener noreferrer" hidden>Watch trailer ↗</a>
-                        <a id="v3stream" class="v3-link" target="_blank" rel="noopener noreferrer" hidden>Official streaming link ↗</a><button id="v3share" type="button">Copy anime link</button><button id="v3image" type="button">Download rating card</button><small id="v3sharestatus" role="status"></small><a id="detailSource" target="_blank" rel="noopener noreferrer" hidden>View source ↗</a>
+                                                <a id="detailTrailer" target="_blank" rel="noopener noreferrer" hidden>Watch trailer ↗</a>
+                        <a id="v3stream" class="v3-link" target="_blank" rel="noopener noreferrer" hidden>Official streaming link ↗</a>
                     </section>
                     <section id="detailReviewSection" class="detail-section" hidden>
                         <h3 id="detailReviewHeading">Arto's review</h3>
@@ -1911,17 +1910,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 el.hidden = !text;
             }
 
-            function detailSource(url, label) {
-                const link = $('detailSource');
-                const safe = validURL(url);
-                link.hidden = !safe;
-                if (safe) {
-                    link.href = safe;
-                    link.textContent = 'View on ' + label + ' ↗';
-                } else {
-                    link.removeAttribute('href');
-                }
-            }
+            function detailSource(url, label) { /* Source links are shown in the individual extra tabs. */ }
 
             function detailScopeNote(entry) {
                 const isArc = /\barc\b/i.test(entry.title) || /aincrad|fairy dance|phantom bullet|calibur|mother.?s rosario/i.test(entry.season);
@@ -1931,12 +1920,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     : '';
             }
 
-            function setDetailButton(label, disabled = false) {
-                const button = $('detailRetry');
-                button.textContent = label || 'Load full catalogue details ↗';
-                button.disabled = disabled;
-                button.hidden = !label;
-            }
+            function setDetailButton(label, disabled = false) { /* No manual catalogue button. */ }
 
             function showDetailDescription(data, entry) {
                 const local = getInstantSynopsis(entry);
@@ -1998,7 +1982,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 } else if (local) {
                     // The synopsis is already there. Extra facts and the
                     // provider's full description are optional, on demand.
-                    setDetailButton('Load full catalogue details ↗');
+                    void loadDetailDescription(entry);
                 } else {
                     void loadDetailDescription(entry);
                 }
@@ -2046,7 +2030,6 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 $('detailReview').textContent = entry.review || '';
                 $('detailReviewSection').hidden = !entry.review;
                 $('v3detailspoiler').open = true;
-                $('v3sharestatus').textContent='';
                 const streamRow = library().find(r=>normalise(r[1])===normalise(entry.title)&&normalise(r[3])===normalise(entry.season));
                 const stream = validURL(streamRow?.[19]); $('v3stream').hidden=!stream; $('v3stream').removeAttribute('href'); if(stream) $('v3stream').href=stream;
                 const poster = $('detailPoster');
@@ -2087,6 +2070,13 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 img.onerror = () => img.remove(); img.src = validURL(url); return img;
             }
             async function extraData(info, tab) {
+                try { return await extraDataPrimary(info, tab); } catch (error) {
+                    const source = detailRecord(info);
+                    if (source.provider !== "jikan" || !source.id || tab === "music") throw error;
+                    return { fallbackAni: true, payload: await extraAni(source.id, tab, true) };
+                }
+            }
+            async function extraDataPrimary(info, tab) {
                 let source = detailRecord(info);
                 if (source.provider === 'jikan' && !source.id) {
                     const result = await requestJSON('jikan', jikanSearchURL(info));
@@ -2096,17 +2086,23 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 }
                 if (source.provider === 'jikan') {
                     const endpoint = {characters:'characters',music:'themes',related:'relations',artwork:'pictures'}[tab];
-                    return (await requestJSON('jikan', 'https://api.jikan.moe/v4/anime/'+source.id+'/'+endpoint))?.data;
+                    const result = await requestJSON('jikan', 'https://api.jikan.moe/v4/anime/'+source.id+'/'+endpoint);
+                    if (!result?.data) throw new Error('No catalogue data');
+                    return result.data;
                 }
+                return extraAni(source.id, tab, false);
+            }
+            async function extraAni(id, tab, byMal) {
                 const fields = {characters:'characters(page:1,perPage:12,sort:ROLE) { edges { role node { name { full } image { large } siteUrl } voiceActors(language:JAPANESE) { name { full } siteUrl } } }',related:'relations { edges { relationType node { title { romaji english } coverImage { large } siteUrl type } } }',artwork:'coverImage { extraLarge large } bannerImage'};
                 if (!fields[tab]) return null;
-                const result = await requestJSON('anilist','https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:'query($id:Int){ Media(id:$id,type:ANIME){ '+fields[tab]+' } }',variables:{id:source.id}})});
+                const result = await requestJSON('anilist','https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:'query($id:Int){ Media('+(byMal?'idMal':'id')+':$id,type:ANIME){ '+fields[tab]+' } }',variables:{id}})});
                 return result?.data?.Media;
             }
             function renderExtra(panel, tab, data, info) {
                 panel.replaceChildren();
                 const source = detailRecord(info);
-                const ani = source.provider === 'anilist';
+                const ani = source.provider === 'anilist' || data?.fallbackAni === true;
+                if (data?.fallbackAni) data = data.payload;
                 const grid = node('div','','detail-extra-grid');
                 const add = (name, image, url, note) => {
                     const item = node('div','','detail-extra-item');
@@ -2124,7 +2120,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     else for(const group of data || []) for(const n of group.entry || []) add(n.name,'',n.url,group.relation);
                 } else if(tab==='artwork') {
                     const urls=ani?[data?.coverImage?.extraLarge||data?.coverImage?.large,data?.bannerImage]: (data||[]).map(x=>x.jpg?.large_image_url||x.jpg?.image_url);
-                    for(const url of [...new Set([info.direct,...urls])].filter(validURL)) add('Open full-size artwork',url,url,'');
+                    for(const url of [...new Set([info.custom,cached(info.key),info.direct,...urls])].filter(validURL)) add('Open full-size artwork',url,url,'');
                 } else if(tab==='music') {
                     for(const [label, songs] of [['Opening themes',data?.openings],['Ending themes',data?.endings]]) {
                         if(!songs?.length) continue;
@@ -2142,23 +2138,23 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 $('detailOverview').hidden=tab!=='overview'; panel.hidden=tab==='overview';
                 if(tab==='overview'||!entry) return;
                 panel.textContent='Loading catalogue information…';
+                if(tab==='artwork') { renderExtra(panel,tab,detailRecord(entry.info).provider==='anilist'?{}:[],entry.info); panel.append(node('p','Looking for additional artwork…')); }
                 const key=detailKey(entry.info)+'|'+tab;
                 try {
-                    if(!extraDetailCache.has(key)) { const job=extraData(entry.info,tab); extraDetailCache.set(key,job); job.catch(()=>extraDetailCache.delete(key)); }
+                    if(!extraDetailCache.has(key)) { const job=extraData(entry.info,tab); extraDetailCache.set(key,job); job.then(value=>{if(!value || (value.fallbackAni && !value.payload)) extraDetailCache.delete(key);},()=>extraDetailCache.delete(key)); }
                     const data=await extraDetailCache.get(key);
                     if(version!==extraDetailVersion||currentDetail!==entry||!$('animeDialog').open) return;
                     renderExtra(panel,tab,data,entry.info);
                 } catch(e) {
                     if(version!==extraDetailVersion||currentDetail!==entry) return;
-                    panel.textContent='Catalogue temporarily unavailable. Please retry later.';
+                    if(tab==='artwork') { renderExtra(panel,tab,detailRecord(entry.info).provider==='anilist'?{}:[],entry.info); } else panel.replaceChildren();
+                    panel.append(node('p', e instanceof LookupLimited ? 'Catalogue rate limited. Retry after '+new Date(e.until).toLocaleTimeString()+'.' : 'Catalogue request failed. Please retry or view the source.'));
+                    panel.append(extraLink('View catalogue source ↗',detailRecord(entry.info).url));
                     const retry=node('button','Retry'); retry.type='button'; retry.onclick=()=>selectDetailTab(tab); panel.append(retry);
                 }
             }
             $('detailTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-detail-tab]'); if(b) void selectDetailTab(b.dataset.detailTab);});
             $('closeDetails').addEventListener('click', () => $('animeDialog').close());
-            $('detailRetry').addEventListener('click', () => {
-                if (currentDetail) void loadDetailDescription(currentDetail);
-            });
             $('animeDialog').addEventListener('click', event => {
                 if (event.target !== $('animeDialog')) return;
                 const r = $('animeDialog').getBoundingClientRect();
@@ -2596,11 +2592,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 case 'Compare':v3Compare();return true;
                 default:return false;}}
             for(const [id,key,attr] of [['v3view','arto-view-v3','view']]){const el=$(id);const saved=getStorage(key);if([...el.options].some(o=>o.value===saved))el.value=saved;document.body.dataset[attr]=el.value;el.onchange=()=>{document.body.dataset[attr]=el.value;putStorage(key,el.value);};}
-            const v3DeepURL=entry=>{const u=new URL(location.href);u.hash='anime='+encodeURIComponent(entry.title)+'&season='+encodeURIComponent(entry.season||'');return u.href;};
-            $('v3share').onclick=async()=>{if(!currentDetail)return;const url=v3DeepURL(currentDetail);try{await navigator.clipboard.writeText(url);$('v3sharestatus').textContent='Link copied.';}catch{$('v3sharestatus').textContent=url;}};
             let v3OpenedHash='';function v3OpenLink(){if(!hasData||!location.hash.startsWith('#anime=')||v3OpenedHash===location.hash)return;const q=new URLSearchParams(location.hash.slice(1)),r=library().find(r=>normalise(r[1])===normalise(q.get('anime'))&&normalise(r[3])===normalise(q.get('season')));if(!r)return;v3OpenedHash=location.hash;openAnimeDetails({title:r[1],season:r[3],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],info:resolveArtwork(r[1],r[3],r[14]),recommendation:false},node('div'),null);}
             window.addEventListener('hashchange',()=>{v3OpenedHash='';v3OpenLink();});
-            $('v3image').onclick=async()=>{if(!currentDetail)return;const entry=currentDetail,c=document.createElement('canvas');c.width=900;c.height=540;const ctx=c.getContext('2d');ctx.fillStyle='#102538';ctx.fillRect(0,0,900,540);ctx.fillStyle='#72e8f7';ctx.font='24px system-ui';ctx.fillText('ARTO / ANIME RATING',40,60);let x=40;const url=entry.info.custom||cached(entry.info.key)||entry.info.direct;if(url){try{const img=new Image();img.crossOrigin='anonymous';img.src=url;await img.decode();const k=Math.min(240/img.width,390/img.height);ctx.drawImage(img,40,100,img.width*k,img.height*k);x=300;}catch{}}ctx.fillStyle='#e9f5ff';ctx.font='bold 36px system-ui';let line='',y=155;for(const word of entry.title.split(' ')){if(ctx.measureText(line+' '+word).width>850-x&&line){ctx.fillText(line,x,y);y+=44;line=word;}else line+=(line?' ':'')+word;}ctx.fillText(line,x,y);ctx.fillStyle='#ffd58a';ctx.font='32px system-ui';ctx.fillText(entry.rate||'Unrated',x,Math.min(y+85,480),850-x);c.toBlob(blob=>{if(blob){const u=URL.createObjectURL(blob),a=node('a');a.href=u;a.download='arto-rating.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}},'image/png');};
 
             restoreSheet();
             filters();
