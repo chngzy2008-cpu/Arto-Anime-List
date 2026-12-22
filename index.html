@@ -752,15 +752,6 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
     }
     #nav #refresh:active { transform: translateY(-50%) scale(.97); }
 }
-
-/* Desktop trailer backgrounds: static artwork stays visible until playback. */
-#hero .hero-video { position:absolute; inset:0; z-index:-2; overflow:hidden; opacity:0; pointer-events:none; transition:opacity .45s ease; }
-#hero .hero-video.ready { opacity:1; }
-#hero .hero-video iframe { position:absolute; top:50%; left:50%; width:100%; height:100%; border:0; transform:translate(-50%,-50%); }
-#hero .hero-panel::before { z-index:-3; }
-#hero .hero-video-preload { position:absolute; width:320px; height:180px; opacity:0; pointer-events:none; overflow:hidden; }
-@media(prefers-reduced-motion:reduce){#hero .hero-video{transition:none}}
-
 </style>
     </head>
 
@@ -2365,41 +2356,43 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
             }
 
             let heroTimer = null, heroIndex = 0;
-            const heroBanners = new Map();
-            let heroCleanup = null;
-            function stopHero() { clearInterval(heroTimer); heroTimer = null; if(heroCleanup){heroCleanup();heroCleanup=null;} }
-            let heroYT;
-            function heroYouTube(){
-                if(window.YT?.Player) return Promise.resolve(window.YT);
-                if(!heroYT) heroYT=new Promise((resolve,reject)=>{
-                    const script=document.createElement('script'); script.src='https://www.youtube.com/iframe_api';
-                    const poll=setInterval(()=>{if(window.YT?.Player){clearInterval(poll);clearTimeout(timeout);resolve(window.YT);}},100);
-                    const timeout=setTimeout(()=>{clearInterval(poll);reject(new Error('Trailer player unavailable'));},12000);
-                    script.onerror=()=>{clearInterval(poll);clearTimeout(timeout);reject(new Error('Trailer player unavailable'));};
-                    document.head.append(script);
+            const heroBanners = new Map(), heroReady = new Map(), heroImages = new Map();
+            function preloadHeroImage(url, priority = 'auto') {
+                if (!url) return Promise.resolve('');
+                if (!heroImages.has(url)) {
+                    const job = new Promise(resolve => {
+                        const img = new Image(); img.fetchPriority = priority;
+                        img.onload = async () => { try { await img.decode(); } catch {} resolve(url); };
+                        img.onerror = () => resolve(''); img.src = url;
+                    });
+                    heroImages.set(url, job);
+                    job.then(result => { if (!result) heroImages.delete(url); });
+                }
+                return heroImages.get(url);
+            }
+            function prepareHero(info, priority = 'auto') {
+                const key = normalise(info.key);
+                if (heroReady.has(key)) return Promise.resolve(heroReady.get(key));
+                return heroBanner(info).then(async url => {
+                    if (!url && key === '86: eighty-six') url = await heroBanner({key:'86 alternative banner',direct:'',query:'86',heroMalId:48569});
+                    const ready = await preloadHeroImage(url, priority);
+                    if (ready) heroReady.set(key, ready);
+                    return ready;
                 });
-                return heroYT;
             }
-            const heroTrailerIDs=new Map();
-            function heroTrailerID(info){
-                const key=detailKey(info);
-                if(!heroTrailerIDs.has(key)) heroTrailerIDs.set(key,getDetails(info).then(d=>{
-                    const u=new URL(d?.trailer||'');
-                    const id=u.hostname==='youtu.be'?u.pathname.slice(1):/(^|\.)youtube\.com$/.test(u.hostname)?(u.searchParams.get('v')||u.pathname.split('/').pop()):'';
-                    return /^[\w-]{11}$/.test(id)?id:'';
-                }).catch(()=>''));
-                return heroTrailerIDs.get(key);
-            }
+            function stopHero() { clearInterval(heroTimer); heroTimer = null; }
             function heroBanner(info) {
                 const source = info.heroMalId ? {provider:"jikan",id:info.heroMalId} : detailRecord(info);
                 if (!source.id) return Promise.resolve('');
                 const key = source.provider + ':' + source.id;
                 if (!heroBanners.has(key)) {
                     const field = source.provider === 'anilist' ? 'id' : 'idMal';
+                    const saved = validURL(getStorage('arto-hero-banner-v1:' + key));
+                    if (saved) { heroBanners.set(key, Promise.resolve(saved)); return heroBanners.get(key); }
                     const job = requestJSON('anilist', 'https://graphql.anilist.co', {
                         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
                         body:JSON.stringify({query:`query($id:Int!){Media(${field}:$id,type:ANIME){bannerImage}}`,variables:{id:source.id}})
-                    }).then(d=>validURL(d?.data?.Media?.bannerImage)).catch(()=>{heroBanners.delete(key);return '';});
+                    }).then(d=>{const url=validURL(d?.data?.Media?.bannerImage); if(url) putStorage('arto-hero-banner-v1:' + key,url); return url;}).catch(()=>{heroBanners.delete(key);return '';});
                     heroBanners.set(key,job);
                 }
                 return heroBanners.get(key);
@@ -2418,36 +2411,6 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
                 prev.setAttribute('aria-label','Previous favourite'); next.setAttribute('aria-label','Next favourite');
                 controls.append(prev,position,next); stage.append(controls); hero.append(stage);
                 let activePanel=null, moving=false;
-                let activeVideo=null, prepared=null, disposed=false, generation=0, fallbackAt=0, ended=false;
-                const desktop=matchMedia('(min-width: 761px) and (prefers-reduced-motion: no-preference)');
-                const eligible=()=>desktop.matches && !navigator.connection?.saveData;
-                const blocked=()=>document.hidden||$('animeDialog').open;
-                function destroy(v){if(!v)return;v.dead=true;try{v.player?.destroy();}catch{}v.host.remove();}
-                heroCleanup=()=>{disposed=true;destroy(activeVideo);destroy(prepared);};
-                function prepare(index){
-                    if(!eligible()||disposed)return null;
-                    const fav=favourites[index], info=resolveArtwork(fav[11].replace(/^Honourable Mention:\s*/i,''),'',fav[16]);
-                    const host=node('div','','hero-video-preload');stage.append(host);
-                    const v={index,host,player:null,ready:false,dead:false,failed:false};
-                    const target=node('div');host.append(target);
-                    Promise.all([heroYouTube(),heroTrailerID(info)]).then(([YT,id])=>{
-                        if(v.dead||disposed)return;
-                        if(!id){v.failed=true;return;}
-                        v.player=new YT.Player(target,{videoId:id,playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,disablekb:1},events:{
-                            onReady:e=>{if(v.dead)return;v.ready=true;e.target.mute();if(v===activeVideo&&!blocked())e.target.playVideo();else e.target.cueVideoById(id);},
-                            onStateChange:e=>{if(v.dead||v!==activeVideo)return;if(e.data===1){v.host.classList.add('ready');fallbackAt=0;}if(e.data===0)ended=true;},
-                            onError:()=>{v.failed=true;v.host.classList.remove('ready');}
-                        }});
-                    }).catch(()=>{v.failed=true;});
-                    return v;
-                }
-                function activateVideo(panel){
-                    destroy(activeVideo);activeVideo=null;ended=false;fallbackAt=Date.now()+ (eligible()?20000:10000);
-                    if(!eligible()){destroy(prepared);prepared=null;return;}
-                    if(prepared?.index===heroIndex){activeVideo=prepared;prepared=null;}else{destroy(prepared);prepared=null;activeVideo=prepare(heroIndex);}
-                    const v=activeVideo;if(v){v.host.className='hero-video';panel.prepend(v.host);if(v.ready&&!blocked()){v.player.mute();v.player.playVideo();}}
-                    if(favourites.length>1)prepared=prepare((heroIndex+1)%favourites.length);
-                }
                 function show(index, direction=1) {
                     if(moving || !stage.isConnected) return;
                     const outgoing=activePanel;
@@ -2458,8 +2421,9 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
                     const related=library().filter(r=>normalise(r[1])===normalise(title)||normalise(resolveArtwork(r[1],r[3]).key)===normalise(info.key));
                     const personal=related.length===1?related[0]:null;
                     const entry={title,meta:/^Honourable Mention/i.test(fav[11])?'HONOURABLE MENTION':'TOP '+favourites.slice(0,heroIndex+1).filter(r=>!/^Honourable Mention/i.test(r[11])).length,rate:personal?.[5]?'★ '+personal[5]:'',review:personal?.[6]||'',season:'',recommendation:false,info};
-                    const url=info.custom||cached(info.key)||info.direct;
-                    panel.classList.add('hero-fallback');
+                    const ready = heroReady.get(normalise(info.key));
+                    const url=ready||info.custom||cached(info.key)||info.direct;
+                    panel.classList.toggle('hero-fallback', !ready);
                     panel.classList.toggle('hero-86', normalise(info.key) === '86: eighty-six');
                     panel.style.setProperty('--hero-image',url?'url('+JSON.stringify(url)+')':'none');
                     panel.querySelector('.hero-info')?.remove();
@@ -2469,7 +2433,6 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
                     trigger.onclick=()=>openAnimeDetails(entry,panel,trigger);
                     details.append(trigger);panel.append(details);position.textContent=(heroIndex+1)+' / '+favourites.length;
                     stage.append(panel);
-                    activateVideo(panel);
                     if(outgoing) {
                         if(matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) outgoing.remove();
                         else {
@@ -2483,27 +2446,16 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
                             incoming.finished.then(finish,finish);
                         }
                     }
-                    heroBanner(info).then(banner=>{
-                        if (banner || normalise(info.key) !== '86: eighty-six') return banner;
-                        // Same series, second cour: alternative landscape artwork.
-                        return heroBanner({key:'86 alternative banner',direct:'',query:'86',heroMalId:48569});
-                    }).then(banner=>{if(!banner||!panel.isConnected)return;const img=new Image();img.onload=()=>{if(!panel.isConnected)return;panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback');};img.src=banner;});
+                    prepareHero(info, 'high').then(banner=>{if(!banner||!panel.isConnected)return;panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback');});
                 }
-                prev.onclick=()=>show(heroIndex-1,-1);next.onclick=()=>show(heroIndex+1);
-                show(0);
-                heroTimer=setInterval(()=>{
-                    if(disposed||!stage.isConnected)return;
-                    const v=activeVideo;
-                    if(v?.ready&&!v.failed){
-                        try{const state=v.player.getPlayerState();if(blocked()&&state===1)v.player.pauseVideo();else if(!blocked()&&state===2&&!ended)v.player.playVideo();}catch{}
-                    }
-                    if(blocked()||moving||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-                    if(v?.failed){destroy(v);activeVideo=null;fallbackAt=Date.now()+10000;}
-                    if(ended||(fallbackAt&&Date.now()>=fallbackAt)){
-                        if(!ended&&v&&!v.failed){destroy(v);activeVideo=null;}
-                        if(favourites.length>1)show(heroIndex+1);else if(ended)show(0);
-                    }
-                },300);
+                function restart(){stopHero();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&favourites.length>1)heroTimer=setInterval(()=>{if(!document.hidden&&!$('animeDialog').open&&!stage.matches(':hover')&&!stage.contains(document.activeElement))show(heroIndex+1);},10000);}
+                prev.onclick=()=>{show(heroIndex-1,-1);restart();};next.onclick=()=>{show(heroIndex+1);restart();};
+                show(0);restart();
+                // Warm every favourite before its turn; reuse decoded images and cached URLs.
+                favourites.forEach((fav,i)=>{
+                    const info=resolveArtwork(fav[11].replace(/^Honourable Mention:\s*/i,''),'',fav[16]);
+                    prepareHero(info,i<2?'high':'low');
+                });
             }
 
             let lastPick = null;
