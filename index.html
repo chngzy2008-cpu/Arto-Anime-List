@@ -666,6 +666,10 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 }
 
 /* Cinematic favourites carousel */
+#hero .hero-panel.hero-86:not(.hero-fallback)::before { background-position: center 35%; }
+#hero .hero-panel.hero-86.hero-fallback::before { filter:none; opacity:1; background-image:var(--hero-image); background-size:contain; background-repeat:no-repeat; background-position:right 8% center; }
+#hero .hero-panel.hero-86.hero-fallback::after { background:linear-gradient(90deg,#102638 25%,#102638df 48%,transparent 90%),linear-gradient(0deg,#07121ff5,transparent 80%); }
+@media(max-width:600px){#hero .hero-panel.hero-86.hero-fallback::before{background-position:center top;background-size:auto 75%} #hero .hero-panel.hero-86.hero-fallback::after{background:linear-gradient(0deg,#07121f 12%,#07121fdd 45%,transparent 95%)}}
 #hero .hero-panel { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; min-height:clamp(340px, 34vw, 490px); padding:clamp(18px,3vw,38px); gap:12px; background:#102638; }
 #hero .hero-panel::before { inset:0; background-position:center; filter:none; opacity:1; transition:opacity .4s ease; }
 #hero .hero-panel.hero-fallback::before { filter:blur(12px); opacity:.5; }
@@ -679,6 +683,13 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 @keyframes hero-content-in { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:none} }
 @media(max-width:600px){#hero .hero-panel{min-height:360px;padding-top:65px} #hero .hero-info h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){#hero .hero-info{animation:none} #hero .hero-panel::before{transition:none}}
+
+/* Directional carousel: artwork and text travel together. */
+#hero .hero-stage { position:relative; display:grid; overflow:hidden; isolation:isolate; border:1px solid #35566b; border-radius:18px; background:#102638; }
+#hero .hero-stage > .hero-panel { grid-area:1 / 1; min-width:0; border:0; border-radius:0; animation:none; }
+#hero .hero-stage .hero-info { animation:none; }
+@media(prefers-reduced-motion:no-preference){#hero .hero-stage.page-enter{animation:page-enter .22s ease-out;}}
+#hero .hero-stage .hero-carousel-controls { z-index:3; }
 </style>
     </head>
 
@@ -2238,11 +2249,11 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 if (!n) $('extra').textContent = 'No matching entries across the catalogue.';
             }
 
-            let heroTimer = null, heroIndex = 0, heroPaused = false;
+            let heroTimer = null, heroIndex = 0;
             const heroBanners = new Map();
             function stopHero() { clearInterval(heroTimer); heroTimer = null; }
             function heroBanner(info) {
-                const source = detailRecord(info);
+                const source = info.heroMalId ? {provider:"jikan",id:info.heroMalId} : detailRecord(info);
                 if (!source.id) return Promise.resolve('');
                 const key = source.provider + ':' + source.id;
                 if (!heroBanners.has(key)) {
@@ -2260,17 +2271,20 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 const favourites = rows.filter(r=>r[11]);
                 if (!favourites.length) return;
                 const hero = $('hero'); hero.hidden = false;
-                heroIndex = 0; heroPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
-                const panel = node('section','','hero-panel hero-fallback');
-                panel.setAttribute('aria-label','Featured favourites carousel');
+                heroIndex = 0;
+                const stage = node('section','','hero-stage');
+                stage.setAttribute('aria-label','Featured favourites carousel');
                 const controls = node('div','','hero-carousel-controls');
-                const prev = node('button','‹'), next = node('button','›'), position = node('span','','hero-position'), pause = node('button');
-                prev.type=next.type=pause.type='button';
+                const prev = node('button','‹'), next = node('button','›'), position = node('span','','hero-position');
+                prev.type=next.type='button';
                 prev.setAttribute('aria-label','Previous favourite'); next.setAttribute('aria-label','Next favourite');
-                controls.append(prev,position,next,pause); panel.append(controls); hero.append(panel);
-                let version=0;
-                function show(index) {
-                    const token=++version;
+                controls.append(prev,position,next); stage.append(controls); hero.append(stage);
+                let activePanel=null, moving=false;
+                function show(index, direction=1) {
+                    if(moving || !stage.isConnected) return;
+                    const outgoing=activePanel;
+                    const panel=node('div','','hero-panel hero-fallback');
+                    activePanel=panel;
                     heroIndex=(index+favourites.length)%favourites.length;
                     const fav=favourites[heroIndex], title=fav[11].replace(/^Honourable Mention:\s*/i,''), info=resolveArtwork(title,'',fav[16]);
                     const related=library().filter(r=>normalise(r[1])===normalise(title)||normalise(resolveArtwork(r[1],r[3]).key)===normalise(info.key));
@@ -2278,6 +2292,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     const entry={title,meta:/^Honourable Mention/i.test(fav[11])?'HONOURABLE MENTION':'TOP '+favourites.slice(0,heroIndex+1).filter(r=>!/^Honourable Mention/i.test(r[11])).length,rate:personal?.[5]?'★ '+personal[5]:'',review:personal?.[6]||'',season:'',recommendation:false,info};
                     const url=info.custom||cached(info.key)||info.direct;
                     panel.classList.add('hero-fallback');
+                    panel.classList.toggle('hero-86', normalise(info.key) === '86: eighty-six');
                     panel.style.setProperty('--hero-image',url?'url('+JSON.stringify(url)+')':'none');
                     panel.querySelector('.hero-info')?.remove();
                     const details=node('div','','hero-info'), synopsis=node('p',getInstantSynopsis(entry)||'Synopsis unavailable.');
@@ -2285,10 +2300,28 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     const trigger=node('button','Explore anime ↗','primary-button'); trigger.type='button'; trigger.setAttribute('aria-haspopup','dialog');
                     trigger.onclick=()=>openAnimeDetails(entry,panel,trigger);
                     details.append(trigger);panel.append(details);position.textContent=(heroIndex+1)+' / '+favourites.length;
-                    heroBanner(info).then(banner=>{if(!banner||token!==version||!panel.isConnected)return;const img=new Image();img.onload=()=>{if(token!==version||!panel.isConnected)return;panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback');};img.src=banner;});
+                    stage.append(panel);
+                    if(outgoing) {
+                        if(matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) outgoing.remove();
+                        else {
+                            moving=true;
+                            outgoing.inert=true;
+                            panel.inert=true;
+                            const options={duration:650,easing:'cubic-bezier(.65,0,.25,1)',fill:'both'};
+                            const incoming=panel.animate([{transform:`translateX(${direction*100}%)`},{transform:'translateX(0)'}],options);
+                            const leaving=outgoing.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction*100}%)`}],options);
+                            const finish=()=>{outgoing.remove();incoming.cancel();leaving.cancel();panel.inert=false;moving=false;};
+                            incoming.finished.then(finish,finish);
+                        }
+                    }
+                    heroBanner(info).then(banner=>{
+                        if (banner || normalise(info.key) !== '86: eighty-six') return banner;
+                        // Same series, second cour: alternative landscape artwork.
+                        return heroBanner({key:'86 alternative banner',direct:'',query:'86',heroMalId:48569});
+                    }).then(banner=>{if(!banner||!panel.isConnected)return;const img=new Image();img.onload=()=>{if(!panel.isConnected)return;panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback');};img.src=banner;});
                 }
-                function restart(){stopHero();pause.textContent=heroPaused?'▶':'Ⅱ';pause.setAttribute('aria-label',heroPaused?'Play slideshow':'Pause slideshow');if(!heroPaused&&favourites.length>1)heroTimer=setInterval(()=>{if(!document.hidden&&!$('animeDialog').open&&!panel.matches(':hover')&&!panel.contains(document.activeElement))show(heroIndex+1);},10000);}
-                prev.onclick=()=>{show(heroIndex-1);restart();};next.onclick=()=>{show(heroIndex+1);restart();};pause.onclick=()=>{heroPaused=!heroPaused;restart();};
+                function restart(){stopHero();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&favourites.length>1)heroTimer=setInterval(()=>{if(!document.hidden&&!$('animeDialog').open&&!stage.matches(':hover')&&!stage.contains(document.activeElement))show(heroIndex+1);},10000);}
+                prev.onclick=()=>{show(heroIndex-1,-1);restart();};next.onclick=()=>{show(heroIndex+1);restart();};
                 show(0);restart();
             }
 
