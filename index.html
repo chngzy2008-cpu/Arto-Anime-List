@@ -97,7 +97,7 @@
                 grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
                 gap: 16px;
                 margin-top: 20px;
-                align-items: start;
+                align-items: stretch;
             }
 
             .card,
@@ -438,6 +438,34 @@
                     width: min(165px, 52%);
                     margin: auto;
                 }
+            }
+
+            .card {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .card img,
+            .card .poster {
+                flex-shrink: 0;
+            }
+
+            .card .body {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+            }
+
+            .card .details-trigger {
+                margin-top: auto;
+            }
+
+            .card .body > .details-trigger {
+                margin-top: auto;
+            }
+
+            .card .body {
+                gap: 4px;
             }
         </style>
     </head>
