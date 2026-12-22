@@ -664,6 +664,21 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
     #animeDialog[open]::backdrop { animation: arto-fade .25s ease-out both; }
     #backTop:not([hidden]) { animation: arto-rise .25s var(--motion-ease) both; }
 }
+
+/* Cinematic favourites carousel */
+#hero .hero-panel { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; min-height:clamp(340px, 34vw, 490px); padding:clamp(18px,3vw,38px); gap:12px; background:#102638; }
+#hero .hero-panel::before { inset:0; background-position:center; filter:none; opacity:1; transition:opacity .4s ease; }
+#hero .hero-panel.hero-fallback::before { filter:blur(12px); opacity:.5; }
+#hero .hero-panel::after { background:linear-gradient(0deg,#07121ff5 0%,#07121fb8 32%,#07121f15 85%),linear-gradient(90deg,#07121f80,transparent 85%); }
+#hero .hero-info { max-width:780px; }
+#hero .hero-info h2 { color:var(--cyan); margin:6px 0; }
+#hero .hero-info p { color:#e1f5ff; margin:8px 0; max-width:72ch; }
+.hero-carousel-controls { position:absolute; top:14px; right:14px; display:flex; align-items:center; gap:6px; }
+.hero-carousel-controls button,.hero-position { background:#07121fbc; border:1px solid #37667d; border-radius:7px; padding:7px 11px; color:#e1f5ff; font-size:13px; }
+#hero .hero-info { animation:hero-content-in .55s ease-out both; }
+@keyframes hero-content-in { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:none} }
+@media(max-width:600px){#hero .hero-panel{min-height:360px;padding-top:65px} #hero .hero-info h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#hero .hero-info{animation:none} #hero .hero-panel::before{transition:none}}
 </style>
     </head>
 
@@ -2223,30 +2238,58 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 if (!n) $('extra').textContent = 'No matching entries across the catalogue.';
             }
 
+            let heroTimer = null, heroIndex = 0, heroPaused = false;
+            const heroBanners = new Map();
+            function stopHero() { clearInterval(heroTimer); heroTimer = null; }
+            function heroBanner(info) {
+                const source = detailRecord(info);
+                if (!source.id) return Promise.resolve('');
+                const key = source.provider + ':' + source.id;
+                if (!heroBanners.has(key)) {
+                    const field = source.provider === 'anilist' ? 'id' : 'idMal';
+                    const job = requestJSON('anilist', 'https://graphql.anilist.co', {
+                        method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+                        body:JSON.stringify({query:`query($id:Int!){Media(${field}:$id,type:ANIME){bannerImage}}`,variables:{id:source.id}})
+                    }).then(d=>validURL(d?.data?.Media?.bannerImage)).catch(()=>{heroBanners.delete(key);return '';});
+                    heroBanners.set(key,job);
+                }
+                return heroBanners.get(key);
+            }
             function renderHero() {
-                const fav = rows.find(r => r[11] && !/^Honourable Mention/i.test(r[11]));
-                if (!fav) return;
-                const title = fav[11], info = resolveArtwork(title, '', fav[16]);
-                const related = library().filter(r => normalise(r[1]) === normalise(title) || normalise(resolveArtwork(r[1], r[3]).key) === normalise(info.key));
-                // Do not guess which season's personal rating to use.
-                const personal = related.length === 1 ? related[0] : null;
-                const entry = {title, meta:'TOP 1 · FEATURED FAVOURITE', rate: personal?.[5] ? '★ ' + personal[5] : '', review: personal?.[6] || '', season:'', recommendation:false, info};
-                const hero = $('hero'), panel = node('section', '', 'hero-panel');
-                const url = info.custom || cached(info.key) || info.direct;
-                if (url) panel.style.setProperty('--hero-image', 'url(' + JSON.stringify(url) + ')');
-                const poster = node('div', '◈ ARTWORK', 'poster is-loading');
-                poster.dataset.title = title;
-                const details = node('div', '', 'hero-info');
-                details.append(node('div', '◈ TOP 1 / FEATURED FAVOURITE', 'eyebrow'), node('h2', title));
-                if (entry.rate) details.append(node('div', entry.rate, 'rating'));
-                const synopsis = getInstantSynopsis(entry);
-                if (synopsis) details.append(node('p', synopsis));
-                if (entry.review) { const fold=node('details','','v3-spoiler');fold.open=true;fold.append(node('summary',"Arto's review"),node('p',entry.review));details.append(fold); }
-                const trigger = node('button', 'Explore anime ↗', 'primary-button');
-                trigger.type = 'button'; trigger.setAttribute('aria-haspopup', 'dialog');
-                trigger.onclick = () => openAnimeDetails(entry, panel, trigger);
-                details.append(trigger); panel.append(poster, details); hero.append(panel); hero.hidden = false;
-                cover(title, poster, '', fav[16], 0);
+                stopHero();
+                const favourites = rows.filter(r=>r[11]);
+                if (!favourites.length) return;
+                const hero = $('hero'); hero.hidden = false;
+                heroIndex = 0; heroPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const panel = node('section','','hero-panel hero-fallback');
+                panel.setAttribute('aria-label','Featured favourites carousel');
+                const controls = node('div','','hero-carousel-controls');
+                const prev = node('button','‹'), next = node('button','›'), position = node('span','','hero-position'), pause = node('button');
+                prev.type=next.type=pause.type='button';
+                prev.setAttribute('aria-label','Previous favourite'); next.setAttribute('aria-label','Next favourite');
+                controls.append(prev,position,next,pause); panel.append(controls); hero.append(panel);
+                let version=0;
+                function show(index) {
+                    const token=++version;
+                    heroIndex=(index+favourites.length)%favourites.length;
+                    const fav=favourites[heroIndex], title=fav[11].replace(/^Honourable Mention:\s*/i,''), info=resolveArtwork(title,'',fav[16]);
+                    const related=library().filter(r=>normalise(r[1])===normalise(title)||normalise(resolveArtwork(r[1],r[3]).key)===normalise(info.key));
+                    const personal=related.length===1?related[0]:null;
+                    const entry={title,meta:/^Honourable Mention/i.test(fav[11])?'HONOURABLE MENTION':'TOP '+favourites.slice(0,heroIndex+1).filter(r=>!/^Honourable Mention/i.test(r[11])).length,rate:personal?.[5]?'★ '+personal[5]:'',review:personal?.[6]||'',season:'',recommendation:false,info};
+                    const url=info.custom||cached(info.key)||info.direct;
+                    panel.classList.add('hero-fallback');
+                    panel.style.setProperty('--hero-image',url?'url('+JSON.stringify(url)+')':'none');
+                    panel.querySelector('.hero-info')?.remove();
+                    const details=node('div','','hero-info'), synopsis=node('p',getInstantSynopsis(entry)||'Synopsis unavailable.');
+                    details.append(node('h2',title),synopsis);
+                    const trigger=node('button','Explore anime ↗','primary-button'); trigger.type='button'; trigger.setAttribute('aria-haspopup','dialog');
+                    trigger.onclick=()=>openAnimeDetails(entry,panel,trigger);
+                    details.append(trigger);panel.append(details);position.textContent=(heroIndex+1)+' / '+favourites.length;
+                    heroBanner(info).then(banner=>{if(!banner||token!==version||!panel.isConnected)return;const img=new Image();img.onload=()=>{if(token!==version||!panel.isConnected)return;panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback');};img.src=banner;});
+                }
+                function restart(){stopHero();pause.textContent=heroPaused?'▶':'Ⅱ';pause.setAttribute('aria-label',heroPaused?'Play slideshow':'Pause slideshow');if(!heroPaused&&favourites.length>1)heroTimer=setInterval(()=>{if(!document.hidden&&!$('animeDialog').open&&!panel.matches(':hover')&&!panel.contains(document.activeElement))show(heroIndex+1);},10000);}
+                prev.onclick=()=>{show(heroIndex-1);restart();};next.onclick=()=>{show(heroIndex+1);restart();};pause.onclick=()=>{heroPaused=!heroPaused;restart();};
+                show(0);restart();
             }
 
             let lastPick = null;
@@ -2356,7 +2399,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 const globalQuery = normalise($('globalSearch').value);
                 $('heading').textContent = globalQuery ? 'Search results' : page === 'Home' ? "Arto's Favourite Animes" : page;
                 $('pageEyebrow').textContent = globalQuery ? 'ENTIRE CATALOGUE' : page === 'Home' ? 'YOUR PERSONAL COLLECTION' : 'YOUR COLLECTION';
-                $('hero').replaceChildren(); $('hero').hidden = true;
+                stopHero(); $('hero').replaceChildren(); $('hero').hidden = true;
                 $('picker').replaceChildren(); $('picker').hidden = true;
                 $('count').hidden = true;
                 $('density').hidden = $('densityLabel').hidden = !globalQuery && page === 'Statistics';
