@@ -666,7 +666,20 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 }
 
 /* Cinematic favourites carousel */
-#hero .hero-panel.hero-86:not(.hero-fallback)::before { background-position: center 35%; }
+/* Keep Lena's face in frame; show the complete landscape artwork rather than zooming it. */
+#hero .hero-panel.hero-86:not(.hero-fallback)::before {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-color: #102638;
+}
+#hero .hero-panel.hero-86:not(.hero-fallback)::after {
+    background: linear-gradient(90deg,#102638 0%,#102638b0 28%,transparent 65%), linear-gradient(0deg,#07121fe8 0%,transparent 65%);
+}
+@media(max-width:600px) {
+    #hero .hero-panel.hero-86:not(.hero-fallback)::before { background-position: center top; }
+    #hero .hero-panel.hero-86:not(.hero-fallback)::after { background: linear-gradient(0deg,#07121f 15%,#07121fe0 45%,transparent 85%); }
+}
 #hero .hero-panel.hero-86.hero-fallback::before { filter:none; opacity:1; background-image:var(--hero-image); background-size:contain; background-repeat:no-repeat; background-position:right 8% center; }
 #hero .hero-panel.hero-86.hero-fallback::after { background:linear-gradient(90deg,#102638 25%,#102638df 48%,transparent 90%),linear-gradient(0deg,#07121ff5,transparent 80%); }
 @media(max-width:600px){#hero .hero-panel.hero-86.hero-fallback::before{background-position:center top;background-size:auto 75%} #hero .hero-panel.hero-86.hero-fallback::after{background:linear-gradient(0deg,#07121f 12%,#07121fdd 45%,transparent 95%)}}
@@ -710,6 +723,16 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
     #extra .v3-strip.tier-wrap {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 125px), 1fr));
         gap: 10px;
+    }
+}
+
+/* Fluid desktop layout: retain the existing mobile layout. */
+@media (min-width: 761px) {
+    header, main, #nav {
+        width: 100%;
+        max-width: none;
+        padding-left: clamp(18px, 2vw, 40px);
+        padding-right: clamp(18px, 2vw, 40px);
     }
 }
 </style>
