@@ -4,7 +4,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Arto Anime List</title>
+        <title>Arto's Anime List</title>
         <meta name="theme-color" content="#102538">
         <link rel="preconnect" href="https://docs.google.com">
         <link rel="preconnect" href="https://cdn.myanimelist.net">
@@ -496,10 +496,13 @@
             .meta-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
             .meta-chip { max-width: 100%; border: 1px solid #305166; background: #0b1e2e; color: #a5c9da; font-size: 10px; font-weight: 600; line-height: 1.35; border-radius: 5px; padding: 3px 6px; overflow-wrap: anywhere; }
             .meta-chip.season-chip { color: #adbfdb; }
-            .meta-chip.status-done { color: #97e7bc; border-color: #30624d; background: #13372c; }
-            .meta-chip.status-ongoing { color: #84eaff; border-color: #2c6073; background: #143749; }
-            .meta-chip.status-next { color: #f8d894; border-color: #6b5432; background: #392f22; }
-            .meta-chip.status-other { color: #c8b9fa; border-color: #4e496d; background: #292840; }
+            .meta-chip.status-done, .meta-chip.status-ongoing, .meta-chip.status-next, .meta-chip.status-upcoming, .meta-chip.status-other { display: inline-flex; align-items: center; gap: 5px; border-color: currentColor; background: #0b1e2e; }
+            .meta-chip.status-done::before, .meta-chip.status-ongoing::before, .meta-chip.status-next::before, .meta-chip.status-upcoming::before, .meta-chip.status-other::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 6px; }
+            .meta-chip.status-done { color: #80d6a4; }
+            .meta-chip.status-ongoing { color: #63eaff; }
+            .meta-chip.status-next { color: #ffd58a; }
+            .meta-chip.status-upcoming { color: #b9a0ed; }
+            .meta-chip.status-other { color: #91b5ca; }
             .card .rating { font-weight: 700; font-size: 14px; color: #ffcf82; }
             .review-label { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
             .card .review-block { font-size: 13px; color: #d7e5f1; }
@@ -530,7 +533,6 @@
             .metric-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 5px; overflow-wrap: anywhere; }
             .metric-track { background: #091a29; border-radius: 6px; height: 8px; margin: 0 0 13px; overflow: hidden; }
             .metric-fill { height: 100%; background: linear-gradient(90deg,#328bb5,#72e8f7); border-radius: 6px; }
-            .upcoming-row { padding: 8px 0; border-top: 1px solid var(--edge); font-size: 13px; }
             #picker { margin-top: 14px; }
             #picker .picker-card { display: flex; gap: 13px; align-items: center; flex-wrap: wrap; background: #142c41; border: 1px solid var(--edge); border-radius: 10px; padding: 14px; }
             .picker-card strong { flex: 1; min-width: 130px; }
@@ -612,7 +614,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
         <header>
             <div class="brand">
                 <small>◈ ARTO / PERSONAL ANIME DATABASE</small>
-                <h1>Arto Anime List</h1>
+                <h1>Arto's Anime List</h1>
             </div>
             <div class="global-search" role="search" aria-label="Search the entire catalogue">
                 <input id="globalSearch" type="search" placeholder="Search everything…" aria-label="Search all pages">
@@ -1786,7 +1788,6 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             function rememberDetails(info, data) {
                 if (data) {
                     detailCache.set(detailKey(info), data);
-                    if (page === 'Statistics' && !$('globalSearch').value.trim()) updateCatalogueInsights(library());
                 }
             }
 
@@ -2151,7 +2152,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 
             function statusClass(status) {
                 const key = normalise(status);
-                return key === 'done' ? 'status-done' : /on[\s-]*going|airing|watching/.test(key) ? 'status-ongoing' : key === 'next' ? 'status-next' : 'status-other';
+                return /^(done|completed|finished)$/.test(key) ? 'status-done' : /^(next|watching next)$/.test(key) ? 'status-next' : /upcoming|not yet aired|not airing|waiting for release|unreleased|to be aired/.test(key) ? 'status-upcoming' : /on[\s-]*going|airing|^(currently )?watching$/.test(key) ? 'status-ongoing' : 'status-other';
             }
 
             function makeMeta(meta, parts) {
@@ -2272,49 +2273,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                 if (!ranked.length) best.append(node('p','No rated genres yet.'));
                 best.append(node('p','Uses your exact Google Sheets genre labels and personal entry ratings.'));
                 dashboard.append(best);
-                const insights = dashPanel('Catalogue insights',true); insights.id = 'catalogueInsights'; dashboard.append(insights);
-                $('extra').append(dashboard); updateCatalogueInsights(a);
-            }
-
-            function durationMinutes(text) {
-                const h = String(text || '').match(/(\d+)\s*hr/i), m = String(text || '').match(/(\d+)\s*min/i);
-                return (h ? Number(h[1])*60 : 0) + (m ? Number(m[1]) : 0);
-            }
-
-            function updateCatalogueInsights(a) {
-                const panel = $('catalogueInsights'); if (!panel) return;
-                panel.replaceChildren(node('h3','Catalogue insights · this visit'));
-                panel.append(node('p','Open an anime and load its full catalogue details to reveal studios, known runtime and available release dates. No bulk API requests are made.'));
-                const known = new Map();
-                for (const r of a) {
-                    const info = resolveArtwork(r[1],r[3],r[14]), key = detailKey(info), data = detailCache.get(key);
-                    if (!data) continue;
-                    const group = known.get(key) || {data,rows:[],title:r[1]}; group.rows.push(r); known.set(key,group);
-                }
-                const studios = new Map(), upcoming = [];
-                let runtime = 0, runtimeCount = 0;
-                for (const {data,rows:entries,title} of known.values()) {
-                    const fullDone = entries.some(r => isDone(r) && !detailScopeNote({title:r[1],season:r[3] || ''}));
-                    const minutes = durationMinutes(data.duration);
-                    if (fullDone && minutes > 0 && data.episodes > 0) { runtime += minutes * data.episodes; runtimeCount++; }
-                    const rated = entries.map(r=>score(r[5])).filter(v=>v!==null);
-                    if (rated.length) for (const studio of data.studios || []) {
-                        const values = studios.get(studio) || []; values.push(rated.reduce((x,y)=>x+y,0)/rated.length); studios.set(studio,values);
-                    }
-                    const countdown = releaseCountdown(data);
-                    if (countdown && entries.some(r=>!isDone(r))) upcoming.push([title,countdown]);
-                }
-                panel.append(node('p',known.size + ' unique catalogue releases loaded for library entries. Estimated runtime of ' + runtimeCount + ' known completed full releases: ' + (runtimeCount ? Math.floor(runtime/60)+'h '+runtime%60+'m' : '—') + '. Not a complete watch-time total.'));
-                const bestStudios = [...studios].map(([name,v])=>[name,v.reduce((x,y)=>x+y,0)/v.length,v.length]).sort((x,y)=>y[1]-x[1]);
-                panel.append(node('h4','Highest-rated known studios'));
-                for (const [name,avg,n] of bestStudios.slice(0,5)) metric(panel,name+' ('+n+' releases)',avg,10,avg.toFixed(2)+' / 10');
-                if (!bestStudios.length) panel.append(node('p','No rated studio data loaded yet.'));
-                panel.append(node('h4','Upcoming releases / next episodes'));
-                for (const [title,countdown] of upcoming) {
-                    const line = node('div','','upcoming-row'); line.append(node('strong',title),node('div',countdown,'tag')); panel.append(line);
-                }
-                if (!upcoming.length) panel.append(node('p','No future release dates in loaded watchlist catalogue details. Unknown dates are not estimated.'));
-                else panel.append(node('p','Dates reflect catalogue information loaded during this visit and may change.'));
+                $('extra').append(dashboard);
             }
 
             function animatePage() {
@@ -2461,7 +2420,6 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                     const data = detailCache.get(detailKey(currentDetail.info));
                     if (data) detailText('detailCountdown', releaseCountdown(data));
                 }
-                if (page === 'Statistics' && !$('globalSearch').value.trim()) updateCatalogueInsights(library());
             }, 60000);
             // V3: additive views; A:Q unchanged. Optional R:Y fields documented in README.
             const v3Data=r=>detailCache.get(detailKey(resolveArtwork(r[1],r[3],r[14])));
