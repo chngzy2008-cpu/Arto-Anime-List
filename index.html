@@ -690,6 +690,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 #hero .hero-stage .hero-info { animation:none; }
 @media(prefers-reduced-motion:no-preference){#hero .hero-stage.page-enter{animation:page-enter .22s ease-out;}}
 #hero .hero-stage .hero-carousel-controls { z-index:3; }
+/* Minimal global anime search cards; details remain available. */
+#grid .global-result .body > :not(h3):not(.details-trigger) { display: none; }
 </style>
     </head>
 
@@ -2229,9 +2231,18 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 
             function renderGlobal(query) {
                 const matches = (...values) => normalise(values.filter(Boolean).join(' ')).includes(query);
+                const entries = new Map();
+                const add = (title, meta, rate, review, season, override, parts, context, hit) => {
+                    const info = resolveArtwork(title, season, override);
+                    const key = matchText(info.key);
+                    const existing = entries.get(key);
+                    if (existing) { existing.hit ||= hit; return; }
+                    entries.set(key, {title, meta, rate, review, season, override, parts, context, hit});
+                };
+                // Prefer library records so details retain personal ratings and reviews.
                 for (const r of library()) {
                     const info = resolveArtwork(r[1], r[3], r[14]);
-                    if (matches(...r.slice(1, 7), info.key, info.query)) libraryCard(r, isDone(r) ? 'Animes Done Watching' : 'Watchlist');
+                    add(r[1], [r[2], r[3], r[4]].filter(Boolean).join(' · '), r[5] ? '★ ' + r[5] : '', r[6], r[3] || '', r[14], [r[2], r[3], r[4]], isDone(r) ? 'Animes Done Watching' : 'Watchlist', matches(...r.slice(1, 7), info.key, info.query));
                 }
                 let rank = 0;
                 for (const r of rows) {
@@ -2239,9 +2250,16 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
                         const hon = /^Honourable Mention/i.test(r[11]);
                         const title = r[11].replace(/^Honourable Mention:\s*/i, '');
                         const meta = hon ? 'HONOURABLE MENTION' : 'TOP ' + (++rank);
-                        if (matches(r[11], meta, resolveArtwork(title).key)) card(title, meta, '', '', true, '', r[16], null, 'Home');
+                        add(title, meta, '', '', '', r[16], null, 'Home', matches(r[11], meta, resolveArtwork(title).key));
                     }
-                    if (r[8] && matches(...r.slice(8, 11), resolveArtwork(r[8]).key)) card(r[8], r[9] || '', '', r[10] ? 'Recommended by ' + r[10] : '', true, '', r[15], null, 'Recommendations by Friends');
+                    if (r[8]) add(r[8], r[9] || '', '', r[10] ? 'Recommended by ' + r[10] : '', '', r[15], null, 'Recommendations by Friends', matches(...r.slice(8, 11), resolveArtwork(r[8]).key));
+                }
+                for (const e of entries.values()) {
+                    if (!e.hit) continue;
+                    card(e.title, e.meta, e.rate, e.review, true, e.season, e.override, e.parts, e.context);
+                    $('grid').lastElementChild.classList.add('global-result');
+                }
+                for (const r of rows) {
                     if (r[12] && matches(r[12], r[13])) card(r[12], 'GAME', '', r[13], false, '', '', null, 'Anime Games');
                 }
                 const n = $('grid').childElementCount;
