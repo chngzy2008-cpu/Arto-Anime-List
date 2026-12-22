@@ -4,7 +4,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Arto's Anime List</title>
+        <title>Arto Anime List</title>
         <link rel="preconnect" href="https://docs.google.com">
         <link rel="preconnect" href="https://cdn.myanimelist.net">
         <link rel="preconnect" href="https://s4.anilist.co">
@@ -97,7 +97,7 @@
                 grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
                 gap: 16px;
                 margin-top: 20px;
-                align-items: stretch;
+                align-items: start;
             }
 
             .card,
@@ -440,32 +440,142 @@
                 }
             }
 
-            .card {
-                display: flex;
-                flex-direction: column;
+            /* ============================================================
+               ARTO / catalogue refresh — original rules retained above.
+               Natural poster proportions, row-aligned cards, responsive UI.
+               ============================================================ */
+            :root {
+                color-scheme: dark;
+                --ink: #e9f5ff;
+                --muted: #9bb6ca;
+                --cyan: #72e8f7;
+                --edge: #29485e;
+                --surface: #112538;
+                --poster-min: 220px;
             }
-
-            .card img,
-            .card .poster {
-                flex-shrink: 0;
+            body { background: radial-gradient(ellipse at 85% 0%, #163a51 0, #0a1b2b 35%, #07121f 72%); color: var(--ink); }
+            header, main { max-width: 1440px; padding: 24px 32px; }
+            header { display: flex; align-items: center; justify-content: space-between; gap: 26px; border: 0; padding-top: 34px; padding-bottom: 22px; }
+            header h1 { font-size: clamp(29px, 4.2vw, 48px); margin: 6px 0 0; letter-spacing: -1.8px; line-height: 1.05; }
+            .brand small { color: var(--cyan); font-size: 11px; font-weight: 700; letter-spacing: .15em; }
+            .global-search { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); }
+            .global-search input { width: 100%; min-width: 0; border-radius: 9px; background: #0d2132; }
+            .nav-shell { position: sticky; top: 0; z-index: 5; background: #091a29f5; border-block: 1px solid #29485e; backdrop-filter: blur(14px); }
+            #nav { max-width: 1440px; margin: auto; padding: 9px 32px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; align-items: center; gap: 7px; }
+            #nav button { white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; background: transparent; font-size: 13px; font-weight: 600; border-radius: 8px; padding: 10px 13px; color: var(--muted); }
+            #nav button:hover, #nav button.active { color: var(--cyan); background: #16384b; border-color: #315e71; box-shadow: none; }
+            #nav #refresh { margin-left: auto; border-color: var(--edge); color: var(--cyan); }
+            button, input, select { border-radius: 8px; }
+            button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+            #status { font-size: 11px; letter-spacing: .06em; }
+            .page-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 23px 0 17px; }
+            .eyebrow { font-size: 10px; letter-spacing: .16em; color: var(--cyan); font-weight: 700; text-transform: uppercase; }
+            #heading { margin: 5px 0 0; font-size: clamp(24px, 3vw, 34px); font-weight: 680; letter-spacing: -.7px; }
+            .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+            .page-actions label { font-size: 12px; color: var(--muted); }
+            .page-actions button, .page-actions select { padding: 9px 12px; font-size: 12px; }
+            #count { color: var(--muted); font-size: 12px; margin-top: 12px; }
+            .controls { background: #102538a0; padding: 12px; border: 1px solid var(--edge); border-radius: 12px; margin-top: 15px; }
+            .controls input, .controls select { background: #0b1e2e; font-size: 13px; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--poster-min)), 1fr)); align-items: stretch; gap: 18px; margin-top: 15px; }
+            body[data-density="compact"] { --poster-min: 165px; }
+            body[data-density="large"] { --poster-min: 300px; }
+            .card { display: flex; flex-direction: column; border-radius: 12px; background: linear-gradient(165deg, #142b40, #0e2031); border-color: var(--edge); box-shadow: 0 7px 20px #0002; }
+            .card:hover { border-color: #61c6dc; box-shadow: 0 10px 28px #0005, 0 0 20px #4edcf514; }
+            /* Never force a loaded poster into a fixed-height box. */
+            .card img, .card .poster { flex: 0 0 auto; }
+            .card img { width: 100%; height: auto; aspect-ratio: auto 2/3; }
+            img.image-loading { background: linear-gradient(110deg,#142c40 25%,#26495b 48%,#142c40 70%); background-size: 200% 100%; animation: image-shimmer 1.7s linear infinite; }
+            @keyframes image-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+            .poster.is-loading { position: relative; overflow: hidden; background: linear-gradient(140deg, #18394e, #0d2030); }
+            .poster.is-loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, #9cdff318 48%, transparent 70%); animation: shimmer 1.7s infinite; }
+            @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+            .card .body { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 14px; }
+            .card .body h3 { margin: 0; line-height: 1.3; font-size: 17px; letter-spacing: -.25px; }
+            .meta-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+            .meta-chip { max-width: 100%; border: 1px solid #305166; background: #0b1e2e; color: #a5c9da; font-size: 10px; font-weight: 600; line-height: 1.35; border-radius: 5px; padding: 3px 6px; overflow-wrap: anywhere; }
+            .meta-chip.season-chip { color: #adbfdb; }
+            .meta-chip.status-done { color: #97e7bc; border-color: #30624d; background: #13372c; }
+            .meta-chip.status-ongoing { color: #84eaff; border-color: #2c6073; background: #143749; }
+            .meta-chip.status-next { color: #f8d894; border-color: #6b5432; background: #392f22; }
+            .meta-chip.status-other { color: #c8b9fa; border-color: #4e496d; background: #292840; }
+            .card .rating { font-weight: 700; font-size: 14px; color: #ffcf82; }
+            .review-label { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+            .card .review-block { font-size: 13px; color: #d7e5f1; }
+            .card .review-block p { margin: 0; }
+            .card .details-trigger { margin-top: auto; padding: 9px 10px; text-align: center; font-weight: 650; background: #0b1e2e; border-color: #31566c; }
+            .card .body::after { content: none; }
+            .stats { gap: 12px; }
+            .stat { border-radius: 12px; border-color: var(--edge); background: linear-gradient(145deg,#162e43,#102335); }
+            .stat strong { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.8px; }
+            .stat span { font-size: 12px; color: var(--muted); }
+            #hero { margin: 18px 0 26px; }
+            .hero-panel { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: clamp(18px, 4vw, 48px); align-items: center; padding: clamp(18px, 4vw, 40px); background: #102638; border: 1px solid #35566b; border-radius: 18px; }
+            .hero-panel::before { content: ''; position: absolute; inset: -25px; z-index: -2; background-image: var(--hero-image, none); background-size: cover; background-position: center 35%; filter: blur(22px); opacity: .42; }
+            .hero-panel::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0a1d30a8, #0b1e2ef2 72%); }
+            .hero-panel img { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 12px 35px #0007; }
+            .hero-panel .poster { border-radius: 10px; }
+            .hero-info h2 { font-size: clamp(26px, 4.5vw, 48px); letter-spacing: -1.2px; line-height: 1.08; margin: 8px 0 12px; overflow-wrap: anywhere; }
+            .hero-info p { max-width: 72ch; font-size: 14px; margin: 10px 0; color: #d8e8f4; }
+            .hero-info .rating { font-weight: 700; }
+            .primary-button { background: #72e8f7; color: #092131; border-color: #72e8f7; font-weight: 750; margin-top: 10px; }
+            .primary-button:hover { background: #a0f3ff; color: #092131; }
+            .section-title { font-size: 19px; margin: 0 0 13px; font-weight: 650; }
+            .dashboard { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+            .dash-panel { border: 1px solid var(--edge); border-radius: 13px; background: #102538c9; padding: 19px; min-width: 0; }
+            .dash-panel.wide { grid-column: 1/-1; }
+            .dash-panel h3 { margin: 0 0 12px; font-size: 16px; }
+            .dash-panel p { font-size: 13px; margin: 8px 0; color: var(--muted); }
+            .metric-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 5px; overflow-wrap: anywhere; }
+            .metric-track { background: #091a29; border-radius: 6px; height: 8px; margin: 0 0 13px; overflow: hidden; }
+            .metric-fill { height: 100%; background: linear-gradient(90deg,#328bb5,#72e8f7); border-radius: 6px; }
+            .upcoming-row { padding: 8px 0; border-top: 1px solid var(--edge); font-size: 13px; }
+            #picker { margin-top: 14px; }
+            #picker .picker-card { display: flex; gap: 13px; align-items: center; flex-wrap: wrap; background: #142c41; border: 1px solid var(--edge); border-radius: 10px; padding: 14px; }
+            .picker-card strong { flex: 1; min-width: 130px; }
+            #backTop { position: fixed; bottom: 18px; right: 18px; z-index: 4; background: #102c40; border-color: #40718a; box-shadow: 0 5px 24px #0006; color: var(--cyan); }
+            #animeDialog { isolation: isolate; background: #102538; }
+            #animeDialog::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 270px; background: linear-gradient(to bottom, #10253855, #102538), var(--detail-image, none) center 35%/cover; opacity: .25; filter: blur(12px); z-index: -1; pointer-events: none; }
+            #animeDialog .detail-top { background: #102538ed; }
+            #detailStudio, #detailDates, #detailCountdown { font-size: 13px; color: var(--muted); line-height: 1.6; }
+            #detailCountdown { color: var(--cyan); font-weight: 650; }
+            #detailTrailer { display: inline-block; margin-top: 15px; margin-right: 12px; font-size: 13px; }
+            .grid.page-enter, .hero-panel.page-enter { animation: page-enter .22s ease-out; }
+            @keyframes page-enter { from { opacity: .55; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+            @media(max-width: 760px) {
+                header, main { padding: 18px; }
+                header { flex-direction: column; align-items: stretch; gap: 15px; }
+                .global-search { width: 100%; }
+                #nav { padding: 8px 12px; }
+                .grid { gap: 12px; }
+                .dashboard { grid-template-columns: 1fr; }
             }
-
-            .card .body {
-                display: flex;
-                flex-direction: column;
-                flex: 1;
+            @media(max-width: 600px) {
+                header, main { padding: 14px; }
+                .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+                body[data-density="compact"] .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+                body[data-density="large"] .grid { grid-template-columns: 1fr; }
+                .card .body { padding: 10px; gap: 7px; }
+                .card .body h3 { font-size: 14px; }
+                .card .review-block { font-size: 12px; }
+                .meta-chip { font-size: 10px; }
+                .hero-panel { grid-template-columns: minmax(0, 100px) minmax(0,1fr); gap: 13px; padding: 14px; align-items: start; }
+                .hero-info h2 { font-size: 24px; }
+                .hero-info p { font-size: 12px; }
+                .hero-panel .primary-button { font-size: 12px; padding: 8px; }
+                .controls { padding: 9px; }
+                .controls input { min-width: 100%; }
+                .page-top { margin-top: 17px; }
+                .stat { flex: 1 1 42%; }
             }
-
-            .card .details-trigger {
-                margin-top: auto;
+            @media(max-width: 360px) {
+                body[data-density="compact"] .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+                .hero-panel { grid-template-columns: 1fr; }
+                .hero-panel img, .hero-panel .poster { width: 115px; }
             }
-
-            .card .body > .details-trigger {
-                margin-top: auto;
-            }
-
-            .card .body {
-                gap: 4px;
+            @media(prefers-reduced-motion:reduce) {
+                .poster.is-loading::after, img.image-loading, .grid.page-enter, .hero-panel.page-enter { animation: none; }
+                .card:hover { transform: none; }
             }
         </style>
     </head>
@@ -473,16 +583,33 @@
     <body>
 
         <header>
-            <small>◈ ARTO / PERSONAL ANIME DATABASE</small>
-            <h1>Arto's Anime List</h1>
-            <nav id="nav" aria-label="Website pages"></nav>
+            <div class="brand">
+                <small>◈ ARTO / PERSONAL ANIME DATABASE</small>
+                <h1>Arto Anime List</h1>
+            </div>
+            <div class="global-search" role="search" aria-label="Search the entire catalogue">
+                <input id="globalSearch" type="search" placeholder="Search everything…" aria-label="Search all pages">
+                <button id="clearGlobal" type="button" hidden>Clear</button>
+            </div>
         </header>
+        <div class="nav-shell"><nav id="nav" aria-label="Website pages"></nav></div>
 
         <main>
             <div id="status" role="status">Connecting to Google Sheets…</div>
             <div id="artStatus" role="status"></div>
-            <h2 id="heading"></h2>
+            <div class="page-top">
+                <div><div class="eyebrow" id="pageEyebrow">YOUR COLLECTION</div><h2 id="heading"></h2></div>
+                <div class="page-actions">
+                    <button id="randomPick" type="button" hidden>⤨ Pick an anime</button>
+                    <label for="density" id="densityLabel">Card size</label>
+                    <select id="density" aria-label="Card size">
+                        <option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Large</option>
+                    </select>
+                </div>
+            </div>
             <div id="stats" class="stats"></div>
+            <div id="hero" hidden></div>
+            <div id="picker" hidden aria-live="polite"></div>
             <div class="controls" id="controls" hidden>
                 <input id="search" placeholder="Search anime…" aria-label="Search anime">
                 <select id="genre" aria-label="Genre"></select>
@@ -493,12 +620,14 @@
                     <option value="title">Title A–Z</option>
                 </select>
             </div>
+            <div id="count" aria-live="polite" hidden></div>
             <div id="grid" class="grid"></div>
             <div id="extra"></div>
         </main>
 
-        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources · Direct artwork v3 · Instant anime synopses v1</footer>
+        <footer>READ ONLY · Data from Google Sheets · Artwork from MyAnimeList, AniList and linked poster sources · Direct artwork v3 · Instant anime synopses v1 · Catalogue refresh</footer>
 
+        <button id="backTop" type="button" hidden aria-label="Back to top">↑ Top</button>
         <dialog id="animeDialog" aria-labelledby="detailTitle">
             <div class="detail-top">
                 <small>◈ ANIME DETAILS</small>
@@ -512,6 +641,9 @@
                     <div id="detailRating" class="rating" hidden></div>
                     <div id="detailRelease" hidden></div>
                     <div id="detailFacts" hidden></div>
+                    <div id="detailStudio" hidden></div>
+                    <div id="detailDates" hidden></div>
+                    <div id="detailCountdown" hidden></div>
                     <div id="detailGenres" hidden></div>
                     <section class="detail-section">
                         <h3>Synopsis</h3>
@@ -523,6 +655,7 @@
                         </section>
                         <div id="detailNotice" role="status" hidden></div>
                         <button type="button" id="detailRetry" aria-controls="detailFullSection" hidden>Load full catalogue details ↗</button>
+                        <a id="detailTrailer" target="_blank" rel="noopener noreferrer" hidden>Watch trailer ↗</a>
                         <a id="detailSource" target="_blank" rel="noopener noreferrer" hidden>View source ↗</a>
                     </section>
                     <section id="detailReviewSection" class="detail-section" hidden>
@@ -950,8 +1083,10 @@
             }
 
             function unavailable(el, text = '◈ ARTWORK UNAVAILABLE') {
-                if (el?.isConnected)
+                if (el?.isConnected) {
+                    el.classList.remove('is-loading');
                     el.textContent = text;
+                }
             }
 
             function showImage(el, url, info, index, onFailure) {
@@ -959,6 +1094,7 @@
                     return;
                 const img = document.createElement('img');
                 img.alt = el.dataset.title + ' cover';
+                img.classList.add('image-loading');
                 img.width = 200;
                 img.height = 300; // Reserve space until natural proportions are known.
                 // Request every poster on this page immediately, not just
@@ -967,6 +1103,7 @@
                 img.decoding = 'async';
                 img.fetchPriority = index < 5 ? 'high' : 'auto';
                 img.onload = () => {
+                    img.classList.remove('image-loading');
                     warmedURLs.add(url);
                     scheduleWarmup();
                 };
@@ -1047,6 +1184,7 @@
             function observeMissing(el, info, index, skip) {
                 if (!el.isConnected)
                     return;
+                el.classList.add('is-loading');
                 el.textContent = '◈ ARTWORK PENDING';
                 const data = {
                     info,
@@ -1614,7 +1752,10 @@
             }
 
             function rememberDetails(info, data) {
-                if (data) detailCache.set(detailKey(info), data);
+                if (data) {
+                    detailCache.set(detailKey(info), data);
+                    if (page === 'Statistics' && !$('globalSearch').value.trim()) updateCatalogueInsights(library());
+                }
             }
 
             function malDetails(a) {
@@ -1628,6 +1769,9 @@
                     year: a.year || a.aired?.prop?.from?.year,
                     status: a.status || '',
                     genres: (a.genres || []).map(g => g.name).filter(Boolean),
+                    studios: (a.studios || []).map(g => g.name).filter(Boolean),
+                    start: calendarDate(a.aired?.prop?.from), end: calendarDate(a.aired?.prop?.to),
+                    trailer: trailerURL(a.trailer?.youtube_id, 'youtube') || validURL(a.trailer?.url),
                     url: validURL(a.url) || 'https://myanimelist.net/anime/' + a.mal_id,
                     label: 'MyAnimeList (via Jikan)'
                 };
@@ -1656,6 +1800,10 @@
                     year: a.seasonYear || a.startDate?.year,
                     status: prettyEnum(a.status),
                     genres: a.genres || [],
+                    studios: (a.studios?.nodes || []).map(g => g.name).filter(Boolean),
+                    start: calendarDate(a.startDate), end: calendarDate(a.endDate),
+                    nextAiring: a.nextAiringEpisode?.airingAt ? a.nextAiringEpisode : null,
+                    trailer: trailerURL(a.trailer?.id, a.trailer?.site),
                     url: validURL(a.siteUrl) || 'https://anilist.co/anime/' + a.id,
                     label: 'AniList'
                 };
@@ -1672,8 +1820,9 @@
                                 Media(id: $id, type: ANIME) {
                                     id title { english romaji }
                                     description(asHtml: true)
-                                    format episodes duration seasonYear startDate { year }
-                                    status genres siteUrl
+                                    format episodes duration seasonYear startDate { year month day } endDate { year month day }
+                                    status genres siteUrl studios(isMain: true) { nodes { name } }
+                                    trailer { id site } nextAiringEpisode { airingAt episode }
                                 }
                             }`,
                             variables: { id: source.id }
@@ -1767,6 +1916,13 @@
                 genres.hidden = !data.genres.length;
                 detailSource(data.url, data.label);
                 detailText('detailNotice', detailScopeNote(entry));
+                detailText('detailStudio', data.studios?.length ? 'Studio: ' + data.studios.join(', ') : '');
+                detailText('detailDates', [data.start ? 'Release: ' + data.start : '', data.end && data.end !== data.start ? 'Ended: ' + data.end : ''].filter(Boolean).join(' · '));
+                detailText('detailCountdown', releaseCountdown(data));
+                const trailer = $('detailTrailer');
+                trailer.hidden = !validURL(data.trailer);
+                if (!trailer.hidden) trailer.href = data.trailer;
+                else trailer.removeAttribute('href');
             }
 
             // Runs synchronously when the card is clicked: no API or image
@@ -1825,6 +1981,11 @@
                 detailText('detailRating', entry.rate ? "Arto's rating · " + entry.rate : '');
                 detailText('detailRelease', '');
                 detailText('detailFacts', '');
+                detailText('detailStudio', '');
+                detailText('detailDates', '');
+                detailText('detailCountdown', '');
+                $('detailTrailer').hidden = true;
+                $('detailTrailer').removeAttribute('href');
                 $('detailGenres').replaceChildren();
                 $('detailGenres').hidden = true;
                 $('detailReviewHeading').textContent = entry.recommendation ? 'Friend recommendation' : "Arto's review";
@@ -1834,6 +1995,7 @@
                 const cardImage = card.querySelector('img');
                 const url = validURL(cardImage?.currentSrc || cardImage?.src)
                     || entry.info.custom || cached(entry.info.key) || entry.info.direct;
+                dialog.style.setProperty('--detail-image', url ? 'url(' + JSON.stringify(url) + ')' : 'none');
                 poster.hidden = true;
                 poster.removeAttribute('src');
                 poster.alt = entry.title + ' cover';
@@ -1871,25 +2033,29 @@
                 scheduleWarmup();
             });
 
-            function card(title, meta, rate, review, art = true, season = '', override = '') {
+            function card(title, meta, rate, review, art = true, season = '', override = '', parts = null, context = '') {
                 const c = node('article', '', 'card'), index = $('grid').childElementCount;
                 let poster;
                 if (art) {
-                    poster = node('div', '◈ ARTWORK', 'poster');
+                    poster = node('div', '◈ ARTWORK', 'poster is-loading');
                     poster.dataset.title = title;
                     c.append(poster);
                 }
                 const b = node('div', '', 'body');
-                b.append(node('div', meta, 'tag'), node('h3', title));
+                if (context) b.append(node('div', context, 'eyebrow'));
+                b.append(makeMeta(meta, parts), node('h3', title));
                 if (rate)
                     b.append(node('div', rate, 'rating'));
-                if (review)
-                    b.append(node('p', review));
+                if (review) {
+                    const reviewBlock = node('div', '', 'review-block');
+                    reviewBlock.append(node('div', ((context || page) === 'Recommendations by Friends') ? 'Friend recommendation' : art ? "Arto's review" : 'Notes', 'review-label'), node('p', review));
+                    b.append(reviewBlock);
+                }
                 if (art) {
                     c.classList.add('clickable');
                     const entry = {
                         title, meta, rate, review, season,
-                        recommendation: page === 'Recommendations by Friends',
+                        recommendation: (context || page) === 'Recommendations by Friends',
                         info: resolveArtwork(title, season, override)
                     };
                     const trigger = node('button', 'View details ↗', 'details-trigger');
@@ -1924,8 +2090,214 @@
             function summary(a) {
                 stat(a.length, 'Anime entries');
                 stat(a.filter(isDone).length, 'Completed entries');
+                stat(a.filter(r => !isDone(r)).length, 'Watchlist entries');
                 const rated = a.map(r => score(r[5])).filter(x => x !== null);
                 stat(rated.length ? (rated.reduce((x, y) => x + y, 0) / rated.length).toFixed(2) : '—', 'Mean entry rating / 10');
+            }
+
+            // ===========================================================
+            // CATALOGUE REFRESH — presentation and optional insights only.
+            // The sheet remains read-only and all original rows are retained.
+            // ===========================================================
+            function calendarDate(d) {
+                if (!d?.year) return '';
+                return String(d.year) + (d.month ? '-' + String(d.month).padStart(2,'0') : '') + (d.month && d.day ? '-' + String(d.day).padStart(2,'0') : '');
+            }
+
+            function trailerURL(id, site) {
+                if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return '';
+                if (normalise(site) === 'youtube') return 'https://www.youtube.com/watch?v=' + id;
+                if (normalise(site) === 'dailymotion') return 'https://www.dailymotion.com/video/' + id;
+                return '';
+            }
+
+            function releaseCountdown(data) {
+                const next = Number(data?.nextAiring?.airingAt) * 1000;
+                if (next > Date.now()) {
+                    const mins = Math.ceil((next - Date.now()) / 60000);
+                    const days = Math.floor(mins / 1440), hours = Math.floor(mins % 1440 / 60);
+                    return 'Episode ' + (data.nextAiring.episode || '?') + ' in ' + (days ? days + 'd ' : '') + (hours ? hours + 'h ' : '') + (mins % 60) + 'm · ' + new Date(next).toLocaleString();
+                }
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(data?.start || '')) return '';
+                const now = new Date();
+                const days = Math.round((Date.parse(data.start) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+                if (days > 0) return 'Premiere in ' + days + (days === 1 ? ' day' : ' days') + ' · ' + data.start + ' (date only)';
+                if (days === 0) return 'Premiere scheduled today · ' + data.start + ' (date only)';
+                return '';
+            }
+
+            function statusClass(status) {
+                const key = normalise(status);
+                return key === 'done' ? 'status-done' : /on[\s-]*going|airing|watching/.test(key) ? 'status-ongoing' : key === 'next' ? 'status-next' : 'status-other';
+            }
+
+            function makeMeta(meta, parts) {
+                if (!parts) return node('div', meta, 'tag');
+                const wrap = node('div', '', 'meta-parts');
+                const [genre, season, status] = parts;
+                if (genre) wrap.append(node('span', genre, 'meta-chip'));
+                if (season) wrap.append(node('span', season, 'meta-chip season-chip'));
+                if (status) wrap.append(node('span', status, 'meta-chip ' + statusClass(status)));
+                return wrap;
+            }
+
+            function libraryCard(r, context = '') {
+                card(r[1], [r[2], r[3], r[4]].filter(Boolean).join(' · '), r[5] ? '★ ' + r[5] : '', r[6], true, r[3] || '', r[14], [r[2], r[3], r[4]], context);
+            }
+
+            function showCount(n, label) {
+                $('count').textContent = n + ' ' + label;
+                $('count').hidden = false;
+            }
+
+            function renderGlobal(query) {
+                const matches = (...values) => normalise(values.filter(Boolean).join(' ')).includes(query);
+                for (const r of library()) {
+                    const info = resolveArtwork(r[1], r[3], r[14]);
+                    if (matches(...r.slice(1, 7), info.key, info.query)) libraryCard(r, isDone(r) ? 'Animes Done Watching' : 'Watchlist');
+                }
+                let rank = 0;
+                for (const r of rows) {
+                    if (r[11]) {
+                        const hon = /^Honourable Mention/i.test(r[11]);
+                        const title = r[11].replace(/^Honourable Mention:\s*/i, '');
+                        const meta = hon ? 'HONOURABLE MENTION' : 'TOP ' + (++rank);
+                        if (matches(r[11], meta, resolveArtwork(title).key)) card(title, meta, '', '', true, '', r[16], null, 'Home');
+                    }
+                    if (r[8] && matches(...r.slice(8, 11), resolveArtwork(r[8]).key)) card(r[8], r[9] || '', '', r[10] ? 'Recommended by ' + r[10] : '', true, '', r[15], null, 'Recommendations by Friends');
+                    if (r[12] && matches(r[12], r[13])) card(r[12], 'GAME', '', r[13], false, '', '', null, 'Anime Games');
+                }
+                const n = $('grid').childElementCount;
+                showCount(n, n === 1 ? 'result' : 'results');
+                if (!n) $('extra').textContent = 'No matching entries across the catalogue.';
+            }
+
+            function renderHero() {
+                const fav = rows.find(r => r[11] && !/^Honourable Mention/i.test(r[11]));
+                if (!fav) return;
+                const title = fav[11], info = resolveArtwork(title, '', fav[16]);
+                const related = library().filter(r => normalise(r[1]) === normalise(title) || normalise(resolveArtwork(r[1], r[3]).key) === normalise(info.key));
+                // Do not guess which season's personal rating to use.
+                const personal = related.length === 1 ? related[0] : null;
+                const entry = {title, meta:'TOP 1 · FEATURED FAVOURITE', rate: personal?.[5] ? '★ ' + personal[5] : '', review: personal?.[6] || '', season:'', recommendation:false, info};
+                const hero = $('hero'), panel = node('section', '', 'hero-panel');
+                const url = info.custom || cached(info.key) || info.direct;
+                if (url) panel.style.setProperty('--hero-image', 'url(' + JSON.stringify(url) + ')');
+                const poster = node('div', '◈ ARTWORK', 'poster is-loading');
+                poster.dataset.title = title;
+                const details = node('div', '', 'hero-info');
+                details.append(node('div', '◈ TOP 1 / FEATURED FAVOURITE', 'eyebrow'), node('h2', title));
+                if (entry.rate) details.append(node('div', entry.rate, 'rating'));
+                const synopsis = getInstantSynopsis(entry);
+                if (synopsis) details.append(node('p', synopsis));
+                if (entry.review) details.append(node('div', "Arto's review", 'review-label'), node('p', entry.review));
+                const trigger = node('button', 'Explore anime ↗', 'primary-button');
+                trigger.type = 'button'; trigger.setAttribute('aria-haspopup', 'dialog');
+                trigger.onclick = () => openAnimeDetails(entry, panel, trigger);
+                details.append(trigger); panel.append(poster, details); hero.append(panel); hero.hidden = false;
+                cover(title, poster, '', fav[16], 0);
+            }
+
+            let lastPick = null;
+            function pickAnime() {
+                const candidates = library().filter(r => !isDone(r));
+                const pool = candidates.length > 1 ? candidates.filter(r => r !== lastPick) : candidates;
+                const picker = $('picker'); picker.replaceChildren(); picker.hidden = false;
+                if (!pool.length) { picker.textContent = 'Your watchlist is empty.'; return; }
+                const r = pool[Math.floor(Math.random() * pool.length)]; lastPick = r;
+                const result = node('div', '', 'picker-card');
+                result.append(node('div','WATCHLIST PICK','eyebrow'), node('strong',r[1]), node('span',[r[3],r[4]].filter(Boolean).join(' · '),'tag'));
+                const btn = node('button','View details ↗'); btn.type = 'button'; btn.setAttribute('aria-haspopup','dialog');
+                btn.onclick = () => openAnimeDetails({ title:r[1], meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '), rate:r[5] ? '★ ' + r[5] : '', review:r[6], season:r[3] || '', info:resolveArtwork(r[1],r[3],r[14]), recommendation:false }, result, btn);
+                result.append(btn); picker.append(result);
+            }
+
+            function metric(panel, label, count, max, value = String(count)) {
+                const line = node('div', '', 'metric-line'); line.append(node('span',label), node('strong',value));
+                const track = node('div', '', 'metric-track'), fill = node('div', '', 'metric-fill');
+                fill.style.width = (max > 0 ? Math.max(0, Math.min(100, count / max * 100)) : 0) + '%';
+                track.append(fill); panel.append(line,track);
+            }
+
+            function dashPanel(title, wide = false) {
+                const p = node('section', '', 'dash-panel' + (wide ? ' wide' : '')); p.append(node('h3',title)); return p;
+            }
+
+            function renderDashboard(a, counts) {
+                const dashboard = node('div', '', 'dashboard');
+                const progress = dashPanel('Completion progress', true);
+                const done = a.filter(isDone).length;
+                metric(progress, done + ' of ' + a.length + ' entries completed', done, a.length, a.length ? Math.round(done/a.length*100) + '%' : '0%');
+                dashboard.append(progress);
+                const genres = dashPanel('Genre distribution');
+                for (const [g,n] of [...counts].sort((x,y) => y[1]-x[1])) metric(genres,g,n,a.length,n + ' · ' + Math.round(n/a.length*100) + '%');
+                if (!counts.size) genres.append(node('p','No genre entries yet.'));
+                const ratings = dashPanel('Rating distribution');
+                const rated = a.map(r => score(r[5])).filter(x => x !== null);
+                const buckets = [0,0,0,0,0];
+                for (const v of rated) buckets[Math.min(4,Math.floor(v/2))]++;
+                ['0–<2','2–<4','4–<6','6–<8','8–10'].forEach((label,i) => metric(ratings,label,buckets[i],rated.length));
+                ratings.append(node('p',rated.length + ' rated entries; ' + (a.length-rated.length) + ' unrated.'));
+                dashboard.append(genres,ratings);
+                const best = dashPanel('Highest-rated genres',true), groups = new Map();
+                for (const r of a) {
+                    const v = score(r[5]); if (v === null) continue;
+                    const g = r[2] || 'Uncategorised'; const values = groups.get(g) || []; values.push(v); groups.set(g,values);
+                }
+                const ranked = [...groups].map(([g,v])=>[g,v.reduce((x,y)=>x+y,0)/v.length,v.length]).sort((x,y)=>y[1]-x[1]);
+                for (const [g,avg,n] of ranked.slice(0,5)) metric(best,g+' ('+n+' rated)',avg,10,avg.toFixed(2)+' / 10');
+                if (!ranked.length) best.append(node('p','No rated genres yet.'));
+                best.append(node('p','Uses your exact Google Sheets genre labels and personal entry ratings.'));
+                dashboard.append(best);
+                const insights = dashPanel('Catalogue insights',true); insights.id = 'catalogueInsights'; dashboard.append(insights);
+                $('extra').append(dashboard); updateCatalogueInsights(a);
+            }
+
+            function durationMinutes(text) {
+                const h = String(text || '').match(/(\d+)\s*hr/i), m = String(text || '').match(/(\d+)\s*min/i);
+                return (h ? Number(h[1])*60 : 0) + (m ? Number(m[1]) : 0);
+            }
+
+            function updateCatalogueInsights(a) {
+                const panel = $('catalogueInsights'); if (!panel) return;
+                panel.replaceChildren(node('h3','Catalogue insights · this visit'));
+                panel.append(node('p','Open an anime and load its full catalogue details to reveal studios, known runtime and available release dates. No bulk API requests are made.'));
+                const known = new Map();
+                for (const r of a) {
+                    const info = resolveArtwork(r[1],r[3],r[14]), key = detailKey(info), data = detailCache.get(key);
+                    if (!data) continue;
+                    const group = known.get(key) || {data,rows:[],title:r[1]}; group.rows.push(r); known.set(key,group);
+                }
+                const studios = new Map(), upcoming = [];
+                let runtime = 0, runtimeCount = 0;
+                for (const {data,rows:entries,title} of known.values()) {
+                    const fullDone = entries.some(r => isDone(r) && !detailScopeNote({title:r[1],season:r[3] || ''}));
+                    const minutes = durationMinutes(data.duration);
+                    if (fullDone && minutes > 0 && data.episodes > 0) { runtime += minutes * data.episodes; runtimeCount++; }
+                    const rated = entries.map(r=>score(r[5])).filter(v=>v!==null);
+                    if (rated.length) for (const studio of data.studios || []) {
+                        const values = studios.get(studio) || []; values.push(rated.reduce((x,y)=>x+y,0)/rated.length); studios.set(studio,values);
+                    }
+                    const countdown = releaseCountdown(data);
+                    if (countdown && entries.some(r=>!isDone(r))) upcoming.push([title,countdown]);
+                }
+                panel.append(node('p',known.size + ' unique catalogue releases loaded for library entries. Estimated runtime of ' + runtimeCount + ' known completed full releases: ' + (runtimeCount ? Math.floor(runtime/60)+'h '+runtime%60+'m' : '—') + '. Not a complete watch-time total.'));
+                const bestStudios = [...studios].map(([name,v])=>[name,v.reduce((x,y)=>x+y,0)/v.length,v.length]).sort((x,y)=>y[1]-x[1]);
+                panel.append(node('h4','Highest-rated known studios'));
+                for (const [name,avg,n] of bestStudios.slice(0,5)) metric(panel,name+' ('+n+' releases)',avg,10,avg.toFixed(2)+' / 10');
+                if (!bestStudios.length) panel.append(node('p','No rated studio data loaded yet.'));
+                panel.append(node('h4','Upcoming releases / next episodes'));
+                for (const [title,countdown] of upcoming) {
+                    const line = node('div','','upcoming-row'); line.append(node('strong',title),node('div',countdown,'tag')); panel.append(line);
+                }
+                if (!upcoming.length) panel.append(node('p','No future release dates in loaded watchlist catalogue details. Unknown dates are not estimated.'));
+                else panel.append(node('p','Dates reflect catalogue information loaded during this visit and may change.'));
+            }
+
+            function animatePage() {
+                for (const el of [$('grid'), $('hero').firstElementChild].filter(Boolean)) {
+                    el.classList.remove('page-enter'); void el.offsetWidth; el.classList.add('page-enter');
+                }
             }
 
             // ===========================================================
@@ -1940,14 +2312,21 @@
                 pending.clear();
                 artStatus();
                 let a = library();
-                $('heading').textContent = page === 'Home' ? "Arto's Favourite Animes" : page;
+                const globalQuery = normalise($('globalSearch').value);
+                $('heading').textContent = globalQuery ? 'Search results' : page === 'Home' ? "Arto's Favourite Animes" : page;
+                $('pageEyebrow').textContent = globalQuery ? 'ENTIRE CATALOGUE' : page === 'Home' ? 'YOUR PERSONAL COLLECTION' : 'YOUR COLLECTION';
+                $('hero').replaceChildren(); $('hero').hidden = true;
+                $('picker').replaceChildren(); $('picker').hidden = true;
+                $('count').hidden = true;
+                $('density').hidden = $('densityLabel').hidden = !globalQuery && page === 'Statistics';
+                $('randomPick').hidden = !hasData || !!globalQuery || !['Home', 'Watchlist'].includes(page);
                 $('grid').replaceChildren();
                 $('stats').replaceChildren();
                 $('extra').replaceChildren();
-                $('controls').hidden = !['Animes Done Watching', 'Watchlist'].includes(page);
+                $('controls').hidden = !!globalQuery || !['Animes Done Watching', 'Watchlist'].includes(page);
                 $('priority').hidden = page === 'Animes Done Watching';
                 document.querySelectorAll('nav button[data-page]').forEach(b => {
-                    const active = b.dataset.page === page;
+                    const active = !globalQuery && b.dataset.page === page;
                     b.classList.toggle('active', active);
                     if (active)
                         b.setAttribute('aria-current', 'page');
@@ -1958,14 +2337,17 @@
                     $('extra').textContent = 'Loading anime list…';
                     return;
                 }
+                if (globalQuery) { renderGlobal(globalQuery); return; }
                 if (page === 'Home' || page === 'Statistics')
                     summary(a);
                 if (page === 'Home') {
+                    renderHero();
                     let rank = 0;
                     rows.filter(r => r[11]).forEach(r => {
                         const hon = /^Honourable Mention/i.test(r[11]);
                         card(r[11].replace(/^Honourable Mention:\s*/i, ''), hon ? 'HONOURABLE MENTION' : 'TOP ' + (++rank), '', '', true, '', r[16]);
                     });
+                    showCount($('grid').childElementCount, 'favourites and honourable mentions');
                     return;
                 }
                 if (page === 'Statistics') {
@@ -1974,19 +2356,17 @@
                         const g = r[2] || 'Uncategorised';
                         counts.set(g, (counts.get(g) || 0) + 1);
                     });
-                    for (const [g, n] of [...counts].sort((x, y) => y[1] - x[1])) {
-                        const bar = node('div', '', 'bar');
-                        bar.style.width = (n / a.length * 100) + '%';
-                        $('extra').append(node('div', g + ' · ' + n), bar);
-                    }
+                    renderDashboard(a, counts);
                     return;
                 }
                 if (page === 'Recommendations by Friends') {
                     rows.filter(r => r[8]).forEach(r => card(r[8], r[9] || '', '', r[10] ? 'Recommended by ' + r[10] : '', true, '', r[15]));
+                    showCount($('grid').childElementCount, 'recommendations');
                     return;
                 }
                 if (page === 'Anime Games') {
                     rows.filter(r => r[12]).forEach(r => card(r[12], 'GAME', '', r[13], false));
+                    showCount($('grid').childElementCount, 'games');
                     return;
                 }
                 a = listForPage();
@@ -1996,7 +2376,8 @@
                     a.sort((x, y) => (score(y[5]) ?? -1) - (score(x[5]) ?? -1));
                 if ($('sort').value === 'title')
                     a.sort((x, y) => clean(x[1]).localeCompare(clean(y[1])));
-                a.forEach(r => card(r[1], [r[2], r[3], r[4]].filter(Boolean).join(' · '), r[5] ? '★ ' + r[5] : '', r[6], true, r[3] || '', r[14]));
+                a.forEach(r => libraryCard(r));
+                showCount(a.length, 'entries');
                 if (!a.length)
                     $('extra').textContent = 'No matching entries.';
             }
@@ -2008,12 +2389,16 @@
                 b.onclick = () => {
                     clearTimeout(searchTimer);
                     page = p;
+                    $('globalSearch').value = '';
+                    $('clearGlobal').hidden = true;
                     $('search').value = '';
                     $('genre').value = '';
                     $('priority').value = '';
                     $('sort').value = 'sheet';
                     filters();
                     render();
+                    animatePage();
+                    window.scrollTo({top: 0, behavior: 'auto'});
                 };
                 $('nav').append(b);
             }
@@ -2028,6 +2413,31 @@
             });
             for (const id of ['genre', 'priority', 'sort'])
                 $(id).addEventListener('change', render);
+            const storedDensity = getStorage('arto-card-density-v1');
+            $('density').value = ['compact','normal','large'].includes(storedDensity) ? storedDensity : 'normal';
+            document.body.dataset.density = $('density').value;
+            $('density').addEventListener('change', () => {
+                document.body.dataset.density = $('density').value;
+                putStorage('arto-card-density-v1', $('density').value);
+            });
+            $('globalSearch').addEventListener('input', () => {
+                $('clearGlobal').hidden = !$('globalSearch').value;
+                clearTimeout(searchTimer); searchTimer = setTimeout(render, 120);
+            });
+            $('clearGlobal').addEventListener('click', () => {
+                clearTimeout(searchTimer); $('globalSearch').value = ''; $('clearGlobal').hidden = true;
+                render(); $('globalSearch').focus();
+            });
+            $('randomPick').addEventListener('click', pickAnime);
+            $('backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+            window.addEventListener('scroll', () => { $('backTop').hidden = window.scrollY < 420; }, { passive: true });
+            setInterval(() => {
+                if (currentDetail && $('animeDialog').open) {
+                    const data = detailCache.get(detailKey(currentDetail.info));
+                    if (data) detailText('detailCountdown', releaseCountdown(data));
+                }
+                if (page === 'Statistics' && !$('globalSearch').value.trim()) updateCatalogueInsights(library());
+            }, 60000);
             restoreSheet();
             filters();
             render();
