@@ -608,6 +608,12 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 /* Enhanced details: isolated from the main catalogue. */
 .card img { aspect-ratio: 2 / 3; object-fit: fill; }
 
+/* Synopsis-only details: retain the personal metadata and review. */
+#detailRelease, #detailFacts, #detailStudio, #detailDates,
+#detailCountdown, #detailGenres, #detailFullSection,
+#detailSynopsisOrigin, #detailNotice, #detailTrailer, #v3stream {
+    display: none !important;
+}
 </style>
     </head>
 
@@ -1930,90 +1936,33 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
             function setDetailButton(label, disabled = false) { /* No manual catalogue button. */ }
 
             function showDetailDescription(data, entry) {
-                const local = getInstantSynopsis(entry);
-                if (!data) {
-                    if (!local) $('detailSynopsis').textContent = 'No matching anime description was found.';
-                    detailText('detailNotice', 'No matching online catalogue entry was found. Your poster and personal notes are unchanged.');
-                    setDetailButton('↻ Retry catalogue lookup');
-                    return;
-                }
-                setDetailButton('');
-                const description = data.synopsis || 'A synopsis has not been published for this entry yet.';
-                if (local) {
-                    // Keep the short/arc-specific synopsis on screen, even
-                    // when the source supplies a season-level description.
-                    $('detailFullHeading').textContent = 'Catalogue description · ' + (data.label || 'Online source');
-                    $('detailFullSynopsis').textContent = description;
-                    $('detailFullSection').hidden = false;
-                } else {
-                    $('detailSynopsis').textContent = description;
-                    detailText('detailSynopsisOrigin', data.label || 'Online catalogue');
-                }
-                detailText('detailRelease', data.title ? 'Catalogue entry: ' + data.title : '');
-                detailText('detailFacts', [
-                    data.format, data.year,
-                    data.episodes ? data.episodes + (data.episodes === 1 ? ' episode' : ' episodes') : '',
-                    data.duration, data.status, data.extraFacts
-                ].filter(Boolean).join(' · '));
-                const genres = $('detailGenres');
-                genres.replaceChildren(...data.genres.map(g => node('span', g, 'detail-genre')));
-                genres.hidden = !data.genres.length;
-                detailSource(data.url, data.label);
-                if ($('v3stream').hidden && data.streaming?.length) { $('v3stream').href=validURL(data.streaming[0].url); $('v3stream').hidden=false; }
-                detailText('detailNotice', detailScopeNote(entry));
-                detailText('detailStudio', data.studios?.length ? 'Studio: ' + data.studios.join(', ') : '');
-                detailText('detailDates', [data.start ? 'Release: ' + data.start : '', data.end && data.end !== data.start ? 'Ended: ' + data.end : ''].filter(Boolean).join(' · '));
-                detailText('detailCountdown', releaseCountdown(data));
-                const trailer = $('detailTrailer');
-                trailer.hidden = !validURL(data.trailer);
-                if (!trailer.hidden) trailer.href = data.trailer;
-                else trailer.removeAttribute('href');
+                $('detailSynopsis').textContent = getInstantSynopsis(entry) || data?.synopsis || 'No synopsis is available for this anime yet.';
             }
 
-            // Runs synchronously when the card is clicked: no API or image
-            // download must finish before the description is readable.
             function prepareDetailDescription(entry) {
                 ++detailVersion;
                 const local = getInstantSynopsis(entry);
                 $('detailFullSection').hidden = true;
                 $('detailFullSynopsis').textContent = '';
                 detailText('detailNotice', '');
+                detailText('detailSynopsisOrigin', '');
                 $('detailSynopsis').textContent = local || 'Looking up this newly added anime…';
-                detailText('detailSynopsisOrigin', local ? 'Short story overview · built in to this website' : '');
-                if (local && /Season [2-9]|Part 2/i.test(entry.info.key)) {
-                    detailText('detailSynopsisOrigin', 'Short story overview · may describe the broader series or continuation');
-                }
+                if (local) return;
                 const saved = savedDetails(entry.info);
-                if (saved) {
-                    showDetailDescription(saved, entry);
-                } else if (local) {
-                    // The synopsis is already there. Extra facts and the
-                    // provider's full description are optional, on demand.
-                    void loadDetailDescription(entry);
-                } else {
-                    void loadDetailDescription(entry);
-                }
+                if (saved?.synopsis) showDetailDescription(saved, entry);
+                else void loadDetailDescription(entry);
             }
 
             async function loadDetailDescription(entry) {
                 const version = ++detailVersion;
-                const local = getInstantSynopsis(entry);
-                setDetailButton('Loading catalogue details…', true);
-                detailText('detailNotice', '');
-                if (!local) $('detailSynopsis').textContent = 'Loading anime description…';
+                $('detailSynopsis').textContent = 'Loading anime description…';
                 try {
                     const data = await getDetails(entry.info);
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     showDetailDescription(data, entry);
                 } catch (error) {
                     if (version !== detailVersion || !$('animeDialog').open) return;
-                    // Keep instant text readable even if the API fails or
-                    // rate limits the optional catalogue lookup.
-                    if (!local) $('detailSynopsis').textContent = 'The online description is temporarily unavailable.';
-                    detailText('detailNotice', error instanceof LookupLimited
-                        ? 'The catalogue provider is rate limited. You can retry after ' + new Date(error.until).toLocaleTimeString() + '. Your posters and saved overview are unaffected.'
-                        : 'The online catalogue could not be reached. Your poster and personal notes are still available.');
-                    setDetailButton('↻ Retry catalogue lookup');
+                    $('detailSynopsis').textContent = 'The online description is temporarily unavailable. Reopen details to try again.';
                 }
             }
 
