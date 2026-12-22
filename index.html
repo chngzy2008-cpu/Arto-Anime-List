@@ -735,6 +735,23 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
         padding-right: clamp(18px, 2vw, 40px);
     }
 }
+
+/* Centre the desktop page tabs independently of the right-aligned Sync button. */
+@media (min-width: 1100px) {
+    #nav {
+        position: relative;
+        justify-content: center;
+        padding-inline: 110px;
+    }
+    #nav #refresh {
+        position: absolute;
+        right: clamp(18px, 2vw, 40px);
+        top: 50%;
+        transform: translateY(-50%);
+        margin-left: 0;
+    }
+    #nav #refresh:active { transform: translateY(-50%) scale(.97); }
+}
 </style>
     </head>
 
