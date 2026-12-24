@@ -791,6 +791,25 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
 #mobileWarning p { font-size:16px; line-height:1.6; margin:0 0 24px; }
 #mobileWarning button { min-width:140px; background:#72e8f7; color:#092131; font-weight:700; }
 html.mobile-warning-open { overflow:hidden; }
+/* Watchlist priority display only. */
+#grid > .watch-priority-card { position: relative; }
+#grid > .watch-priority-card > .watch-priority-art { position: relative; flex: 0 0 auto; width: 100%; }
+.watch-priority-art::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--watch-priority-color); pointer-events: none; }
+#grid .watch-priority-label { position: absolute; top: 7px; right: 7px; z-index: 2; max-width: calc(100% - 14px); color: var(--watch-priority-color); background: #07121fee; border: 1px solid currentColor; border-radius: 5px; padding: 4px 7px; font-size: 11px; line-height: 1.2; font-weight: 700; text-align: center; }
+.watch-priority-meter { display: flex; gap: 3px; width: 100%; }
+.watch-priority-meter > span { height: 4px; flex: 1; background: #35495a; border-radius: 2px; }
+.watch-priority-meter > .filled { background: var(--watch-priority-color); }
+#grid > .watch-priority-heading { grid-column: 1 / -1; margin: 8px 0 0; font-size: 16px; min-width: 0; }
+#grid > .watch-priority-heading:first-child { margin-top: 0; }
+.watch-priority-heading > button { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 10px 12px; background: #102538; color: var(--watch-priority-color); border: 1px solid #305166; border-left: 3px solid var(--watch-priority-color); font-size: inherit; font-weight: 700; }
+.watch-priority-heading > button:hover, .watch-priority-heading > button:focus-visible { color: var(--watch-priority-color); border-color: var(--watch-priority-color); }
+.watch-priority-count { margin-left: auto; color: #adbfce; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.watch-priority-chevron { flex: 0 0 auto; font-size: 13px; }
+body[data-view="list"] #grid > .watch-priority-card > .watch-priority-art { width: 90px; flex: 0 0 90px; }
+body[data-view="list"] #grid .watch-priority-label { position: static; align-self: flex-start; max-width: 100%; }
+body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-label { display: block !important; }
+body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-meter { display: flex !important; }
+@media(max-width:600px) { #grid .watch-priority-label { font-size: 10px; padding: 3px 5px; top: 5px; right: 5px; max-width: calc(100% - 10px); } }
 </style>
     </head>
 
@@ -1791,7 +1810,11 @@ html.mobile-warning-open { overflow:hidden; }
                 for (const [id, i] of [['genre', 2], ['priority', 4]]) {
                     const e = $(id), old = e.value;
                     e.replaceChildren(new Option(id === 'genre' ? 'All genres' : 'All priorities', ''));
-                    [...new Set(source.map(r => r[i]).filter(Boolean))].sort().forEach(v => e.add(new Option(v, v)));
+                    if (id === 'priority' && page === 'Watchlist') {
+                        watchPriorityGroups.forEach(g => e.add(new Option(g.label, g.key)));
+                    } else {
+                        [...new Set(source.map(r => r[i]).filter(Boolean))].sort().forEach(v => e.add(new Option(v, v)));
+                    }
                     e.value = [...e.options].some(o => o.value === old) ? old : '';
                 }
                 if (page === 'Animes Done Watching')
@@ -2210,16 +2233,30 @@ html.mobile-warning-open { overflow:hidden; }
             });
 
             function card(title, meta, rate, review, art = true, season = '', override = '', parts = null, context = '') {
-                const c = node('article', '', 'card'), index = $('grid').childElementCount + $('extra').querySelectorAll('.card').length;
+                const watchPriority = art && page === 'Watchlist' && !context && parts ? watchPriorityLevel(parts[2]) : null;
+                const c = node('article', '', 'card'), index = (page === 'Watchlist' && !context && parts ? $('grid').querySelectorAll(':scope > .card').length : $('grid').childElementCount) + $('extra').querySelectorAll('.card').length;
                 let poster;
                 if (art) {
                     poster = node('div', '◈ ARTWORK', 'poster is-loading');
                     poster.dataset.title = title;
-                    c.append(poster);
+                    if (watchPriority) {
+                        c.classList.add('watch-priority-card');
+                        c.style.setProperty('--watch-priority-color', watchPriority.color);
+                        const artwork = node('div', '', 'watch-priority-art');
+                        artwork.append(poster);
+                        c.append(artwork);
+                    } else c.append(poster);
                 }
                 const b = node('div', '', 'body');
                 if (context) b.append(node('div', context, 'eyebrow'));
-                b.append(makeMeta(meta, parts), node('h3', title));
+                if (watchPriority) b.append(node('span', watchPriority.label, 'watch-priority-label'));
+                b.append(makeMeta(meta, watchPriority ? [parts[0], parts[1], ''] : parts), node('h3', title));
+                if (watchPriority) {
+                    const meter = node('div', '', 'watch-priority-meter');
+                    meter.setAttribute('aria-hidden', 'true');
+                    for (let i = 0; i < 5; i++) meter.append(node('span', '', i < watchPriority.level ? 'filled' : ''));
+                    b.append(meter);
+                }
                 if (rate)
                     b.append(node('div', rate, 'rating'));
                 if (review) {
@@ -2561,15 +2598,74 @@ html.mobile-warning-open { overflow:hidden; }
             // PAGES, SEARCH, SORTING AND STATISTICS
             // ===========================================================
 
+            // Watchlist priority presentation; sheet values remain untouched.
+            const watchPriorityLevels = [
+                {key:'very-high', label:'Very High', color:'#FB7185', level:5},
+                {key:'high', label:'High', color:'#FB923C', level:4},
+                {key:'medium', label:'Medium', color:'#FACC15', level:3},
+                {key:'low', label:'Low', color:'#60A5FA', level:2},
+                {key:'very-low', label:'Very Low', color:'#94A3B8', level:1}
+            ];
+            function watchPriorityLevel(status) {
+                const value = normalise(status).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/ priority$/, '');
+                return watchPriorityLevels.find(p => normalise(p.label) === value) || null;
+            }
+            const watchPriorityGroups = [
+                {key:'status-ongoing', label:'On-going', color:'#63eaff'},
+                {key:'status-next', label:'Next', color:'#ffd58a'},
+                ...watchPriorityLevels.map(p => ({...p, label:p.label + ' Priority'})),
+                {key:'status-dropped', label:'Dropped', color:'#a78bfa'}
+            ];
+            const collapsedWatchPriority = new Set();
+            function watchPriorityGroup(status) {
+                const level = watchPriorityLevel(status);
+                if (level) return level.key;
+                if (normalise(status) === 'dropped') return 'status-dropped';
+                const key = statusClass(status);
+                // Keep unclassified entries visible without a separate section.
+                return ['status-ongoing','status-next'].includes(key) ? key : 'very-low';
+            }
+            function renderWatchPriorityGroups(items) {
+                const host = $('grid');
+                for (const group of watchPriorityGroups) {
+                    const entries = items.filter(r => watchPriorityGroup(r[4]) === group.key);
+                    if (!entries.length) continue;
+                    const heading = node('h2', '', 'watch-priority-heading');
+                    heading.style.setProperty('--watch-priority-color', group.color);
+                    const button = node('button'); button.type = 'button';
+                    const count = node('span', entries.length + ' anime', 'watch-priority-count');
+                    const chevron = node('span', '', 'watch-priority-chevron'); chevron.setAttribute('aria-hidden', 'true');
+                    button.append(node('span', group.label), count, chevron);
+                    heading.append(button); host.append(heading);
+                    const cards = [];
+                    entries.forEach((r, i) => {
+                        libraryCard(r);
+                        const card = host.lastElementChild;
+                        card.id = 'watch-priority-' + group.key + '-' + i;
+                        cards.push(card);
+                    });
+                    button.setAttribute('aria-controls', cards.map(card => card.id).join(' '));
+                    const update = () => {
+                        const collapsed = collapsedWatchPriority.has(group.key);
+                        button.setAttribute('aria-expanded', String(!collapsed));
+                        chevron.textContent = collapsed ? '▸' : '▾';
+                        cards.forEach(card => { card.hidden = collapsed; });
+                    };
+                    button.onclick = () => {
+                        if (collapsedWatchPriority.has(group.key)) collapsedWatchPriority.delete(group.key);
+                        else collapsedWatchPriority.add(group.key);
+                        update();
+                    };
+                    update();
+                }
+            }
             let quickStatus = '';
             const quickGroups = [
-                ['', 'All', '#63eaff'], ['status-ongoing', 'On-going', '#63eaff'],
-                ['status-next', 'Next', '#ffd58a'], ['status-upcoming', 'Upcoming', '#b9a0ed'],
-                ['other', 'Other', '#91b5ca']
+                ['', 'All', '#63eaff'],
+                ...watchPriorityGroups.map(g => [g.key, g.label, g.color])
             ];
             function quickGroup(r) {
-                const k = statusClass(r[4]);
-                return ['status-ongoing','status-next','status-upcoming'].includes(k) ? k : 'other';
+                return watchPriorityGroup(r[4]);
             }
             function renderQuickStatus() {
                 const host = $('quickStatus'), watch = listForPage();
@@ -2589,7 +2685,10 @@ html.mobile-warning-open { overflow:hidden; }
                 if (mode === 'lowest') a.sort((x,y)=>(score(x[5]) ?? Infinity)-(score(y[5]) ?? Infinity));
                 if (mode === 'title') a.sort((x,y)=>clean(x[1]).localeCompare(clean(y[1])));
                 if (mode === 'title-desc') a.sort((x,y)=>clean(y[1]).localeCompare(clean(x[1])));
-                if (mode === 'watch-priority') a.sort((x,y)=>priority(x)-priority(y));
+                if (mode === 'watch-priority') {
+                    const rank = r => page === 'Watchlist' ? watchPriorityGroups.findIndex(g => g.key === watchPriorityGroup(r[4])) : priority(r);
+                    a.sort((x,y)=>rank(x)-rank(y));
+                }
                 if (mode === 'random') for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
                 return a;
             }
@@ -2664,10 +2763,11 @@ html.mobile-warning-open { overflow:hidden; }
                 }
                 a = listForPage();
                 const q = normalise($('search').value);
-                a = a.filter(r => normalise(r.slice(1, 7).join(' ')).includes(q) && (!$('genre').value || r[2] === $('genre').value) && (page === 'Animes Done Watching' || !$('priority').value || r[4] === $('priority').value));
+                a = a.filter(r => normalise(r.slice(1, 7).join(' ')).includes(q) && (!$('genre').value || r[2] === $('genre').value) && (page === 'Animes Done Watching' || !$('priority').value || (page === 'Watchlist' ? watchPriorityGroup(r[4]) === $('priority').value : r[4] === $('priority').value)));
                 if (page === 'Watchlist' && quickStatus) a = a.filter(r => quickGroup(r) === quickStatus);
                 sortLibrary(a, $('sort').value);
-                a.forEach(r => libraryCard(r));
+                if (page === 'Watchlist' && $('sort').value === 'watch-priority') renderWatchPriorityGroups(a);
+                else a.forEach(r => libraryCard(r));
                 showCount(a.length, 'entries');
                 if (!a.length)
                     $('extra').textContent = 'No matching entries.';
@@ -2685,7 +2785,7 @@ html.mobile-warning-open { overflow:hidden; }
                     $('search').value = '';
                     $('genre').value = '';
                     $('priority').value = '';
-                    $('sort').value = 'sheet';
+                    $('sort').value = p === 'Watchlist' ? 'watch-priority' : 'sheet';
                     quickStatus = '';
                     filters();
                     render();
