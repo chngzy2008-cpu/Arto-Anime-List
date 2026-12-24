@@ -480,6 +480,7 @@
             #count { color: var(--muted); font-size: 12px; margin-top: 12px; }
             .controls { background: #102538a0; padding: 12px; border: 1px solid var(--edge); border-radius: 12px; margin-top: 15px; }
             .controls input, .controls select { background: #0b1e2e; font-size: 13px; }
+            #controls:has(#sort[hidden]) #search { flex: 1 1 100%; min-width: 0; width: 100%; }
             .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--poster-min)), 1fr)); align-items: stretch; gap: 18px; margin-top: 15px; }
             body[data-density="compact"] { --poster-min: 165px; }
             body[data-density="large"] { --poster-min: 300px; }
@@ -2625,7 +2626,7 @@ body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-m
                 // Keep unclassified entries visible without a separate section.
                 return ['status-ongoing','status-next'].includes(key) ? key : 'very-low';
             }
-            function renderWatchPriorityGroups(items) {
+            function renderWatchPriorityGroups(items, searching = false) {
                 const host = $('grid');
                 for (const group of watchPriorityGroups) {
                     const entries = items.filter(r => watchPriorityGroup(r[4]) === group.key);
@@ -2646,12 +2647,14 @@ body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-m
                     });
                     button.setAttribute('aria-controls', cards.map(card => card.id).join(' '));
                     const update = () => {
-                        const collapsed = collapsedWatchPriority.has(group.key);
+                        const collapsed = !searching && collapsedWatchPriority.has(group.key);
                         button.setAttribute('aria-expanded', String(!collapsed));
                         chevron.textContent = collapsed ? '▸' : '▾';
                         cards.forEach(card => { card.hidden = collapsed; });
                     };
+                    button.disabled = searching;
                     button.onclick = () => {
+                        if (searching) return;
                         if (collapsedWatchPriority.has(group.key)) collapsedWatchPriority.delete(group.key);
                         else collapsedWatchPriority.add(group.key);
                         update();
@@ -2712,9 +2715,10 @@ body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-m
                 $('stats').replaceChildren();
                 $('extra').replaceChildren();
                 $('controls').hidden = !!globalQuery || !['Animes Done Watching', 'Watchlist'].includes(page);
-                $('priority').hidden = page === 'Animes Done Watching';
-                $('quickStatus').hidden = !hasData || !!globalQuery || page !== 'Watchlist';
-                if (!$('quickStatus').hidden) renderQuickStatus();
+                $('genre').hidden = $('sort').hidden = page === 'Watchlist';
+                $('priority').hidden = page === 'Animes Done Watching' || page === 'Watchlist';
+                $('search').placeholder = page === 'Watchlist' ? 'Search anime by title…' : 'Search anime…';
+                $('quickStatus').hidden = true;
                 document.querySelectorAll('nav button[data-page]').forEach(b => {
                     const active = !globalQuery && b.dataset.page === page;
                     b.classList.toggle('active', active);
@@ -2763,11 +2767,17 @@ body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-m
                 }
                 a = listForPage();
                 const q = normalise($('search').value);
+                if (page === 'Watchlist') {
+                    const titleQuery = q.trim();
+                    a = a.filter(r => normalise(r[1]).includes(titleQuery));
+                    renderWatchPriorityGroups(a, !!titleQuery);
+                    showCount(a.length, 'entries');
+                    if (!a.length) $('extra').textContent = 'No matching entries.';
+                    return;
+                }
                 a = a.filter(r => normalise(r.slice(1, 7).join(' ')).includes(q) && (!$('genre').value || r[2] === $('genre').value) && (page === 'Animes Done Watching' || !$('priority').value || (page === 'Watchlist' ? watchPriorityGroup(r[4]) === $('priority').value : r[4] === $('priority').value)));
-                if (page === 'Watchlist' && quickStatus) a = a.filter(r => quickGroup(r) === quickStatus);
                 sortLibrary(a, $('sort').value);
-                if (page === 'Watchlist' && $('sort').value === 'watch-priority') renderWatchPriorityGroups(a);
-                else a.forEach(r => libraryCard(r));
+                a.forEach(r => libraryCard(r));
                 showCount(a.length, 'entries');
                 if (!a.length)
                     $('extra').textContent = 'No matching entries.';
