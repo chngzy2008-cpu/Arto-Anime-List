@@ -893,6 +893,20 @@ body[data-view=list] #grid .watch-priority-meter {max-width:150px}
 #animeDialog .detail-section p {color:#c6d2df;line-height:1.75}
 @media(max-width:600px){.catalogue-layout button{padding:7px 8px}.page-actions{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.card .body h3{font-size:14px}.card .meta-chip{font-size:11px}body[data-view=list] #grid>.card{gap:12px}#animeDialog .detail-layout{grid-template-columns:minmax(0,92px) minmax(0,1fr);padding:0 16px 22px;gap:14px;margin-top:-40px}#animeDialog .detail-cover{margin:0}#animeDialog #detailTitle{font-size:23px}#animeDialog #detailOverview{margin-left:-106px;margin-top:32px}#animeDialog .detail-layout:has(.detail-cover[hidden]) #detailOverview{margin-left:0}}
 
+/* Restore original tier accents and refine catalogue surfaces. */
+.v3-panel.v3-tier {border-left:5px solid var(--tier-color);}
+.v3-panel.v3-tier > h3 {color:var(--tier-color);}
+.metric-track {background:#091a29;box-shadow:inset 0 0 0 1px #050e17;}
+.card {padding:7px;border-radius:12px;overflow:hidden;}
+.card .body {padding:10px 4px 5px;}
+.card img,.card .poster {border-radius:7px;}
+.card .rating.poster-score {top:14px;right:14px;}
+.card.watch-priority-card .rating.poster-score {top:41px;}
+#grid .watch-priority-label {top:12px;right:12px;}
+body[data-view=list] #grid>.card {border-radius:12px;}
+body[data-view=list] #grid .watch-priority-label {position:static;}
+@media(max-width:600px){.card{padding:5px}.card .rating.poster-score{top:11px;right:11px}#grid .watch-priority-label{top:10px;right:10px}}
+
 #density,#densityLabel,.v3-tools:has(#v3view){display:none!important}
 </style>
     </head>
