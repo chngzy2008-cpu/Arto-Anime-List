@@ -2917,7 +2917,7 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
                         const hon = /^Honourable Mention/i.test(r[11]);
                         card(r[11].replace(/^Honourable Mention:\s*/i, ''), hon ? 'HONOURABLE MENTION' : 'TOP ' + (++rank), '', '', true, '', r[16]);
                     });
-                    showCount($('grid').childElementCount, 'favourites and honourable mentions');
+                    showCount($('grid').childElementCount, 'favourites');
                     v3Home();
                     return;
                 }
