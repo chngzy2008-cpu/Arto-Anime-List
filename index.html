@@ -815,13 +815,14 @@ body[data-theme4=black]{--accent:#e1e1e1;--base:#000;--panel:#101010;--glow:#171
 body[data-theme4=crimson]{--accent:#ff9ba7;--base:#17090f;--panel:#301522;--glow:#512333}
 body[data-theme4=violet]{--accent:#c7b5ff;--base:#100c20;--panel:#211a38;--glow:#392b61}
 body{--cyan:var(--accent);--surface:var(--panel);background:radial-gradient(ellipse at top right,var(--glow),var(--base) 65%);background-attachment:fixed}
-header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .nav-shell{background:color-mix(in srgb,var(--base) 90%,transparent)}
+header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .nav-shell{background:color-mix(in srgb,var(--base) 90%,transparent)}
 .card,.stat,.dash-panel,.v3-panel,#animeDialog,.controls{background:var(--panel);border-color:color-mix(in srgb,var(--accent) 22%,var(--panel));border-radius:16px}
 .card img{object-fit:cover} .tag,.eyebrow,.brand small,.card .details-trigger{color:var(--accent)}
 #animeDialog{width:min(1000px,96vw);max-height:90dvh} #animeDialog::before{height:380px;opacity:.45;filter:blur(3px)} .detail-layout{padding:32px;gap:30px;grid-template-columns:minmax(0,240px) minmax(0,1fr)}
 #detailRelease,#detailFacts,#detailStudio,#detailDates,#detailCountdown,#detailGenres,#detailTrailer,#v3stream{display:revert!important} [hidden]{display:none!important} #animeDialog [hidden]{display:none!important}
 .v4-group{grid-column:1/-1;border:1px solid var(--edge);border-radius:14px;padding:12px;background:var(--panel)} .v4-group summary{cursor:pointer;font-weight:700;padding:8px;color:var(--accent)} .v4-group .grid{margin-top:8px} .v4-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .v4-tools select{min-width:0;max-width:100%} .v3-tools input[type=checkbox]{min-width:0;width:auto;flex:none} .v4-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .v4-compare img{width:min(100%,180px);border-radius:10px} .v4-compare select{width:100%} .v4-release{padding:12px;border-bottom:1px solid var(--edge)}
 @media(max-width:760px){.detail-layout{grid-template-columns:1fr;padding:18px}.v4-compare{grid-template-columns:1fr} #nav{justify-content:flex-start} .v3-tools{font-size:12px}}
+.anime-entry-count { flex: 0 0 100%; font-size: 13px; color: var(--muted); padding: 4px 0; }
 </style>
     </head>
 
@@ -853,7 +854,7 @@ header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .na
                 </div>
             </div>
             <div class="v3-tools" aria-label="Display settings">
-<label for="theme4">Theme</label><select id="theme4"><option value="midnight">Midnight</option><option value="black">AMOLED</option><option value="crimson">Crimson</option><option value="violet">Violet</option></select><label><input type="checkbox" id="groupMode" checked> Group titles</label><label for="v3view">View</label><select id="v3view"><option value="cards">Cards</option><option value="posters">Poster only</option><option value="list">List</option></select>
+<label for="v3view">View</label><select id="v3view"><option value="cards">Cards</option><option value="posters">Poster only</option><option value="list">List</option></select>
 </div><div id="stats" class="stats"></div>
             <div id="hero" hidden></div>
             <div id="picker" hidden aria-live="polite"></div>
@@ -939,7 +940,7 @@ header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .na
                 'Watchlist',
                 'Recommendations by Friends',
                 'Anime Games',
-                'Statistics', 'Tier List', 'Release Calendar', 'Compare', 'Collections', 'Anime Wrapped'
+                'Statistics', 'Tier List'
             ];
             const clean = s => String(s ?? '').replace(/^[*?]+\s*/, '').trim();
             const normalise = s => clean(s).normalize('NFKC').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').toLowerCase();
@@ -2364,8 +2365,7 @@ header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .na
             }
 
             function summary(a) {
-                stat(uniqueAnimeCount(a), 'Unique anime');
-                stat(a.length, 'Season / arc entries');
+                $('stats').append(node('div', 'Anime entries: ' + uniqueAnimeCount(a), 'anime-entry-count'));
                 stat([...groupAnime(a).values()].filter(g=>g.every(isDone)).length, 'Completed anime');
                 stat(uniqueAnimeCount(a.filter(r => !isDone(r))), 'Watchlist anime');
                 const rated = a.map(r => score(r[5])).filter(x => x !== null);
@@ -2766,7 +2766,7 @@ header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .na
                     return;
                 }
                 if (globalQuery) { renderGlobal(globalQuery); return; }
-                if (v4Page() || v3Render()) return;
+                if (v3Render()) return;
                 if (page === 'Home' || page === 'Statistics')
                     summary(a);
                 if (page === 'Home') {
@@ -2777,7 +2777,7 @@ header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .na
                         card(r[11].replace(/^Honourable Mention:\s*/i, ''), hon ? 'HONOURABLE MENTION' : 'TOP ' + (++rank), '', '', true, '', r[16]);
                     });
                     showCount($('grid').childElementCount, 'favourites and honourable mentions');
-                    v3Home(); smartRecommendations();
+                    v3Home();
                     return;
                 }
                 if (page === 'Statistics') {
@@ -2804,15 +2804,16 @@ header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .na
                 if (page === 'Watchlist') {
                     const titleQuery = q.trim();
                     a = a.filter(r => normalise(r.slice(1,7).join(' ')).includes(titleQuery) && (!$('genre').value || r[2] === $('genre').value) && (!$('priority').value || watchPriorityGroup(r[4]) === $('priority').value));
-                    if ($('groupMode').checked) renderGrouped(a); else renderWatchPriorityGroups(a, !!titleQuery);
-                    showCount(a.length, 'entries');
+                    renderWatchPriorityGroups(a, !!titleQuery);
+                    $('count').textContent = 'Anime entries: ' + uniqueAnimeCount(a); $('count').hidden = false;
                     if (!a.length) $('extra').textContent = 'No matching entries.';
                     return;
                 }
                 a = a.filter(r => normalise(r.slice(1, 7).join(' ')).includes(q) && (!$('genre').value || r[2] === $('genre').value) && (page === 'Animes Done Watching' || !$('priority').value || (page === 'Watchlist' ? watchPriorityGroup(r[4]) === $('priority').value : r[4] === $('priority').value)));
                 sortLibrary(a, $('sort').value);
-                renderGrouped(a);
-                showCount(uniqueAnimeCount(a), 'anime · '+a.length+' entries');
+                a.forEach(r=>libraryCard(r));
+                $('count').textContent = 'Anime entries: ' + uniqueAnimeCount(a);
+                $('count').hidden = false;
                 if (!a.length)
                     $('extra').textContent = 'No matching entries.';
             }
@@ -2892,15 +2893,7 @@ header{padding-block:34px} .brand h1{font-weight:800;letter-spacing:-.055em} .na
 
             function groupAnime(a){const m=new Map();for(const r of a){const k=normalise(r[1]);if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return m;}
             function uniqueAnimeCount(a){return groupAnime(a).size;}
-            function renderGrouped(a){if(!$('groupMode').checked){a.forEach(r=>libraryCard(r));return;}for(const g of groupAnime(a).values()){if(g.length===1){libraryCard(g[0]);continue;}const d=node('details','','v4-group');d.append(node('summary',g[0][1]+' · '+g.length+' seasons / arcs'));const grid=node('div','','grid');d.append(grid);$('grid').append(d);for(const r of g){libraryCard(r);grid.append($('grid').lastElementChild);}}}
             function friendBoard(){const m=new Map();for(const r of rows.filter(r=>r[8]&&r[10])){const k=clean(r[10]);const v=m.get(k)||{n:0,ratings:[]};v.n++;const matches=library().filter(x=>normalise(x[1])===normalise(r[8])).map(x=>score(x[5])).filter(x=>x!==null);if(matches.length)v.ratings.push(matches.reduce((a,b)=>a+b,0)/matches.length);m.set(k,v);}const p=v3Panel('Friend recommendation leaderboard');for(const [k,v] of [...m].sort((a,b)=>b[1].n-a[1].n))p.append(node('p',k+' · '+v.n+' recommendations · '+(v.ratings.length?(v.ratings.reduce((a,b)=>a+b,0)/v.ratings.length).toFixed(2)+' mean Arto rating':'No matched ratings')));}
-            function smartRecommendations(){const a=library(),weights=new Map();for(const r of a){const n=score(r[5]);if(n!==null)weights.set(r[2],(weights.get(r[2])||0)+Math.max(0,n-7));}const picks=[...groupAnime(a.filter(r=>!isDone(r))).values()].map(g=>g[0]).filter(r=>weights.get(r[2])>0).sort((a,b)=>weights.get(b[2])-weights.get(a[2])).slice(0,8);v3Strip('Watchlist highlights · based on Arto’s rated genres',picks);}
-            let releaseGeneration=0;
-            function v4Page(){const a=library();if(page==='Compare'){const p=v3Panel('Anime comparison'),wrap=node('div','','v4-compare');p.append(wrap);for(let i=0;i<2;i++){const col=node('div'),sel=node('select'),out=node('div');a.forEach((r,j)=>sel.add(new Option(r[1]+(r[3]?' · '+r[3]:''),j)));col.append(sel,out);wrap.append(col);sel.value=String(Math.min(i,a.length-1));const draw=()=>{out.replaceChildren();const r=a[Number(sel.value)];if(!r)return;const info=resolveArtwork(r[1],r[3],r[14]);const url=info.custom||cached(info.key)||info.direct;if(url){const img=node('img');img.src=url;img.alt=r[1];out.append(img);}out.append(node('h3',r[1]),node('p',[r[2],r[3],r[4],r[5]?'Arto rating: '+r[5]:'Unrated'].filter(Boolean).join(' · ')),node('p',getInstantSynopsis({title:r[1],season:r[3],info})),node('p',r[6]||''));};sel.onchange=draw;draw();}return true;}
-            if(page==='Collections'){const p=v3Panel('Genre collections');const genres=[...new Set(a.map(r=>r[2]).filter(Boolean))].sort();const sel=node('select');genres.forEach(g=>sel.add(new Option(g,g)));p.append(sel);const draw=()=>{$('grid').replaceChildren();renderGrouped(a.filter(r=>r[2]===sel.value));};sel.onchange=draw;draw();return true;}
-            if(page==='Anime Wrapped'){summary(a);const p=v3Panel('Collection recap · all time');p.append(node('p','Annual completion dates are not available in the existing sheet schema. This recap reflects the current collection, not a calendar year.'));v3Strip('Highest rated entries',a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5])).slice(0,10));friendBoard();return true;}
-            if(page==='Release Calendar'){const p=v3Panel('Release calendar'),status=node('p','Select a watchlist entry to retrieve its published release information.'),sel=node('select'),result=node('div');const watch=a.filter(r=>!isDone(r));watch.forEach((r,i)=>sel.add(new Option(r[1]+' '+(r[3]||''),i)));const b=node('button','Load release information');p.append(sel,b,status,result);b.onclick=async()=>{const r=watch[Number(sel.value)];if(!r)return;const gen=++releaseGeneration;b.disabled=true;status.textContent='Loading catalogue metadata…';try{const data=await getDetails(resolveArtwork(r[1],r[3],r[14]));if(gen!==releaseGeneration||!p.isConnected)return;result.replaceChildren(node('h3',r[1]),node('p',[data?.start,data?.status,data?.episodes?data.episodes+' episodes':''].filter(Boolean).join(' · ')||'No published release information.'));const line=node('p',releaseCountdown(data)||'No upcoming date confirmed.');result.append(line);const timer=setInterval(()=>{if(!line.isConnected){clearInterval(timer);return;}line.textContent=releaseCountdown(data)||'No upcoming date confirmed.';},30000);status.textContent='Catalogue metadata · '+(data?.label||'provider');}catch{status.textContent='Release information unavailable; retry later.';}finally{b.disabled=false;}};return true;}return false;}
-            const theme4=$('theme4');theme4.value=['midnight','black','crimson','violet'].includes(getStorage('arto-theme4'))?getStorage('arto-theme4'):'midnight';document.body.dataset.theme4=theme4.value;theme4.onchange=()=>{document.body.dataset.theme4=theme4.value;putStorage('arto-theme4',theme4.value);};$('groupMode').onchange=render;
             // Public details: enrich only on demand, without replacing local synopsis or review.
             const originalOpen4=openAnimeDetails;openAnimeDetails=function(entry,card,trigger){originalOpen4(entry,card,trigger);getDetails(entry.info).then(data=>{if(currentDetail!==entry||!$('animeDialog').open||!data)return;detailText('detailRelease',[data.format,data.year,data.episodes?data.episodes+' episodes':''].filter(Boolean).join(' · '));detailText('detailStudio',data.studios?.join(', '));detailText('detailDates',[data.start,data.end].filter(Boolean).join(' — '));detailText('detailCountdown',releaseCountdown(data));detailText('detailFacts',data.status||'');const genres=$('detailGenres');genres.replaceChildren(...(data.genres||[]).map(g=>node('span',g,'detail-genre')));genres.hidden=!data.genres?.length;const t=$('detailTrailer');if(validURL(data.trailer)){t.href=data.trailer;t.hidden=false;}}).catch(()=>{});};
 
