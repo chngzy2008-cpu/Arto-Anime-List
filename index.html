@@ -823,6 +823,77 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
 .v4-group{grid-column:1/-1;border:1px solid var(--edge);border-radius:14px;padding:12px;background:var(--panel)} .v4-group summary{cursor:pointer;font-weight:700;padding:8px;color:var(--accent)} .v4-group .grid{margin-top:8px} .v4-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .v4-tools select{min-width:0;max-width:100%} .v3-tools input[type=checkbox]{min-width:0;width:auto;flex:none} .v4-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .v4-compare img{width:min(100%,180px);border-radius:10px} .v4-compare select{width:100%} .v4-release{padding:12px;border-bottom:1px solid var(--edge)}
 @media(max-width:760px){.detail-layout{grid-template-columns:1fr;padding:18px}.v4-compare{grid-template-columns:1fr} #nav{justify-content:flex-start} .v3-tools{font-size:12px}}
 .anime-entry-count { flex: 0 0 100%; font-size: 13px; color: var(--muted); padding: 4px 0; }
+
+/* ARTO — poster gallery and cinematic details */
+body { --accent:#8bd8ed; --base:#080f19; --panel:#111d2b; --glow:#14283b; --edge:#29394a; --muted:#a6b5c5; --ink:#e8edf4; background:#080f19; }
+.brand h1 {font-weight:400}
+.page-top {align-items:center;margin:28px 0 14px}
+#heading {font-weight:500;letter-spacing:-.025em}
+.page-actions {gap:12px}
+.catalogue-layout {display:flex;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:9px;background:#101c29;overflow-x:auto;max-width:100%}
+.catalogue-layout button {white-space:nowrap;border:0;background:transparent;color:var(--muted);padding:8px 12px;font-size:12px;box-shadow:none}
+.catalogue-layout button[aria-pressed=true] {background:#283b4c;color:#e8edf4}
+.v3-tools {margin:0;gap:8px}
+.controls {background:transparent;border:0;padding:0;gap:10px;margin:16px 0}
+.controls input,.controls select {background:#111d2b;border-color:#29394a;border-radius:7px}
+.grid {gap:26px 20px;--poster-min:220px;align-items:stretch}
+body[data-density=compact] .grid {--poster-min:165px;gap:18px 14px}
+body[data-density=large] .grid {--poster-min:310px;gap:30px 24px}
+.card {position:relative;border:0;border-radius:8px;background:transparent;box-shadow:none;overflow:visible;transition:background .2s,transform .2s}
+.card:hover {background:#111d2b;box-shadow:none;transform:translateY(-3px)}
+.card img,.card .poster {border-radius:8px;width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.card img {transition:filter .2s,box-shadow .2s}
+.card:hover img {filter:brightness(1.07);box-shadow:0 8px 25px #0007}
+.card .body {padding:12px 5px 8px;gap:6px;min-width:0}
+.card .body h3 {order:-2;font-weight:550;font-size:16px;line-height:1.35;color:var(--ink)}
+.card .meta-parts {gap:4px 8px}
+.card .meta-chip {border:0;background:transparent;padding:0;font-weight:400;font-size:12px;color:var(--muted)}
+.card .meta-chip[class*=status-] {background:transparent;color:#9eb9c9}
+.card .meta-chip.status-done {color:#81c6a1}
+.card .meta-chip.status-ongoing {color:#8bd8ed}
+.card .meta-chip.status-next {color:#ffd58a}
+.card .meta-chip.status-upcoming {color:#b9a0ed}
+.card .tag {color:var(--muted);font-size:12px}
+.card .rating.poster-score {position:absolute;top:9px;right:9px;z-index:2;background:#080f19ed;border-radius:6px;padding:5px 8px;font-size:12px;max-width:calc(100% - 18px);overflow-wrap:anywhere;line-height:1.3;color:#ffdb9b}
+.card.watch-priority-card .rating.poster-score {top:36px}
+.card .review-block {font-size:12px;color:#c1cbd7}
+.card.clickable:not(.game-card) .review-block:not(.friend-credit) {display:none}
+.card .review-label {font-size:10px;letter-spacing:.06em}
+.card .details-trigger {background:transparent;border:0;text-align:left;padding:5px 0;font-size:12px;font-weight:500;color:var(--accent);box-shadow:none;align-self:flex-start;width:auto;margin-top:auto}
+.card .details-trigger:hover {text-decoration:underline}
+#grid .watch-priority-label {font-size:10px}
+.watch-priority-art::after {border-radius:0 0 8px 8px}
+body[data-view=list] #grid {gap:0}
+body[data-view=list] #grid>.card {border-bottom:1px solid var(--edge);padding:14px 5px;gap:20px;border-radius:0;align-items:flex-start;transform:none}
+body[data-view=list] #grid>.card>img,body[data-view=list] #grid>.card>.poster,body[data-view=list] #grid>.watch-priority-card>.watch-priority-art {width:88px;flex:0 0 88px}
+body[data-view=list] #grid>.card>.body {padding:3px 0;gap:7px}
+body[data-view=list] #grid .card .body h3 {font-size:17px}
+body[data-view=list] #grid .card .rating.poster-score {position:static;order:-1;align-self:flex-start;background:transparent;padding:0;max-width:100%}
+body[data-view=list] #grid .card.clickable .review-block {display:block}
+body[data-view=list] #grid .watch-priority-label {position:static;order:-1}
+body[data-view=list] #grid .watch-priority-meter {max-width:150px}
+#animeDialog {width:min(940px,calc(100% - 32px));max-height:90dvh;border:1px solid #34475b;border-radius:14px;background:#111d2b;box-shadow:0 28px 100px #000a}
+#animeDialog::before {display:none}
+#animeDialog::backdrop {background:#03070cbb;backdrop-filter:blur(8px)}
+#animeDialog .detail-top {background:#111d2bf0;border:0;padding:10px 22px}
+#animeDialog .detail-top small {color:#a6b5c5;font-size:10px;letter-spacing:.14em}
+#closeDetails {background:#080f19b0;border:1px solid #34475b;border-radius:30px;font-size:12px}
+.detail-cinema {height:clamp(170px,32vw,310px);position:relative;isolation:isolate;overflow:hidden;background:#172638}
+.detail-cinema::before {content:'';position:absolute;inset:-18px;background:var(--detail-image,none) center 32%/cover no-repeat;filter:blur(15px);opacity:.75;z-index:-2}
+.detail-cinema.has-banner::before {inset:0;filter:none;opacity:1;background-image:var(--cinema-banner);background-position:center 35%}
+.detail-cinema::after {content:'';position:absolute;inset:0;background:linear-gradient(0deg,#111d2b 0%,#111d2b22 65%,#080f1933);z-index:-1}
+#animeDialog .detail-layout {position:relative;margin-top:-75px;grid-template-columns:minmax(0,185px) minmax(0,1fr);gap:28px;padding:0 32px 32px;align-items:start}
+#animeDialog .detail-layout:has(.detail-cover[hidden]) {grid-template-columns:1fr}
+#animeDialog .detail-cover {border:0;border-radius:8px;box-shadow:0 10px 30px #0008;width:100%}
+#animeDialog #detailTitle {font-weight:500;font-size:clamp(24px,4vw,38px);letter-spacing:-.035em;margin:0 0 12px}
+#animeDialog #detailMeta {color:#b9c8d6}
+#animeDialog #detailRating {font-size:18px;color:#ffdb9b;font-weight:550}
+#animeDialog .detail-section {border-color:#29394a;margin-top:22px;padding-top:18px}
+#animeDialog .detail-section h3 {font-weight:550;font-size:17px}
+#animeDialog .detail-section p {color:#c6d2df;line-height:1.75}
+@media(max-width:600px){.catalogue-layout button{padding:7px 8px}.page-actions{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.card .body h3{font-size:14px}.card .meta-chip{font-size:11px}body[data-view=list] #grid>.card{gap:12px}#animeDialog .detail-layout{grid-template-columns:minmax(0,92px) minmax(0,1fr);padding:0 16px 22px;gap:14px;margin-top:-40px}#animeDialog .detail-cover{margin:0}#animeDialog #detailTitle{font-size:23px}#animeDialog #detailOverview{margin-left:-106px;margin-top:32px}#animeDialog .detail-layout:has(.detail-cover[hidden]) #detailOverview{margin-left:0}}
+
+#density,#densityLabel,.v3-tools:has(#v3view){display:none!important}
 </style>
     </head>
 
@@ -847,7 +918,7 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
                 <div><div class="eyebrow" id="pageEyebrow">ANIME COLLECTION</div><h2 id="heading"></h2></div>
                 <div class="page-actions">
                     <button id="randomPick" type="button" hidden>⤨ Pick an anime</button>
-                    <label for="density" id="densityLabel">Card size</label>
+                    <div class="catalogue-layout" id="catalogueLayout" role="group" aria-label="Catalogue layout"><button type="button" data-layout="compact" aria-pressed="false">Compact</button><button type="button" data-layout="normal" aria-pressed="false">Normal</button><button type="button" data-layout="large" aria-pressed="false">Large</button><button type="button" data-layout="list" aria-pressed="false">List</button><button type="button" data-layout="posters" aria-pressed="false">Poster only</button></div><label for="density" id="densityLabel">Card size</label>
                     <select id="density" aria-label="Card size">
                         <option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Large</option>
                     </select>
@@ -885,6 +956,7 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
                 <small>◈ ANIME DETAILS</small>
                 <button type="button" id="closeDetails" autofocus aria-label="Close anime details">✕ Close</button>
             </div>
+            <div class="detail-cinema" id="detailCinema" aria-hidden="true"></div>
             <div class="detail-layout">
                 <img class="detail-cover" id="detailPoster" alt="" hidden>
                 <div class="detail-info">
@@ -2231,6 +2303,17 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
                 const url = validURL(cardImage?.currentSrc || cardImage?.src)
                     || entry.info.custom || cached(entry.info.key) || entry.info.direct;
                 dialog.style.setProperty('--detail-image', url ? 'url(' + JSON.stringify(url) + ')' : 'none');
+                const cinema = $('detailCinema');
+                cinema.classList.remove('has-banner');
+                cinema.style.removeProperty('--cinema-banner');
+                const bannerRecord = detailRecord(entry.info);
+                const bannerKey = bannerRecord.provider + ':' + bannerRecord.id;
+                const banner = validURL(getStorage('arto-hero-banner-v1:' + bannerKey));
+                if (banner) {
+                    cinema.style.setProperty('--cinema-banner', 'url(' + JSON.stringify(banner) + ')');
+                    cinema.classList.add('has-banner');
+                }
+
                 poster.hidden = true;
                 poster.removeAttribute('src');
                 poster.alt = entry.title + ' cover';
@@ -2292,9 +2375,9 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
                     b.append(meter);
                 }
                 if (rate)
-                    b.append(node('div', rate, 'rating'));
+                    b.append(node('div', rate, 'rating' + (art ? ' poster-score' : '')));
                 if (review) {
-                    const reviewBlock = node('div', '', 'review-block');
+                    const reviewBlock = node('div', '', 'review-block' + ((context || page) === 'Recommendations by Friends' ? ' friend-credit' : ''));
                     reviewBlock.append(node('div', ((context || page) === 'Recommendations by Friends') ? 'Friend recommendation' : art ? "Arto's review" : 'Notes', 'review-label'), node('p', review));
                     b.append(reviewBlock);
                 }
@@ -2743,7 +2826,7 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
                 stopHero(); $('hero').replaceChildren(); $('hero').hidden = true;
                 $('picker').replaceChildren(); $('picker').hidden = true;
                 $('count').hidden = true;
-                $('density').hidden = $('densityLabel').hidden = !globalQuery && page === 'Statistics';
+                $('catalogueLayout').hidden = $('density').hidden = $('densityLabel').hidden = !globalQuery && page === 'Statistics';
                 $('randomPick').hidden = !hasData || !!globalQuery || !['Home', 'Watchlist'].includes(page);
                 $('grid').replaceChildren();
                 $('stats').replaceChildren();
@@ -2897,6 +2980,24 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
             // Public details: enrich only on demand, without replacing local synopsis or review.
             const originalOpen4=openAnimeDetails;openAnimeDetails=function(entry,card,trigger){originalOpen4(entry,card,trigger);getDetails(entry.info).then(data=>{if(currentDetail!==entry||!$('animeDialog').open||!data)return;detailText('detailRelease',[data.format,data.year,data.episodes?data.episodes+' episodes':''].filter(Boolean).join(' · '));detailText('detailStudio',data.studios?.join(', '));detailText('detailDates',[data.start,data.end].filter(Boolean).join(' — '));detailText('detailCountdown',releaseCountdown(data));detailText('detailFacts',data.status||'');const genres=$('detailGenres');genres.replaceChildren(...(data.genres||[]).map(g=>node('span',g,'detail-genre')));genres.hidden=!data.genres?.length;const t=$('detailTrailer');if(validURL(data.trailer)){t.href=data.trailer;t.hidden=false;}}).catch(()=>{});};
 
+            function refreshCatalogueLayout() {
+                const view = $('v3view').value;
+                const active = view === 'cards' ? $('density').value : view;
+                $('catalogueLayout').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === active)));
+            }
+            $('catalogueLayout').addEventListener('click', event => {
+                const b = event.target.closest('button[data-layout]');
+                if (!b) return;
+                const layout = b.dataset.layout;
+                $('v3view').value = ['list','posters'].includes(layout) ? layout : 'cards';
+                $('v3view').dispatchEvent(new Event('change'));
+                if (['compact','normal','large'].includes(layout)) {
+                    $('density').value = layout;
+                    $('density').dispatchEvent(new Event('change'));
+                }
+                refreshCatalogueLayout();
+            });
+            refreshCatalogueLayout();
             restoreSheet();
             filters();
             render();
