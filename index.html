@@ -1818,6 +1818,12 @@ body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-m
                 return rows.filter(r => /^\d+$/.test(String(r[0] || '').trim()) && String(r[1] || '').trim());
             }
 
+            function uniqueAnimeCount(a) {
+                return new Set(
+                    a.map(r => normalise(r[1])).filter(Boolean)
+                ).size;
+            }
+            
             function listForPage() {
                 const a = library();
                 return page === 'Animes Done Watching' ? a.filter(isDone) : page === 'Watchlist' ? a.filter(r => !isDone(r)) : a;
@@ -2350,7 +2356,7 @@ body[data-view="posters"] #grid > .watch-priority-card .body > .watch-priority-m
             }
 
             function summary(a) {
-                stat(a.length, 'Anime entries');
+                stat(uniqueAnimeCount(a), 'Total Anime');
                 stat(a.filter(isDone).length, 'Completed entries');
                 stat(a.filter(r => !isDone(r)).length, 'Watchlist entries');
                 const rated = a.map(r => score(r[5])).filter(x => x !== null);
