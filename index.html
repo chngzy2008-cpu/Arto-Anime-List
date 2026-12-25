@@ -908,6 +908,24 @@ body[data-view=list] #grid .watch-priority-label {position:static;}
 @media(max-width:600px){.card{padding:5px}.card .rating.poster-score{top:11px;right:11px}#grid .watch-priority-label{top:10px;right:10px}}
 
 #density,#densityLabel,.v3-tools:has(#v3view){display:none!important}
+
+/* Tier List: use the existing catalogue layout preferences. */
+body #extra .v3-strip.tier-wrap {--tier-poster-min:220px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tier-poster-min)),1fr));gap:26px 20px;}
+body[data-density=compact] #extra .v3-strip.tier-wrap {--tier-poster-min:165px;gap:18px 14px;}
+body[data-density=large] #extra .v3-strip.tier-wrap {--tier-poster-min:310px;gap:30px 24px;}
+body[data-view=list] #extra .v3-strip.tier-wrap {display:flex;flex-direction:column;gap:8px;}
+body[data-view=list] #extra .tier-wrap>.card {flex:0 0 auto;flex-direction:row;align-items:flex-start;padding:14px 10px;gap:20px;transform:none;}
+body[data-view=list] #extra .tier-wrap>.card>img,body[data-view=list] #extra .tier-wrap>.card>.poster {width:88px;height:auto;flex:0 0 88px;}
+body[data-view=list] #extra .tier-wrap>.card>.body {flex:1;min-width:0;padding:3px 0;gap:7px;}
+body[data-view=list] #extra .tier-wrap .card .body h3 {font-size:17px;}
+body[data-view=list] #extra .tier-wrap .card .rating.poster-score {position:static;order:-1;align-self:flex-start;background:transparent;padding:0;max-width:100%;}
+body[data-view=list] #extra .tier-wrap .card.clickable .review-block {display:block;}
+body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.details-trigger) {display:none;}
+@media(max-width:600px){body #extra .v3-strip.tier-wrap {--tier-poster-min:145px;gap:20px 12px;}body[data-density=compact] #extra .v3-strip.tier-wrap {--tier-poster-min:105px;}body[data-density=large] #extra .v3-strip.tier-wrap {--tier-poster-min:240px;}body[data-view=list] #extra .tier-wrap>.card {gap:12px;}}
+
+/* Highest rated: wrap cards instead of horizontal scrolling. */
+#extra .v3-strip.highest-rated-wrap {flex-wrap:wrap;overflow:visible;scroll-snap-type:none;}
+#extra .highest-rated-wrap > .card {max-width:100%;}
 </style>
     </head>
 
@@ -2976,7 +2994,7 @@ body[data-view=list] #grid .watch-priority-label {position:static;}
             const v3Data=r=>detailCache.get(detailKey(resolveArtwork(r[1],r[3],r[14])));
             function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');p.append(node('h3',title));parent.append(p);return p;}
             function v3Strip(title,items,parent=$('extra'),color=''){
-                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(page === 'Tier List') {strip.classList.add('tier-wrap');const toggle=node('button','Collapse / expand tier');toggle.onclick=()=>{strip.hidden=!strip.hidden;};p.append(toggle);}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
+                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(title === 'Highest rated') strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const toggle=node('button','Collapse / expand tier');toggle.onclick=()=>{strip.hidden=!strip.hidden;};p.append(toggle);}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
                 for(const r of items){libraryCard(r);strip.append($('grid').lastElementChild);}
             }
