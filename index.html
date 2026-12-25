@@ -926,6 +926,18 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
 /* Highest rated: wrap cards instead of horizontal scrolling. */
 #extra .v3-strip.highest-rated-wrap {flex-wrap:wrap;overflow:visible;scroll-snap-type:none;}
 #extra .highest-rated-wrap > .card {max-width:100%;}
+
+/* Clickable tier headings and 86-specific banner framing. */
+#extra .v3-panel > h3:has(.tier-heading-toggle) { margin-bottom: 12px; }
+#extra .tier-heading-toggle { display:flex; align-items:center; justify-content:space-between; width:100%; padding:4px 0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; box-shadow:none; }
+#extra .tier-heading-toggle:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+#extra .tier-chevron { width:10px; height:10px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(225deg); margin:4px 8px; flex:none; }
+#extra .tier-heading-toggle[aria-expanded="false"] .tier-chevron { transform:rotate(45deg); }
+#extra .v3-strip.tier-wrap[hidden] { display:none !important; }
+@media(min-width:761px) {
+ #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::before { background-size:auto 100%; background-position:right center; background-repeat:no-repeat; background-color:#102638; }
+}
+
 </style>
     </head>
 
@@ -2599,9 +2611,9 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
             function prepareHero(info, priority = 'auto') {
                 const key = normalise(info.key);
                 if (heroReady.has(key)) return Promise.resolve(heroReady.get(key));
-                return heroBanner(info).then(async url => {
-                    if (!url && key === '86: eighty-six') url = await heroBanner({key:'86 alternative banner',direct:'',query:'86',heroMalId:48569});
-                    const ready = await preloadHeroImage(url, priority);
+                return (key === '86: eighty-six' ? heroBanner({key:'86 alternative banner',direct:'',query:'86',heroMalId:48569}) : heroBanner(info)).then(async url => {
+                    let ready = await preloadHeroImage(url, priority);
+                    if (!ready && key === '86: eighty-six') ready = await preloadHeroImage(await heroBanner(info), priority);
                     if (ready) heroReady.set(key, ready);
                     return ready;
                 });
@@ -2994,7 +3006,7 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
             const v3Data=r=>detailCache.get(detailKey(resolveArtwork(r[1],r[3],r[14])));
             function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');p.append(node('h3',title));parent.append(p);return p;}
             function v3Strip(title,items,parent=$('extra'),color=''){
-                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(title === 'Highest rated') strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const toggle=node('button','Collapse / expand tier');toggle.onclick=()=>{strip.hidden=!strip.hidden;};p.append(toggle);}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
+                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(title === 'Highest rated') strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
                 for(const r of items){libraryCard(r);strip.append($('grid').lastElementChild);}
             }
