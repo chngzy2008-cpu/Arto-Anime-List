@@ -826,7 +826,7 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
 
 /* ARTO — poster gallery and cinematic details */
 body { --accent:#8bd8ed; --base:#080f19; --panel:#111d2b; --glow:#14283b; --edge:#29394a; --muted:#a6b5c5; --ink:#e8edf4; background:#080f19; }
-.brand h1 {font-weight:400}
+.brand h1 {font-weight:500;letter-spacing:-.025em}
 .page-top {align-items:center;margin:28px 0 14px}
 #heading {font-weight:500;letter-spacing:-.025em}
 .page-actions {gap:12px}
@@ -839,12 +839,12 @@ body { --accent:#8bd8ed; --base:#080f19; --panel:#111d2b; --glow:#14283b; --edge
 .grid {gap:26px 20px;--poster-min:220px;align-items:stretch}
 body[data-density=compact] .grid {--poster-min:165px;gap:18px 14px}
 body[data-density=large] .grid {--poster-min:310px;gap:30px 24px}
-.card {position:relative;border:0;border-radius:8px;background:transparent;box-shadow:none;overflow:visible;transition:background .2s,transform .2s}
-.card:hover {background:#111d2b;box-shadow:none;transform:translateY(-3px)}
+.card {position:relative;border:0;border-radius:8px;background:#111d2b;box-shadow:none;overflow:visible;transition:background .2s,transform .2s}
+.card:hover {background:#172638;box-shadow:none;transform:translateY(-3px)}
 .card img,.card .poster {border-radius:8px;width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
 .card img {transition:filter .2s,box-shadow .2s}
 .card:hover img {filter:brightness(1.07);box-shadow:0 8px 25px #0007}
-.card .body {padding:12px 5px 8px;gap:6px;min-width:0}
+.card .body {padding:12px 10px 10px;gap:6px;min-width:0}
 .card .body h3 {order:-2;font-weight:550;font-size:16px;line-height:1.35;color:var(--ink)}
 .card .meta-parts {gap:4px 8px}
 .card .meta-chip {border:0;background:transparent;padding:0;font-weight:400;font-size:12px;color:var(--muted)}
@@ -859,12 +859,12 @@ body[data-density=large] .grid {--poster-min:310px;gap:30px 24px}
 .card .review-block {font-size:12px;color:#c1cbd7}
 .card.clickable:not(.game-card) .review-block:not(.friend-credit) {display:none}
 .card .review-label {font-size:10px;letter-spacing:.06em}
-.card .details-trigger {background:transparent;border:0;text-align:left;padding:5px 0;font-size:12px;font-weight:500;color:var(--accent);box-shadow:none;align-self:flex-start;width:auto;margin-top:auto}
+.card .details-trigger {background:transparent;border:0;text-align:left;padding:5px 0;font-size:12px;font-weight:500;color:var(--accent);box-shadow:none;align-self:flex-start;width:auto;margin-top:0}
 .card .details-trigger:hover {text-decoration:underline}
 #grid .watch-priority-label {font-size:10px}
 .watch-priority-art::after {border-radius:0 0 8px 8px}
-body[data-view=list] #grid {gap:0}
-body[data-view=list] #grid>.card {border-bottom:1px solid var(--edge);padding:14px 5px;gap:20px;border-radius:0;align-items:flex-start;transform:none}
+body[data-view=list] #grid {gap:8px}
+body[data-view=list] #grid>.card {border:0;padding:14px 10px;gap:20px;border-radius:8px;align-items:flex-start;transform:none}
 body[data-view=list] #grid>.card>img,body[data-view=list] #grid>.card>.poster,body[data-view=list] #grid>.watch-priority-card>.watch-priority-art {width:88px;flex:0 0 88px}
 body[data-view=list] #grid>.card>.body {padding:3px 0;gap:7px}
 body[data-view=list] #grid .card .body h3 {font-size:17px}
