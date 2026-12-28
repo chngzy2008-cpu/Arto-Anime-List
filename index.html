@@ -1038,6 +1038,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 .detail-navigation button:disabled {opacity:.35;cursor:default;}
 #detailPosition {font-size:12px;color:var(--muted);white-space:nowrap;}
 #detailCatalogueScope {font-size:11px;color:var(--muted);margin:4px 0;}
+            /* V9.3.2 — individual catalogue season blocks */
+            #detailSeasonFacts {display:grid;gap:8px;margin:10px 0;}
+            .detail-season-fact {background:#0e1722;border:1px solid #30475a;border-radius:8px;padding:10px;color:#a8c5da;font-size:12px;line-height:1.6;}
+            .detail-season-fact h3 {color:var(--accent,#75d9ed);font-size:14px;margin:0 0 4px;}
 </style>
     </head>
 
@@ -1099,6 +1103,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     <h2 id="detailTitle"></h2>
                     <div id="detailMeta" hidden></div>
                     <div id="detailRating" class="rating" hidden></div>
+                    <div id="detailSeasonFacts" hidden></div>
                     <div id="detailRelease" hidden></div>
                     <div id="detailFacts" hidden></div>
                     <div id="detailStudio" hidden></div>
@@ -2279,6 +2284,76 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function cataloguePreset(info) { return instantCatalogueLookup.get(normalise(info.key)); }
 
 
+            // V9.3.2 — season presets; missing dates are deliberately omitted.
+            const instantSeasonFacts = {
+                'Attack on Titan': {
+                    2:{format:'TV',year:2017,episodes:12,status:'Finished',studios:['WIT STUDIO'],start:'2017-04-01',end:'2017-06-17'},
+                    3:{format:'TV',year:'2018–2019',episodes:22,status:'Finished',studios:['WIT STUDIO'],start:'2018-07-23',end:'2019-07-01'},
+                    4:{format:'TV',year:'2020–2023',episodeLabel:'28 episodes + 2 finale specials',status:'Finished',studios:['MAPPA'],start:'2020-12-07',end:'2023-11-05'}
+                },
+                '86: EIGHTY-SIX': {1:{format:'TV',year:'2021–2022',episodes:23,status:'Finished',studios:['A-1 Pictures'],start:'2021-04-11',end:'2022-03-20'}},
+                'MF Ghost': {
+                    2:{format:'TV',year:2024,episodes:12,status:'Finished',studios:['Felix Film']},
+                    3:{format:'ONA',year:2026,episodes:13,status:'Finished',studios:['Felix Film']}
+                },
+                'Cyberpunk: Edgerunners': {2:{format:'ONA',year:2026,episodes:10,status:'Finished',studios:['TRIGGER']}},
+                'Blue Box': {2:{format:'TV',year:2026,episodes:12,status:'Finished',studios:['Electric Circus']}},
+                'The Ramparts of Ice': {2:{format:'TV',year:2026,episodes:13,status:'Finished',studios:['Studio KAI']}},
+                'The Dangers in my Heart': {2:{format:'TV',year:2024,episodes:13,status:'Finished',studios:['Shin-Ei Animation'],start:'2024-01-07',end:'2024-03-31'}},
+                'Call of the Night': {2:{format:'TV',year:2025,episodes:12,status:'Finished',studios:['LIDENFILMS'],start:'2025-07-04',end:'2025-09-19'}},
+                'Oshi no Ko': {
+                    2:{format:'TV',year:2024,episodes:13,status:'Finished',studios:['Doga Kobo'],start:'2024-07-03',end:'2024-10-06'},
+                    3:{format:'TV',year:2026,episodes:11,status:'Finished',studios:['Doga Kobo'],start:'2026-01-14',end:'2026-03-25'}
+                },
+                'The Case Study of Vanitas': {1:{format:'TV',year:'2021–2022',episodes:24,status:'Finished',studios:['BONES'],start:'2021-07-03',end:'2022-04-02'}},
+                'Rising of Shield Hero': {
+                    3:{format:'TV',year:2023,episodes:12,status:'Finished',studios:['Kinema Citrus'],start:'2023-10-06',end:'2023-12-22'},
+                    4:{format:'TV',year:2025,episodes:12,status:'Finished',studios:['Kinema Citrus'],start:'2025-07-09',end:'2025-09-24'},
+                    5:{format:'TV',status:'Not Yet Released'}
+                }
+            };
+            const instantSeasonLookup = lookup(instantSeasonFacts);
+            function catalogueSeasonBlocks(entry) {
+                const title = entry.title, season = String(entry.season || '').trim();
+                const base = cataloguePreset(entry.info);
+                const known = instantSeasonLookup.get(normalise(title)) || {};
+                const all = season.match(/^All Seasons?\s*\(\s*(\d+)\s*\)$/i);
+                const multiple = season.match(/^Season\s+(\d+(?:\s*&\s*\d+)+)$/i);
+                const single = season.match(/^Season\s+(\d+)/i);
+                let numbers = [];
+                if (all && +all[1] <= 100) numbers = Array.from({length:+all[1]}, (_,i)=>i+1);
+                else if (multiple) numbers = multiple[1].split(/\s*&\s*/).map(Number);
+                else if (single) {
+                    numbers = [+single[1]];
+                    if (/onwards/i.test(season)) numbers = [...new Set([...numbers,...Object.keys(known).map(Number).filter(n=>n>=+single[1])])].sort((a,b)=>a-b);
+                }
+                if (!numbers.length) {
+                    if (!base) return [];
+                    if (normalise(base.format)==='movie' || /movie/i.test(season)) return [{label:'Movie',data:base}];
+                    if (/\barc\b/i.test(title)) return [{label:'Parent release',data:base,note:'Release information, not an individual arc episode total.'}];
+                    return [{label:season && season !== '-' ? season : 'Release information',data:known[1] || base}];
+                }
+                return numbers.map(n=>({label:'Season '+n,data:known[n] || cataloguePreset(resolveArtwork(title,'Season '+n)) || (numbers.length===1 ? base : null)}));
+            }
+            function renderCatalogueSeasonBlocks(entry, fallback) {
+                const host = $('detailSeasonFacts');
+                let blocks = catalogueSeasonBlocks(entry);
+                if (!blocks.length && fallback) blocks = [{label:normalise(fallback.format)==='movie'?'Movie':entry.season && entry.season!=='-'?entry.season:'Release information',data:fallback}];
+                host.replaceChildren();
+                for (const {label,data,note} of blocks) {
+                    const panel = node('section','','detail-season-fact');
+                    panel.append(node('h3',label));
+                    if (data) {
+                        const release = [data.format,data.year,data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
+                        const dates = [...new Set([data.start,data.end].filter(Boolean))].join(' — ');
+                        for (const line of [release,data.status,data.studios?.join(', '),dates || 'Exact release dates not in preset',note]) if (line) panel.append(node('div',line));
+                    } else panel.append(node('div','Catalogue information not yet confirmed.'));
+                    host.append(panel);
+                }
+                host.hidden = !blocks.length;
+                return blocks.length > 0;
+            }
+
             function getInstantSynopsis(entry) {
                 const title = normalise(entry.title);
                 const combined = normalise(entry.title + ' ' + (entry.season || ''));
@@ -2507,6 +2582,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 $('detailTitle').textContent = entry.title;
                 detailText('detailMeta', entry.meta);
                 detailText('detailRating', entry.rate ? "Arto's rating · " + entry.rate : '');
+                $('detailSeasonFacts').replaceChildren();
+                $('detailSeasonFacts').hidden = true;
                 detailText('detailRelease', '');
                 detailText('detailFacts', '');
                 detailText('detailStudio', '');
@@ -3114,6 +3191,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // Public details — use already cached metadata without blocking local content.
             function showCatalogueFacts(data, entry = currentDetail) {
                 if (!data) return;
+                if (entry && (page === 'Animes Done Watching' || page === 'Watchlist') && renderCatalogueSeasonBlocks(entry,data)) {
+                    for (const id of ['detailRelease','detailFacts','detailStudio','detailDates','detailCatalogueScope','detailCountdown']) detailText(id,'');
+                    return;
+                }
                 const scope = entry && detailScopeNote(entry);
                 detailText('detailCatalogueScope', data.scope || (scope ? 'Catalogue facts: matched release, not the full season or arc total.' : ''));
                 detailText('detailRelease',[data.format,data.year,data.episodes && normalise(data.format) !== 'movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):''].filter(Boolean).join(' · '));
@@ -3130,6 +3211,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             async function loadCatalogueFacts(entry) {
                 const preset = cataloguePreset(entry.info);
+                if ((page === 'Animes Done Watching' || page === 'Watchlist') && renderCatalogueSeasonBlocks(entry)) return;
                 // Known releases render immediately and never request catalogue facts.
                 if (preset) {
                     showCatalogueFacts({...preset, genres:savedDetails(entry.info)?.genres || []}, entry);
