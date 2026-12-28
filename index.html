@@ -776,14 +776,16 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
     #hero .hero-stage .hero-info h2 { overflow-wrap: anywhere; }
 }
 
-/* Mobile-only welcome warning */
-#mobileWarning { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:24px; border:0; background:#091a29; color:#e1f5ff; z-index:10000; }
-#mobileWarning[open] { display:grid; place-items:center; }
-#mobileWarning::backdrop { background:#091a29; }
-#mobileWarning .warning-content { width:min(100%,420px); text-align:center; }
-#mobileWarning h2 { color:#72e8f7; font-size:30px; margin:0 0 16px; }
-#mobileWarning p { font-size:16px; line-height:1.6; margin:0 0 24px; }
-#mobileWarning button { min-width:140px; background:#72e8f7; color:#092131; font-weight:700; }
+/* Mobile display notice */
+#mobileWarning { position:fixed; inset:0; width:92%; max-width:420px; height:auto; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); margin:auto; padding:clamp(16px,5vw,24px); border:1px solid #365467; border-radius:16px; background:#121e2b; color:#e1f5ff; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
+#mobileWarning::backdrop { background:#080d14eF; }
+#mobileWarning .warning-content { width:100%; min-width:0; text-align:center; overflow-wrap:anywhere; }
+#mobileWarning .warning-icon { display:block; width:44px; height:44px; margin:0 auto 14px; padding:10px; border-radius:12px; background:#203646; color:#8bd4e5; }
+#mobileWarning h2 { color:#e1f5ff; font-size:clamp(20px,5vw,24px); line-height:1.25; margin:0 0 14px; }
+#mobileWarning p { color:#b4c6d6; font-size:14px; line-height:1.55; margin:0 0 14px; }
+#mobileWarning .warning-note { color:#a8c5da; font-size:13px; }
+#mobileWarning button { display:block; width:100%; min-width:0; min-height:48px; white-space:normal; background:#75d9ed; color:#0b121b; font-size:14px; font-weight:700; border-radius:8px; }
+#mobileWarning button:focus-visible { outline:2px solid #e1f5ff; outline-offset:2px; }
 html.mobile-warning-open { overflow:hidden; }
 /* Watchlist priority display only. */
 #grid > .watch-priority-card { position: relative; }
@@ -3555,21 +3557,37 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
     
         <dialog id="mobileWarning" aria-labelledby="mobileWarningTitle" aria-describedby="mobileWarningText">
             <div class="warning-content">
-                <h2 id="mobileWarningTitle">Warning</h2>
-                <p id="mobileWarningText">This page is not properly formatted for mobile yet, proceed?</p>
-                <button type="button" id="mobileWarningYes" autofocus>Yes</button>
+                <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
+                <h2 id="mobileWarningTitle">Mobile Display Notice</h2>
+                <p id="mobileWarningText">This website is primarily designed and optimised for desktop displays. Some images, posters, banners and interface elements may not display correctly on mobile devices or smaller screens.</p>
+                <p class="warning-note">For the best experience, we recommend using a desktop or laptop.</p>
+                <button type="button" id="mobileWarningYes" autofocus>Acknowledge &amp; Continue</button>
             </div>
         </dialog>
         <script>
         (() => {
             const warning = document.getElementById('mobileWarning');
             const mobile = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
-            return; // ARTO 4 responsive layout
+            const key = 'arto-mobile-warning-ack';
+            let acknowledged = false;
+            try { acknowledged = sessionStorage.getItem(key) === '1'; } catch (_) {}
+            function showWarning() {
+                if (!mobile.matches || acknowledged || warning.open) return;
+                warning.showModal();
+                document.documentElement.classList.add('mobile-warning-open');
+            }
             warning.addEventListener('cancel', event => event.preventDefault());
-            document.getElementById('mobileWarningYes').addEventListener('click', () => warning.close());
+            document.getElementById('mobileWarningYes').addEventListener('click', () => {
+                acknowledged = true;
+                try { sessionStorage.setItem(key, '1'); } catch (_) {}
+                warning.close();
+            });
             warning.addEventListener('close', () => document.documentElement.classList.remove('mobile-warning-open'));
-            warning.showModal();
-            document.documentElement.classList.add('mobile-warning-open');
+            mobile.addEventListener('change', () => {
+                if (!mobile.matches && warning.open) warning.close();
+                else showWarning();
+            });
+            showWarning();
         })();
         </script>
     </body>
