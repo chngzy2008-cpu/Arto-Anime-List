@@ -951,6 +951,23 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
  #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::after {background:linear-gradient(0deg,#07121f 12%,#07121fe8 40%,transparent 85%);}
 }
 
+
+/* V8.6 — additive catalogue and banner presentation. */
+#randomPick {display:none !important;}
+#hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::before,
+#hero .hero-stage > .hero-panel.hero-86.hero-fallback::before {inset:0;background-size:cover;background-position:center center;filter:none;opacity:1;}
+#hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::after,
+#hero .hero-stage > .hero-panel.hero-86.hero-fallback::after {background:linear-gradient(90deg,#0b121bed 0%,#0b121b99 38%,transparent 85%),linear-gradient(0deg,#07121f99,transparent 70%);}
+@media(max-width:760px){
+    #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::after,
+    #hero .hero-stage > .hero-panel.hero-86.hero-fallback::after {background:linear-gradient(0deg,#07121ff5 8%,#07121f99 48%,transparent 90%);}
+}
+#extra .v86-home-panel {background:#0E1722;border-color:#30475A;}
+#extra .v86-home-panel > h3 {color:#75D9ED;}
+#extra .v86-home-panel .v3-strip > .card {background:#1A2B3B;border-color:#30475A;}
+.detail-cinema:not(.has-banner)::before {inset:0;filter:none;opacity:1;background-image:none;background-color:transparent;}
+.detail-cinema:not(.has-banner) {background:linear-gradient(125deg,#294754,#172638 55%,#111d2b);}
+.detail-cinema.v86-poster:not(.has-banner)::before {background-image:var(--detail-image);background-size:cover;background-position:center 32%;}
 </style>
     </head>
 
@@ -3055,6 +3072,101 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
                 }
                 refreshCatalogueLayout();
             });
+
+            // ===========================================================
+            // V8.6 — direct banner presets and existing artwork pipeline.
+            // Only confirmed URL references belong here; no guessed paths.
+            // ===========================================================
+            const directBanners = {
+                'Attack on Titan': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg',
+                'Sword Art Online': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/11757-TlEEV9weG4Ag.jpg',
+                'Blue Box Season 2': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/189123-aGJ7pIDUo2Xs.jpg'
+            };
+            const directBannerLookup = lookup(directBanners);
+            const originalHeroBanner86 = heroBanner;
+            const v86BannerJobs = new Map();
+            function v86Banner(info, priority = 'auto') {
+                const key = normalise(info.key);
+                if (key === '86: eighty-six') return preloadHeroImage(embedded86Banner, priority);
+                if (v86BannerJobs.has(key)) return v86BannerJobs.get(key);
+                const job = (async () => {
+                    const ready = heroReady.get(key);
+                    if (ready) return ready;
+                    const direct = directBannerLookup.get(key);
+                    if (direct) {
+                        const loaded = await preloadHeroImage(direct, priority);
+                        if (loaded) {heroReady.set(key, loaded);return loaded;}
+                    }
+                    const url = await originalHeroBanner86(info);
+                    const loaded = await preloadHeroImage(url, priority);
+                    if (loaded) heroReady.set(key, loaded);
+                    return loaded;
+                })().catch(() => '');
+                v86BannerJobs.set(key, job);
+                job.then(() => v86BannerJobs.delete(key));
+                return job;
+            }
+            heroBanner = function(info) {return v86Banner(info);};
+
+            // Extend the existing low-priority warmup queue, not a new downloader.
+            const originalKnownPosterURLs86 = knownPosterURLs;
+            knownPosterURLs = function() {
+                const urls = originalKnownPosterURLs86();
+                for (const url of directBannerLookup.values()) urls.add(url);
+                return urls;
+            };
+
+            const originalPanel86 = v3Panel;
+            v3Panel = function(title, parent = $('extra')) {
+                const p = originalPanel86(title, parent);
+                if (page === 'Home' && ['Currently watching','Highest rated'].includes(title)) p.classList.add('v86-home-panel');
+                return p;
+            };
+            const originalRender86 = render;
+            render = function() {
+                originalRender86();
+                $('randomPick').hidden = true;
+            };
+            $('randomPick').removeEventListener('click', pickAnime);
+            if (['watch-priority','random'].includes($('sort').value)) $('sort').value = $('sort').options[0].value;
+            for (const option of [...$('sort').options]) {
+                if (['watch-priority','random'].includes(option.value)) option.remove();
+            }
+
+            const originalOpen86 = openAnimeDetails;
+            let v86CinemaVersion = 0;
+            openAnimeDetails = function(entry, card, trigger) {
+                const version = ++v86CinemaVersion;
+                const cinema = $('detailCinema');
+                cinema.classList.remove('v86-poster');
+                originalOpen86(entry, card, trigger);
+                const active = () => version === v86CinemaVersion && currentDetail === entry && $('animeDialog').open;
+                const show = url => {
+                    if (!active() || !url) return;
+                    cinema.style.setProperty('--cinema-banner','url('+JSON.stringify(url)+')');
+                    cinema.classList.remove('v86-poster');
+                    cinema.classList.add('has-banner');
+                };
+                // Do not display an untested stale cached banner while resolving.
+                cinema.classList.remove('has-banner');
+                cinema.style.removeProperty('--cinema-banner');
+                const key = normalise(entry.info.key);
+                const ready = key === '86: eighty-six' ? embedded86Banner : heroReady.get(key);
+                if (ready) {show(ready);return;}
+                v86Banner(entry.info, 'high').then(url => {
+                    if (!active()) return;
+                    if (url) {show(url);return;}
+                    const poster = $('detailPoster');
+                    const fallback = () => {
+                        if (!active() || cinema.classList.contains('has-banner')) return;
+                        // Avoid enlarging small portrait artwork across the cinema.
+                        if (poster.naturalWidth >= cinema.clientWidth && poster.naturalHeight >= cinema.clientHeight) cinema.classList.add('v86-poster');
+                    };
+                    if (poster.complete) fallback();
+                    else poster.addEventListener('load', fallback, {once:true});
+                });
+            };
+
             refreshCatalogueLayout();
             restoreSheet();
             filters();
