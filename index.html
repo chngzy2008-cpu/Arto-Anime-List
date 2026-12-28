@@ -968,6 +968,26 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
 .detail-cinema:not(.has-banner)::before {inset:0;filter:none;opacity:1;background-image:none;background-color:transparent;}
 .detail-cinema:not(.has-banner) {background:linear-gradient(125deg,#294754,#172638 55%,#111d2b);}
 .detail-cinema.v86-poster:not(.has-banner)::before {background-image:var(--detail-image);background-size:cover;background-position:center 32%;}
+
+/* V8.7 — centred favourites podium; the remaining cards use the existing grid. */
+#grid > .v87-podium {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,216px) minmax(0,236px) minmax(0,216px);gap:14px;align-items:end;justify-content:center;width:min(100%,720px);margin:0 auto 12px;min-width:0;}
+#grid .v87-podium > .card {min-width:0;align-self:end;border:1px solid var(--podium-color);overflow:hidden;}
+#grid .v87-podium > .v87-rank-1 {grid-column:2;grid-row:1;--podium-color:#DAB66E;--podium-step:44px;background:#18232F;}
+#grid .v87-podium > .v87-rank-2 {grid-column:1;grid-row:1;--podium-color:#9CAFC3;--podium-step:26px;}
+#grid .v87-podium > .v87-rank-3 {grid-column:3;grid-row:1;--podium-color:#B98A67;--podium-step:16px;}
+#grid .v87-podium .v87-podium-rank {color:var(--podium-color);font-size:clamp(16px,2vw,26px);font-weight:700;text-align:center;padding:6px 0 10px;line-height:1.2;}
+#grid .v87-podium .body {min-height:86px;text-align:center;align-items:center;overflow-wrap:anywhere;}
+#grid .v87-podium .body .details-trigger {align-self:center;text-align:center;}
+#grid .v87-podium .body > .tag {display:none;}
+#grid .v87-podium .v87-podium-step {display:flex;align-items:center;justify-content:center;min-height:var(--podium-step);background:var(--podium-color);color:#0B121B;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.05em;margin-top:5px;}
+#grid .v87-podium > .card:hover {border-color:var(--podium-color);}
+@media(max-width:760px){
+    #grid > .v87-podium {gap:8px;margin-bottom:6px;}
+    #grid .v87-podium .body {min-height:74px;padding:8px 1px 4px;}
+    #grid .v87-podium .body h3 {font-size:clamp(10px,2.4vw,14px);}
+    #grid .v87-podium .body .details-trigger {font-size:clamp(9px,2.2vw,12px);}
+    #grid .v87-podium .v87-podium-step {font-size:clamp(8px,2vw,11px);letter-spacing:0;}
+}
 </style>
     </head>
 
@@ -1136,6 +1156,8 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
             const ANI = path => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/' + path;
 
             const directPosters = {
+                'Lycoris Recoil': 'https://cdn.anime-planet.com/anime/primary/lycoris-recoil-1.webp?t=1656778575',
+                'Oshi no Ko Season 4': 'https://static.animecorner.me/2026/08/1786880444-bd415567b50ed698ad7a7570023e28c8.png',
                 'My Youth Romantic Comedy Is Wrong, as I Expected': MAL('1786/120117.webp'), // MAL 14813
                 'Oshi no Ko': MAL('1812/134736.jpg'), // MAL 52034
                 'Attack on Titan': MAL('10/47347.jpg'), // MAL 16498
@@ -3166,6 +3188,47 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
                     else poster.addEventListener('load', fallback, {once:true});
                 });
             };
+
+            // V8.7 — reuse rendered favourite cards; no additional artwork requests.
+            function v87FavouritePodium() {
+                const host = $('grid');
+                const existing = host.querySelector(':scope > .v87-podium');
+                const enabled = hasData && page === 'Home' && !normalise($('globalSearch').value) && $('v3view').value !== 'list';
+                if (existing) {
+                    if (enabled) return;
+                    const cards = [...existing.children];
+                    for (const c of cards) {
+                        c.querySelector('.v87-podium-rank')?.remove();
+                        c.querySelector('.v87-podium-step')?.remove();
+                        c.classList.remove('v87-rank-1','v87-rank-2','v87-rank-3');
+                        host.insertBefore(c, existing);
+                    }
+                    existing.remove();
+                }
+                if (!enabled) return;
+                const cards = [...host.children].filter(c => c.classList.contains('card'));
+                const ranked = [1,2,3].map(rank => cards.find(c => c._v3entry?.meta === 'TOP ' + rank));
+                if (!ranked.every(Boolean)) return;
+                const podium = node('div', '', 'v87-podium');
+                podium.setAttribute('role','group');
+                podium.setAttribute('aria-label','Top three favourite anime');
+                // Keep the DOM in rank order for keyboard navigation; CSS positions 2–1–3.
+                host.prepend(podium);
+                ranked.forEach((c, i) => {
+                    c.classList.add('v87-rank-' + (i + 1));
+                    const rank = node('div', '#' + (i + 1), 'v87-podium-rank');
+                    const step = node('div', ['FIRST','SECOND','THIRD'][i], 'v87-podium-step');
+                    step.setAttribute('aria-hidden','true');
+                    c.prepend(rank); c.append(step);
+                    podium.append(c);
+                });
+            }
+            const originalRender87 = render;
+            render = function() {
+                originalRender87();
+                v87FavouritePodium();
+            };
+            $('v3view').addEventListener('change', v87FavouritePodium);
 
             refreshCatalogueLayout();
             restoreSheet();
