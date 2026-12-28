@@ -544,7 +544,7 @@
             #animeDialog .detail-top { background: #102538ed; }
             #detailStudio, #detailDates, #detailCountdown { font-size: 13px; color: var(--muted); line-height: 1.6; }
             #detailCountdown { color: var(--cyan); font-weight: 650; }
-            #detailTrailer { display: inline-block; margin-top: 15px; margin-right: 12px; font-size: 13px; }
+
             .grid.page-enter, .hero-panel.page-enter { animation: page-enter .22s ease-out; }
             @keyframes page-enter { from { opacity: .55; transform: translateY(5px); } to { opacity: 1; transform: none; } }
             @media(max-width: 760px) {
@@ -607,7 +607,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 /* Synopsis-only details: retain the personal metadata and review. */
 #detailRelease, #detailFacts, #detailStudio, #detailDates,
 #detailCountdown, #detailGenres, #detailFullSection,
-#detailSynopsisOrigin, #detailNotice, #detailTrailer {
+#detailSynopsisOrigin, #detailNotice {
     display: none !important;
 }
 /* Quick watchlist status filters */
@@ -812,7 +812,7 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
 .card,.stat,.dash-panel,.v3-panel,#animeDialog,.controls{background:var(--panel);border-color:color-mix(in srgb,var(--accent) 22%,var(--panel));border-radius:16px}
 .card img{object-fit:cover} .tag,.eyebrow,.brand small,.card .details-trigger{color:var(--accent)}
 #animeDialog{width:min(1000px,96vw);max-height:90dvh} #animeDialog::before{height:380px;opacity:.45;filter:blur(3px)} .detail-layout{padding:32px;gap:30px;grid-template-columns:minmax(0,240px) minmax(0,1fr)}
-#detailRelease,#detailFacts,#detailStudio,#detailDates,#detailCountdown,#detailGenres,#detailTrailer{display:revert!important} [hidden]{display:none!important} #animeDialog [hidden]{display:none!important}
+#detailRelease,#detailFacts,#detailStudio,#detailDates,#detailCountdown,#detailGenres{display:revert!important} [hidden]{display:none!important} #animeDialog [hidden]{display:none!important}
 .v4-group{grid-column:1/-1;border:1px solid var(--edge);border-radius:14px;padding:12px;background:var(--panel)} .v4-group summary{cursor:pointer;font-weight:700;padding:8px;color:var(--accent)} .v4-group .grid{margin-top:8px} .v4-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .v4-tools select{min-width:0;max-width:100%} .v3-tools input[type=checkbox]{min-width:0;width:auto;flex:none} .v4-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .v4-compare img{width:min(100%,180px);border-radius:10px} .v4-compare select{width:100%} .v4-release{padding:12px;border-bottom:1px solid var(--edge)}
 @media(max-width:760px){.detail-layout{grid-template-columns:1fr;padding:18px}.v4-compare{grid-template-columns:1fr} #nav{justify-content:flex-start} .v3-tools{font-size:12px}}
 .anime-entry-count { flex: 0 0 100%; font-size: 13px; color: var(--muted); padding: 4px 0; }
@@ -1003,24 +1003,14 @@ body[data-view=list] #extra .v86-home-panel .v3-strip > .card {flex:0 0 auto;fle
 body[data-view=list] #extra .v86-home-panel .v3-strip > .card > img,body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .poster {width:88px;height:auto;flex:0 0 88px;}
 body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .body {flex:1;min-width:0;}
 
-/* V9 — existing navy palette, local collection information and trailer popup. */
+/* V9 — existing navy palette, local collection information. */
 #animeDialog .detail-info > #detailRating {font-size:24px;font-weight:650;margin:10px 0;}
 #animeDialog .detail-layout {margin-top:-48px;}
 #animeDialog .detail-info {min-width:0;}
 #animeDialog .detail-section {border-top:1px solid #30475A;padding-top:16px;margin-top:16px;}
 #animeDialog #detailSynopsis {white-space:pre-line;line-height:1.65;}
-#animeDialog #detailTrailer {display:inline-flex!important;align-items:center;background:#203646;color:#75D9ED;border:1px solid #365467;border-radius:7px;padding:10px 16px;margin:14px 0 0;font-weight:600;}
-#animeDialog #detailTrailer:hover {border-color:#75D9ED;}
 #animeDialog #detailReviewSection {background:#1A2B3B;border:1px solid #30475A;border-radius:8px;padding:16px;}
 #animeDialog .v88-meta {display:flex;flex-wrap:wrap;gap:5px;}
-#trailerDialog {width:min(800px,94vw);max-height:90dvh;padding:0;border:1px solid #30475A;border-radius:12px;background:#121E2B;color:#E4EBF3;overflow:auto;}
-#trailerDialog::backdrop {background:#050b13d9;backdrop-filter:blur(3px);}
-.trailer-content {padding:20px;}
-#trailerMessage {text-align:center;color:#B4C6D6;line-height:1.6;margin:0;padding:18px;}
-#trailerMessage:empty {display:none;}
-#trailerExternal {display:block;width:fit-content;margin:12px auto 0;color:#75D9ED;background:#203646;border:1px solid #365467;border-radius:7px;padding:9px 14px;font-weight:600;}
-#trailerPlayer {aspect-ratio:16/9;background:#080D15;border-radius:8px;overflow:hidden;}
-#trailerPlayer iframe {display:block;width:100%;height:100%;border:0;}
 .v9-stat-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:12px 0;}
 .v9-stat-grid .dash-panel {min-width:0;}
 .watch-priority-count {background:color-mix(in srgb,var(--watch-priority-color) 13%,#121E2B);color:var(--watch-priority-color);border:1px solid color-mix(in srgb,var(--watch-priority-color) 32%,#30475A);border-radius:5px;padding:3px 8px;margin-left:0;}
@@ -1105,7 +1095,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                             <p id="detailFullSynopsis"></p>
                         </section>
                         <div id="detailNotice" role="status" hidden></div>
-                        <button id="detailTrailer" type="button" aria-haspopup="dialog">▷ Watch trailer</button>
+
                     </section>
                     <section id="detailReviewSection" class="detail-section" hidden>
                         <h3 id="detailReviewHeading">Arto's review</h3>
@@ -1113,14 +1103,6 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                     </section>
                     </div>
                 </div>
-            </div>
-        </dialog>
-        <dialog id="trailerDialog" aria-labelledby="trailerTitle">
-            <div class="detail-top"><strong id="trailerTitle">Watch trailer</strong><button type="button" id="closeTrailer" autofocus>✕ Close</button></div>
-            <div class="trailer-content">
-                <p id="trailerMessage" role="status" aria-live="polite"></p>
-                <div id="trailerPlayer" hidden></div>
-                <a id="trailerExternal" target="_blank" rel="noopener noreferrer" hidden>Watch on YouTube ↗</a>
             </div>
         </dialog>
 
@@ -2276,7 +2258,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                     genres: (a.genres || []).map(g => g.name).filter(Boolean),
                     studios: (a.studios || []).map(g => g.name).filter(Boolean),
                     start: calendarDate(a.aired?.prop?.from), end: calendarDate(a.aired?.prop?.to),
-                    trailer: trailerURL(a.trailer?.youtube_id, 'youtube') || validURL(a.trailer?.url),
+
                     url: validURL(a.url) || 'https://myanimelist.net/anime/' + a.mal_id,
                     label: 'MyAnimeList (via Jikan)'
                 };
@@ -2309,7 +2291,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                     studios: (a.studios?.nodes || []).map(g => g.name).filter(Boolean),
                     start: calendarDate(a.startDate), end: calendarDate(a.endDate),
                     nextAiring: a.nextAiringEpisode?.airingAt ? a.nextAiringEpisode : null,
-                    trailer: trailerURL(a.trailer?.id, a.trailer?.site),
+
                     url: validURL(a.siteUrl) || 'https://anilist.co/anime/' + a.id,
                     label: 'AniList'
                 };
@@ -2328,7 +2310,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                                     description(asHtml: true)
                                     format episodes duration seasonYear startDate { year month day } endDate { year month day }
                                     status genres siteUrl studios(isMain: true) { nodes { name } }
-                                    trailer { id site } nextAiringEpisode { airingAt episode }
+                                    nextAiringEpisode { airingAt episode }
                                 }
                             }`,
                             variables: { id: source.id }
@@ -2593,13 +2575,6 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
             function calendarDate(d) {
                 if (!d?.year) return '';
                 return String(d.year) + (d.month ? '-' + String(d.month).padStart(2,'0') : '') + (d.month && d.day ? '-' + String(d.day).padStart(2,'0') : '');
-            }
-
-            function trailerURL(id, site) {
-                if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return '';
-                if (normalise(site) === 'youtube') return 'https://www.youtube.com/watch?v=' + id;
-                if (normalise(site) === 'dailymotion') return 'https://www.dailymotion.com/video/' + id;
-                return '';
             }
 
             function releaseCountdown(data) {
@@ -3174,24 +3149,8 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 return level ? 'status-' + level.key : normalise(status) === 'dropped' ? 'status-dropped' : statusClass(status);
             }
             // ===========================================================
-            // V9 — local metadata, collection insights and on-demand trailer.
+            // V9 — local metadata and collection insights.
             // ===========================================================
-            const directTrailers = {
-                'Lycoris Recoil': trailerURL('F5DMjhg3A6c', 'youtube'), // Aniplex USA
-                '86: EIGHTY-SIX': trailerURL('WVegRUOgkPM', 'youtube'), // Aniplex third PV
-                'Cyberpunk: Edgerunners': trailerURL('OiR_lMNlJko', 'youtube'), // official CD Projekt trailer
-                'Blue Box': trailerURL('tcK9Eghsfq8', 'youtube'), // Netflix Anime
-                'Suzume': trailerURL('IfKNOUUtyCA', 'youtube'), // Crunchyroll
-                'Sword Art Online Ordinal Scale': trailerURL('9ygWtIjenoI', 'youtube') // official USA website
-            };
-            const directTrailerLookup = lookup(directTrailers);
-            const alternateTrailers = {
-                'Lycoris Recoil': ['uddcLoMhHhQ'], // Aniplex USA
-                '86: EIGHTY-SIX': ['KfQODo4PzTs', 'QdxwFQBcxhk'], // Aniplex PV 1 and 2
-                'Sword Art Online Ordinal Scale': ['ViauV6pxwZw'] // official USA website
-            };
-            const alternateTrailerLookup = lookup(alternateTrailers);
-            const workingTrailers = new Map();
             function renderDetailTags(entry) {
                 const matches = library().filter(r => normalise(r[1]) === normalise(entry.title) && (!entry.season || normalise(r[3]) === normalise(entry.season)));
                 const common = i => matches.length && matches.every(r => r[i] === matches[0][i]) ? matches[0][i] : '';
@@ -3227,132 +3186,6 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 const grid = node('div','','v9-stat-grid'); grid.append(breakdown,insights); panel.append(grid);
             }
 
-            let trailerVersion = 0, trailerPlayer = null, youtubeAPI = null, trailerTimeout = null;
-            function destroyTrailerPlayer() {
-                clearTimeout(trailerTimeout); trailerTimeout = null;
-                if (trailerPlayer) { try { trailerPlayer.destroy(); } catch {} trailerPlayer = null; }
-                $('trailerPlayer').replaceChildren(); $('trailerPlayer').hidden = true;
-                $('trailerExternal').hidden = true; $('trailerExternal').removeAttribute('href');
-            }
-            function closeTrailer() {
-                ++trailerVersion; destroyTrailerPlayer();
-                if ($('trailerDialog').open) $('trailerDialog').close();
-            }
-            function youtubeID(url) {
-                try {
-                    const u = new URL(url);
-                    if (u.protocol !== 'https:') return '';
-                    const id = u.hostname === 'youtu.be' ? u.pathname.slice(1) : ['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname) ? u.searchParams.get('v') || u.pathname.match(/^\/embed\/([^/]+)$/)?.[1] : '';
-                    return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? id : '';
-                } catch { return ''; }
-            }
-            function loadYouTubeAPI() {
-                if (window.YT?.Player) return Promise.resolve(window.YT);
-                if (youtubeAPI) return youtubeAPI;
-                youtubeAPI = new Promise((resolve,reject) => {
-                    const script = document.createElement('script');
-                    const previous = window.onYouTubeIframeAPIReady;
-                    const timeout = setTimeout(() => finish(false), 10000);
-                    function finish(ok) {
-                        clearTimeout(timeout); window.onYouTubeIframeAPIReady = previous;
-                        if (ok && window.YT?.Player) resolve(window.YT);
-                        else { script.remove(); reject(new Error('Trailer provider unavailable')); }
-                    }
-                    window.onYouTubeIframeAPIReady = () => { finish(true); if (typeof previous === 'function') previous(); };
-                    script.src = 'https://www.youtube.com/iframe_api'; script.async = true;
-                    script.onerror = () => finish(false); document.head.append(script);
-                }).catch(error => { youtubeAPI = null; throw error; });
-                return youtubeAPI;
-            }
-            async function openTrailer() {
-                if (!currentDetail || !$('animeDialog').open) return;
-                const entry = currentDetail, version = ++trailerVersion;
-                destroyTrailerPlayer();
-                const dialog = $('trailerDialog'), key = normalise(entry.info.key);
-                const active = () => version === trailerVersion && dialog.open && currentDetail === entry && $('animeDialog').open;
-                const attempted = new Set(), candidates = [];
-                let lastID = '', lookupDone = false, attempt = 0;
-                function add(url) {
-                    const id = youtubeID(url);
-                    if (id && !candidates.includes(id) && !attempted.has(id)) candidates.push(id);
-                }
-                function external(id) {
-                    if (!id) return;
-                    $('trailerExternal').href = trailerURL(id, 'youtube');
-                    $('trailerExternal').hidden = false;
-                }
-                function unavailable() {
-                    if (!active()) return;
-                    ++attempt; destroyTrailerPlayer();
-                    $('trailerMessage').textContent = 'Trailer currently unavailable. The trailer cannot be displayed at the moment. Please try again later.';
-                    external(lastID);
-                }
-                add(trailerURL(workingTrailers.get(key), 'youtube'));
-                add(directTrailerLookup.get(key));
-                (alternateTrailerLookup.get(key) || []).forEach(id => add(trailerURL(id, 'youtube')));
-                add(savedDetails(entry.info)?.trailer);
-                $('trailerMessage').textContent = 'Loading trailer…';
-                if (!dialog.open) dialog.showModal();
-                async function next() {
-                    if (!active()) return;
-                    const run = ++attempt;
-                    destroyTrailerPlayer();
-                    $('trailerMessage').textContent = attempted.size ? 'Trying another trailer…' : 'Loading trailer…';
-                    if (!candidates.length && !lookupDone) {
-                        lookupDone = true;
-                        try {
-                            // A cached failure must not prevent a fresh catalogue lookup.
-                            const job = savedDetails(entry.info) ? fetchDetails(entry.info) : getDetails(entry.info);
-                            const data = await Promise.race([job, new Promise(resolve => { trailerTimeout = setTimeout(() => resolve(null), 12000); })]);
-                            if (!active() || run !== attempt) return;
-                            clearTimeout(trailerTimeout); trailerTimeout = null;
-                            add(data?.trailer);
-                        } catch {}
-                    }
-                    if (!active() || run !== attempt) return;
-                    const id = candidates.shift();
-                    if (!id) { unavailable(); return; }
-                    lastID = id; attempted.add(id);
-                    const retry = () => {
-                        if (!active() || run !== attempt) return;
-                        if (workingTrailers.get(key) === id) workingTrailers.delete(key);
-                        next();
-                    };
-                    try {
-                        const YT = await loadYouTubeAPI();
-                        if (!active() || run !== attempt) return;
-                        const host = $('trailerPlayer'), target = document.createElement('iframe');
-                        const params = new URLSearchParams({enablejsapi:'1',rel:'0',playsinline:'1'});
-                        if (/^https?:$/.test(location.protocol)) params.set('origin', location.origin);
-                        target.src = 'https://www.youtube.com/embed/' + id + '?' + params;
-                        target.title = 'Anime trailer'; target.referrerPolicy = 'strict-origin-when-cross-origin';
-                        target.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
-                        target.allowFullscreen = true;
-                        host.replaceChildren(target); host.hidden = false;
-                        external(id);
-                        trailerTimeout = setTimeout(retry, 15000);
-                        trailerPlayer = new YT.Player(target, {events:{
-                            onReady: () => {
-                                if (active() && run === attempt) { clearTimeout(trailerTimeout); $('trailerMessage').textContent = ''; }
-                            },
-                            onStateChange: event => {
-                                if (active() && run === attempt && event.data === 1) workingTrailers.set(key, id);
-                            },
-                            onError: retry
-                        }});
-                    } catch { if (active() && run === attempt) unavailable(); }
-                }
-                next();
-            }
-            $('detailTrailer').addEventListener('click', openTrailer);
-            $('closeTrailer').addEventListener('click', closeTrailer);
-            $('trailerDialog').addEventListener('close', () => { if (!$('trailerDialog').open) { ++trailerVersion; destroyTrailerPlayer(); } });
-            $('trailerDialog').addEventListener('click', event => {
-                if (event.target !== $('trailerDialog')) return;
-                const r = $('trailerDialog').getBoundingClientRect();
-                if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeTrailer();
-            });
-            $('animeDialog').addEventListener('close', closeTrailer);
 
             refreshCatalogueLayout();
             restoreSheet();
