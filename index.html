@@ -1040,6 +1040,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 #detailCatalogueScope {font-size:11px;color:var(--muted);margin:4px 0;}
             /* V9.3.2 — individual catalogue season blocks */
             #detailSeasonFacts {display:grid;gap:8px;margin:10px 0;}
+            #detailSeasonFacts[hidden] {display:none;}
             .detail-season-fact {background:#0e1722;border:1px solid #30475a;border-radius:8px;padding:10px;color:#a8c5da;font-size:12px;line-height:1.6;}
             .detail-season-fact h3 {color:var(--accent,#75d9ed);font-size:14px;margin:0 0 4px;}
 </style>
@@ -2205,6 +2206,23 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // Snapshot: 2026-12-29. Missing or unconfirmed fields are omitted.
             // Recent catalogue fields checked against AniList; dates use Japanese releases.
             const instantCatalogueFacts = {
+                // V9.3.3 — recommendation release presets (AniList).
+                "Fullmetal Alchemist: Brotherhood": {format:"TV",year:2009,episodes:64,status:'Finished',studios:["bones"]},
+                "Made in Abyss": {format:"TV",year:2017,episodes:13,status:'Finished',studios:["Kinema Citrus"]},
+                "Parasyte: The Maxim": {format:"TV",year:2014,episodes:24,status:'Finished',studios:["MADHOUSE"]},
+                "Steins;Gate": {format:"TV",year:2011,episodes:24,status:'Finished',studios:["WHITE FOX"]},
+                "Erased": {format:"TV",year:2016,episodes:12,status:'Finished',studios:["A-1 Pictures"]},
+                "Heavenly Delusion": {format:"TV",year:2023,episodes:13,status:'Finished',studios:["Production I.G"]},
+                "Hell's Paradise": {format:"TV",year:2023,episodes:13,status:'Finished',studios:["MAPPA"]},
+                "Gachiakuta": {format:"TV",year:2025,episodes:24,status:'Finished',studios:["bones film"]},
+                "Lord of Mysteries": {format:"ONA",year:2025,episodes:13,status:'Finished',studios:["B.CMAY PICTURES"]},
+                "Akudama Drive": {format:"TV",year:2020,episodes:12,status:'Finished',studios:["Studio Pierrot"]},
+                "Tokyo Ghoul": {format:"TV",year:2014,episodes:12,status:'Finished',studios:["Studio Pierrot"]},
+                "Ninja Kamui": {format:"TV",year:2024,episodes:13,status:'Finished',studios:["E&H Production"]},
+                "Bungo Stray Dogs": {format:"TV",year:2016,episodes:12,status:'Finished',studios:["bones"]},
+                "Kabaneri of the Iron Fortress": {format:"TV",year:2016,episodes:12,status:'Finished',studios:["WIT STUDIO"]},
+                "My Youth Romantic Comedy Is Wrong, as I Expected": {format:"TV",year:2013,episodes:13,status:'Finished',studios:["Brain's Base"]},
+                "False Memories": {format:'ONA',year:2026,episodes:7,status:'Finished',studios:['Studio Tumble','Flint Sugar'],scope:'Assuming the recommendation refers to False Memory (2026).'},
                 'MF Ghost': {format:'TV',year:2023,episodes:12,status:'Finished',studios:['Felix Film'],start:'2023-10-02',end:'2023-12-18'},
                 'Cyberpunk: Edgerunners': {format:'ONA',year:2022,episodes:10,status:'Finished',studios:['TRIGGER'],start:'2022-09-13',end:'2022-09-13'},
                 '86: EIGHTY-SIX': {format:'TV',year:2021,episodes:11,status:'Finished',studios:['A-1 Pictures'],start:'2021-04-11',end:'2021-06-20',scope:'Catalogue facts: first cour only.'},
@@ -2286,6 +2304,18 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             // V9.3.2 — season presets; missing dates are deliberately omitted.
             const instantSeasonFacts = {
+                "Hell's Paradise": {2:{format:'TV',year:2026,episodes:12,status:'Finished',studios:['MAPPA']}},
+                'Bungo Stray Dogs': {
+                    2:{format:'TV',year:2016,episodes:12,status:'Finished',studios:['bones']},
+                    3:{format:'TV',year:2019,episodes:12,status:'Finished',studios:['bones']},
+                    4:{format:'TV',year:2023,episodes:13,status:'Finished',studios:['bones']},
+                    5:{format:'TV',year:2023,episodes:11,status:'Finished',studios:['bones']}
+                },
+                'My Youth Romantic Comedy Is Wrong, as I Expected': {
+                    2:{format:'TV',year:2015,episodes:13,status:'Finished',studios:['feel.']},
+                    3:{format:'TV',year:2020,episodes:12,status:'Finished',studios:['feel.']}
+                },
+                'Tokyo Ghoul': {2:{format:'TV',year:2015,episodes:12,status:'Finished',studios:['Studio Pierrot']}},
                 'Attack on Titan': {
                     2:{format:'TV',year:2017,episodes:12,status:'Finished',studios:['WIT STUDIO'],start:'2017-04-01',end:'2017-06-17'},
                     3:{format:'TV',year:'2018–2019',episodes:22,status:'Finished',studios:['WIT STUDIO'],start:'2018-07-23',end:'2019-07-01'},
@@ -2313,27 +2343,46 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
             };
             const instantSeasonLookup = lookup(instantSeasonFacts);
-            function catalogueSeasonBlocks(entry) {
-                const title = entry.title, season = String(entry.season || '').trim();
-                const base = cataloguePreset(entry.info);
-                const known = instantSeasonLookup.get(normalise(title)) || {};
+            // V9.3.3 — one catalogue layout for every anime details entry point.
+            function catalogueSeasonNumbers(season, known) {
                 const all = season.match(/^All Seasons?\s*\(\s*(\d+)\s*\)$/i);
                 const multiple = season.match(/^Season\s+(\d+(?:\s*&\s*\d+)+)$/i);
                 const single = season.match(/^Season\s+(\d+)/i);
                 let numbers = [];
-                if (all && +all[1] <= 100) numbers = Array.from({length:+all[1]}, (_,i)=>i+1);
+                if (all && +all[1] > 0 && +all[1] <= 100) numbers = Array.from({length:+all[1]}, (_,i)=>i+1);
                 else if (multiple) numbers = multiple[1].split(/\s*&\s*/).map(Number);
                 else if (single) {
                     numbers = [+single[1]];
-                    if (/onwards/i.test(season)) numbers = [...new Set([...numbers,...Object.keys(known).map(Number).filter(n=>n>=+single[1])])].sort((a,b)=>a-b);
+                    if (/onwards/i.test(season)) numbers = [...numbers,...Object.keys(known).map(Number).filter(n=>n>=+single[1])];
+                }
+                return [...new Set(numbers)].sort((a,b)=>a-b);
+            }
+            function catalogueSeasonBlocks(entry) {
+                const title = entry.title, season = String(entry.season || '').trim();
+                const base = cataloguePreset(entry.info);
+                const known = instantSeasonLookup.get(normalise(title)) || instantSeasonLookup.get(normalise(entry.info.key)) || {};
+                let numbers = catalogueSeasonNumbers(season,known);
+                // Favourites, featured carousel and recommendations may not carry a season.
+                // Inherit the collection's actual season selections without changing the card.
+                if (!season) {
+                    const matches = library().filter(r=>normalise(r[1])===normalise(title));
+                    numbers = [...new Set(matches.flatMap(r=>catalogueSeasonNumbers(String(r[3]||'').trim(),known)))].sort((a,b)=>a-b);
+                    if (!numbers.length && !matches.length && Object.keys(known).length)
+                        numbers = [...new Set([1,...Object.keys(known).map(Number)])].sort((a,b)=>a-b);
+                    // The generic SAO favourite has separate arc rows, not a series row.
+                    if (!numbers.length && normalise(title)==='sword art online') return [
+                        {label:'Season 1',data:cataloguePreset(resolveArtwork(title,'Season 1'))},
+                        {label:'Season 2',data:cataloguePreset(resolveArtwork(title,'Season 2'))},
+                        {label:'Season 3 — Alicization',data:cataloguePreset(resolveArtwork(title,'Season 3')),note:'First Alicization release only; later parts are not included in this preset.'}
+                    ];
                 }
                 if (!numbers.length) {
                     if (!base) return [];
                     if (normalise(base.format)==='movie' || /movie/i.test(season)) return [{label:'Movie',data:base}];
                     if (/\barc\b/i.test(title)) return [{label:'Parent release',data:base,note:'Release information, not an individual arc episode total.'}];
-                    return [{label:season && season !== '-' ? season : 'Release information',data:known[1] || base}];
+                    return [{label:season && season !== '-' ? season : 'Release information',data:known[1] || base,note:base.scope}];
                 }
-                return numbers.map(n=>({label:'Season '+n,data:known[n] || cataloguePreset(resolveArtwork(title,'Season '+n)) || (numbers.length===1 ? base : null)}));
+                return numbers.map(n=>({label:'Season '+n,data:known[n] || cataloguePreset(resolveArtwork(title,'Season '+n)) || null}));
             }
             function renderCatalogueSeasonBlocks(entry, fallback) {
                 const host = $('detailSeasonFacts');
@@ -2346,7 +2395,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (data) {
                         const release = [data.format,data.year,data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
                         const dates = [...new Set([data.start,data.end].filter(Boolean))].join(' — ');
-                        for (const line of [release,data.status,data.studios?.join(', '),dates || 'Exact release dates not in preset',note]) if (line) panel.append(node('div',line));
+                        for (const line of [release,data.status,data.studios?.join(', '),dates || 'Exact release dates not in preset',note || data.scope]) if (line) panel.append(node('div',line));
                     } else panel.append(node('div','Catalogue information not yet confirmed.'));
                     host.append(panel);
                 }
@@ -2568,7 +2617,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const data = await getDetails(entry.info);
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     showDetailDescription(data, entry);
-                    if (page !== 'Animes Done Watching' && page !== 'Watchlist' && !cataloguePreset(entry.info)) showCatalogueFacts(data, entry);
                 } catch (error) {
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     $('detailSynopsis').textContent = 'The online description is temporarily unavailable. Reopen details to try again.';
@@ -3190,46 +3238,34 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function friendBoard(){const m=new Map();for(const r of rows.filter(r=>r[8]&&r[10])){const k=clean(r[10]);const v=m.get(k)||{n:0,ratings:[]};v.n++;const matches=library().filter(x=>normalise(x[1])===normalise(r[8])).map(x=>score(x[5])).filter(x=>x!==null);if(matches.length)v.ratings.push(matches.reduce((a,b)=>a+b,0)/matches.length);m.set(k,v);}const p=v3Panel('Friend recommendation leaderboard');for(const [k,v] of [...m].sort((a,b)=>b[1].n-a[1].n))p.append(node('p',k+' · '+v.n+' recommendations · '+(v.ratings.length?(v.ratings.reduce((a,b)=>a+b,0)/v.ratings.length).toFixed(2)+' mean Arto rating':'No matched ratings')));}
             // Public details — use already cached metadata without blocking local content.
             function showCatalogueFacts(data, entry = currentDetail) {
-                if (!data) return;
-                if (entry && (page === 'Animes Done Watching' || page === 'Watchlist') && renderCatalogueSeasonBlocks(entry,data)) {
+                if (!entry || !data || currentDetail !== entry) return;
+                if (renderCatalogueSeasonBlocks(entry,data)) {
                     for (const id of ['detailRelease','detailFacts','detailStudio','detailDates','detailCatalogueScope','detailCountdown']) detailText(id,'');
-                    return;
                 }
-                const scope = entry && detailScopeNote(entry);
-                detailText('detailCatalogueScope', data.scope || (scope ? 'Catalogue facts: matched release, not the full season or arc total.' : ''));
-                detailText('detailRelease',[data.format,data.year,data.episodes && normalise(data.format) !== 'movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):''].filter(Boolean).join(' · '));
-                detailText('detailStudio',data.studios?.join(', '));
-                const dates = [...new Set([data.start,data.end].filter(Boolean))].join(' — ');
-                detailText('detailDates', dates || (entry && cataloguePreset(entry.info) ? 'Release dates not confirmed in preset' : ''));
-                detailText('detailCountdown',releaseCountdown(data));
-                detailText('detailFacts',data.status||'');
                 const genres=$('detailGenres');
                 genres.replaceChildren(...(data.genres||[]).map(g=>node('span',g,'detail-genre')));
                 genres.hidden=!data.genres?.length;
             }
 
-
             async function loadCatalogueFacts(entry) {
-                const preset = cataloguePreset(entry.info);
-                if ((page === 'Animes Done Watching' || page === 'Watchlist') && renderCatalogueSeasonBlocks(entry)) return;
-                // Known releases render immediately and never request catalogue facts.
-                if (preset) {
-                    showCatalogueFacts({...preset, genres:savedDetails(entry.info)?.genres || []}, entry);
+                const blocks = catalogueSeasonBlocks(entry);
+                if (blocks.length) {
+                    renderCatalogueSeasonBlocks(entry);
+                    // A missing season must never display another season's episode count.
+                    // Existing local presets (including explicit unknown fields) stay instant.
                     return;
                 }
                 const saved = savedDetails(entry.info);
-                if (saved) showCatalogueFacts(saved, entry);
-                if (page !== 'Animes Done Watching' && page !== 'Watchlist') return;
-                if (saved) return;
+                if (saved) { showCatalogueFacts(saved, entry); return; }
                 const active = () => currentDetail === entry && $('animeDialog').open;
-                if (!preset) detailText('detailFacts', 'Loading catalogue information…');
+                detailText('detailFacts', 'Loading catalogue information…');
                 try {
                     const data = await getDetails(entry.info);
                     if (!active()) return;
                     if (data) showCatalogueFacts(data, entry);
-                    else if (!preset) detailText('detailFacts', 'Catalogue information currently unavailable.');
+                    else detailText('detailFacts', 'Catalogue information currently unavailable.');
                 } catch {
-                    if (active() && !preset) detailText('detailFacts', 'Catalogue information currently unavailable.');
+                    if (active()) detailText('detailFacts', 'Catalogue information currently unavailable.');
                 }
             }
 
