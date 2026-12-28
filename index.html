@@ -539,8 +539,7 @@
             #animeDialog { isolation: isolate; background: #102538; }
             #animeDialog::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 270px; background: linear-gradient(to bottom, #10253855, #102538), var(--detail-image, none) center 35%/cover; opacity: .25; filter: blur(12px); z-index: -1; pointer-events: none; }
             #animeDialog .detail-top { background: #102538ed; }
-            #detailStudio, #detailDates, #detailCountdown { font-size: 13px; color: var(--muted); line-height: 1.6; }
-            #detailCountdown { color: var(--cyan); font-weight: 650; }
+            #detailStudio, #detailDates { font-size: 13px; color: var(--muted); line-height: 1.6; }
 
             .grid.page-enter, .hero-panel.page-enter { animation: page-enter .22s ease-out; }
             @keyframes page-enter { from { opacity: .55; transform: translateY(5px); } to { opacity: 1; transform: none; } }
@@ -603,7 +602,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 
 /* Synopsis-only details: retain the personal metadata and review. */
 #detailRelease, #detailFacts, #detailStudio, #detailDates,
-#detailCountdown, #detailGenres, #detailFullSection,
+#detailGenres, #detailFullSection,
 #detailSynopsisOrigin, #detailNotice {
     display: none !important;
 }
@@ -809,7 +808,7 @@ header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .na
 .card,.stat,.dash-panel,.v3-panel,#animeDialog,.controls{background:var(--panel);border-color:color-mix(in srgb,var(--accent) 22%,var(--panel));border-radius:16px}
 .card img{object-fit:cover} .tag,.eyebrow,.brand small,.card .details-trigger{color:var(--accent)}
 #animeDialog{width:min(1000px,96vw);max-height:90dvh} #animeDialog::before{height:380px;opacity:.45;filter:blur(3px)} .detail-layout{padding:32px;gap:30px;grid-template-columns:minmax(0,240px) minmax(0,1fr)}
-#detailRelease,#detailFacts,#detailStudio,#detailDates,#detailCountdown,#detailGenres{display:revert!important} [hidden]{display:none!important} #animeDialog [hidden]{display:none!important}
+#detailRelease,#detailFacts,#detailStudio,#detailDates,#detailGenres{display:revert!important} [hidden]{display:none!important} #animeDialog [hidden]{display:none!important}
 .v4-group{grid-column:1/-1;border:1px solid var(--edge);border-radius:14px;padding:12px;background:var(--panel)} .v4-group summary{cursor:pointer;font-weight:700;padding:8px;color:var(--accent)} .v4-group .grid{margin-top:8px} .v4-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .v4-tools select{min-width:0;max-width:100%} .v3-tools input[type=checkbox]{min-width:0;width:auto;flex:none} .v4-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .v4-compare img{width:min(100%,180px);border-radius:10px} .v4-compare select{width:100%} .v4-release{padding:12px;border-bottom:1px solid var(--edge)}
 @media(max-width:760px){.detail-layout{grid-template-columns:1fr;padding:18px}.v4-compare{grid-template-columns:1fr} #nav{justify-content:flex-start} .v3-tools{font-size:12px}}
 .anime-entry-count { flex: 0 0 100%; font-size: 13px; color: var(--muted); padding: 4px 0; }
@@ -1008,8 +1007,6 @@ body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .body {flex:1;mi
 #animeDialog #detailSynopsis {white-space:pre-line;line-height:1.65;}
 #animeDialog #detailReviewSection {background:#1A2B3B;border:1px solid #30475A;border-radius:8px;padding:16px;}
 #animeDialog .v88-meta {display:flex;flex-wrap:wrap;gap:5px;}
-.v9-stat-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:12px 0;}
-.v9-stat-grid .dash-panel {min-width:0;}
 .watch-priority-count {background:color-mix(in srgb,var(--watch-priority-color) 13%,#121E2B);color:var(--watch-priority-color);border:1px solid color-mix(in srgb,var(--watch-priority-color) 32%,#30475A);border-radius:5px;padding:3px 8px;margin-left:0;}
 .watch-priority-chevron {margin-left:auto;}
 body[data-view=posters] :is(#grid,#extra) .card.clickable .body {position:absolute;inset:auto 7px 7px;z-index:3;padding:24px 9px 9px;background:linear-gradient(0deg,#080f19fa 0%,#080f19ed 70%,transparent);border-radius:0 0 6px 6px;opacity:0;pointer-events:none;transition:opacity .18s ease;}
@@ -1039,10 +1036,30 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 #detailPosition {font-size:12px;color:var(--muted);white-space:nowrap;}
 #detailCatalogueScope {font-size:11px;color:var(--muted);margin:4px 0;}
             /* V9.3.2 — individual catalogue season blocks */
-            #detailSeasonFacts {display:grid;gap:8px;margin:10px 0;}
+            #detailSeasonFacts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;}
+            #detailSeasonFacts > :only-child {grid-column:1/-1;}
+            @media(max-width:600px){#detailSeasonFacts {grid-template-columns:minmax(0,1fr);}}
             #detailSeasonFacts[hidden] {display:none;}
             .detail-season-fact {background:#0e1722;border:1px solid #30475a;border-radius:8px;padding:10px;color:#a8c5da;font-size:12px;line-height:1.6;}
             .detail-season-fact h3 {color:var(--accent,#75d9ed);font-size:14px;margin:0 0 4px;}
+            /* V9.4 — catalogue and statistics presentation */
+            .meta-chip.release-upcoming {background:#2D243D;color:#B9A4F1;border:1px solid #594674;}
+            .meta-chip.release-airing {background:#143542;color:#75D9ED;border:1px solid #2C6475;}
+            .collection-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px;}
+            .collection-progress {display:flex;height:12px;border-radius:8px;overflow:hidden;background:#0B121B;margin:12px 0;}
+            .collection-legend {display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);}
+            .collection-legend span {display:inline-flex;align-items:center;gap:5px;}
+            .collection-legend i {display:inline-block;width:8px;height:8px;border-radius:2px;}
+            .ratings-chart {display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding:4px 0 8px;}
+            .ratings-column {flex:1 0 32px;min-width:32px;display:grid;grid-template-rows:auto 110px auto;gap:5px;text-align:center;font-size:11px;color:var(--muted);}
+            .ratings-column strong {color:var(--text);}
+            .ratings-column-track {display:flex;align-items:flex-end;justify-content:center;}
+            .ratings-column-bar {width:min(100%,34px);border-radius:4px 4px 0 0;background:#93B6E5;}
+            .ratings-column-bar[data-band=perfect] {background:#F3CF82;}
+            .ratings-column-bar[data-band=outstanding] {background:#86C8AE;}
+            .ratings-column-bar[data-band=excellent] {background:#75D9ED;}
+            .ratings-column-bar[data-band=average] {background:#9CA6B5;}
+            .ratings-column-bar[data-band=low] {background:#FF8CA5;}
 </style>
     </head>
 
@@ -1110,7 +1127,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     <div id="detailStudio" hidden></div>
                     <div id="detailDates" hidden></div>
                     <div id="detailCatalogueScope" hidden></div>
-                    <div id="detailCountdown" hidden></div>
                     <div id="detailGenres" hidden></div>
                     <div id="detailOverview">
                     <section class="detail-section">
@@ -2321,6 +2337,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     3:{format:'TV',year:'2018–2019',episodes:22,status:'Finished',studios:['WIT STUDIO'],start:'2018-07-23',end:'2019-07-01'},
                     4:{format:'TV',year:'2020–2023',episodeLabel:'28 episodes + 2 finale specials',status:'Finished',studios:['MAPPA'],start:'2020-12-07',end:'2023-11-05'}
                 },
+                'Sword Art Online': {3:{format:'TV',year:'2018–2020',episodes:47,status:'Finished',studios:['A-1 Pictures']}},
                 '86: EIGHTY-SIX': {1:{format:'TV',year:'2021–2022',episodes:23,status:'Finished',studios:['A-1 Pictures'],start:'2021-04-11',end:'2022-03-20'}},
                 'MF Ghost': {
                     2:{format:'TV',year:2024,episodes:12,status:'Finished',studios:['Felix Film']},
@@ -2367,22 +2384,31 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (!season) {
                     const matches = library().filter(r=>normalise(r[1])===normalise(title));
                     numbers = [...new Set(matches.flatMap(r=>catalogueSeasonNumbers(String(r[3]||'').trim(),known)))].sort((a,b)=>a-b);
-                    if (!numbers.length && !matches.length && Object.keys(known).length)
-                        numbers = [...new Set([1,...Object.keys(known).map(Number)])].sort((a,b)=>a-b);
                     // The generic SAO favourite has separate arc rows, not a series row.
                     if (!numbers.length && normalise(title)==='sword art online') return [
                         {label:'Season 1',data:cataloguePreset(resolveArtwork(title,'Season 1'))},
                         {label:'Season 2',data:cataloguePreset(resolveArtwork(title,'Season 2'))},
-                        {label:'Season 3 — Alicization',data:cataloguePreset(resolveArtwork(title,'Season 3')),note:'First Alicization release only; later parts are not included in this preset.'}
+                        {label:'Season 3 — Alicization',data:known[3]}
                     ];
+                    if (!numbers.length && !matches.length && Object.keys(known).length)
+                        numbers = [...new Set([1,...Object.keys(known).map(Number)])].sort((a,b)=>a-b);
                 }
                 if (!numbers.length) {
                     if (!base) return [];
                     if (normalise(base.format)==='movie' || /movie/i.test(season)) return [{label:'Movie',data:base}];
                     if (/\barc\b/i.test(title)) return [{label:'Parent release',data:base,note:'Release information, not an individual arc episode total.'}];
-                    return [{label:season && season !== '-' ? season : 'Release information',data:known[1] || base,note:base.scope}];
+                    return [{label:season && season !== '-' && !/^-/.test(season) ? season : /^(tv|ona)$/i.test(base.format || '') ? 'Season 1' : 'Release information',data:known[1] || base,note:base.scope}];
                 }
                 return numbers.map(n=>({label:'Season '+n,data:known[n] || cataloguePreset(resolveArtwork(title,'Season '+n)) || null}));
+            }
+            function catalogueYear(data) {
+                const years = String(data.year || '').match(/\b\d{4}\b/g) || [];
+                for (const date of [data.start,data.end]) {
+                    const year = String(date || '').match(/^\d{4}/)?.[0];
+                    if (year) years.push(year);
+                }
+                const sorted = [...new Set(years)].sort();
+                return sorted.length ? sorted[0] + (sorted.length > 1 ? ' – ' + sorted[sorted.length-1] : '') : 'TBA';
             }
             function renderCatalogueSeasonBlocks(entry, fallback) {
                 const host = $('detailSeasonFacts');
@@ -2393,9 +2419,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const panel = node('section','','detail-season-fact');
                     panel.append(node('h3',label));
                     if (data) {
-                        const release = [data.format,data.year,data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
-                        const dates = [...new Set([data.start,data.end].filter(Boolean))].join(' — ');
-                        for (const line of [release,data.status,data.studios?.join(', '),dates || 'Exact release dates not in preset',note || data.scope]) if (line) panel.append(node('div',line));
+                        const release = [data.format,catalogueYear(data),data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
+                        for (const line of [release,data.status,data.studios?.join(', '),note || data.scope]) if (line) panel.append(node('div',line));
                     } else panel.append(node('div','Catalogue information not yet confirmed.'));
                     host.append(panel);
                 }
@@ -2403,6 +2428,17 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 return blocks.length > 0;
             }
 
+            // V9.4 — release indicators use the selected release, never personal priority.
+            function cardReleaseStatus(entry) {
+                const statuses = catalogueSeasonBlocks(entry).map(block => normalise(block.data?.status || ''));
+                if (statuses.some(status => /^(airing|releasing|currently airing)$/.test(status))) return 'Airing';
+                if (statuses.some(status => /^(not yet released|not yet aired|not yet airing|upcoming|not_yet_released)$/.test(status))) return 'Upcoming';
+                if (!statuses.some(Boolean)) {
+                    if (/not out yet/i.test(entry.season || '')) return 'Upcoming';
+                    if (/\(airing\)/i.test(entry.season || '')) return 'Airing';
+                }
+                return '';
+            }
             function getInstantSynopsis(entry) {
                 const title = normalise(entry.title);
                 const combined = normalise(entry.title + ' ' + (entry.season || ''));
@@ -2580,17 +2616,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 el.hidden = !text;
             }
 
-            function detailSource(url, label) { /* Source links are shown in the individual extra tabs. */ }
 
-            function detailScopeNote(entry) {
-                const isArc = /\barc\b/i.test(entry.title) || /aincrad|fairy dance|phantom bullet|calibur|mother.?s rosario/i.test(entry.season);
-                const isCombined = /all seasons\s*\(\s*(?:[2-9]|[1-9]\d+)\s*\)|onwards|season\s*\d+\s*(?:&|and|,|\+|to|–|-)\s*(?:season\s*)?\d+/i.test(entry.season);
-                return isArc || isCombined
-                    ? 'Online catalogue details refer to the matched season or release, not necessarily the individual arc or every season.'
-                    : '';
-            }
 
-            function setDetailButton(label, disabled = false) { /* No manual catalogue button. */ }
 
             function showDetailDescription(data, entry) {
                 $('detailSynopsis').textContent = getInstantSynopsis(entry) || data?.synopsis?.replace(/\s*\n(?:\s*\n)+\s*/g, '\n\n').trim() || 'No synopsis is available for this anime yet.';
@@ -2637,7 +2664,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 detailText('detailStudio', '');
                 detailText('detailDates', '');
                 detailText('detailCatalogueScope', '');
-                detailText('detailCountdown', '');
                 $('detailGenres').replaceChildren();
                 $('detailGenres').hidden = true;
                 $('detailReviewHeading').textContent = entry.recommendation ? 'Friend recommendation' : "Arto's review";
@@ -2669,8 +2695,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     poster.src = url;
                     poster.hidden = false;
                 }
-                const source = detailRecord(entry.info);
-                detailSource(source.url, source.label);
                 if (!dialog.open) dialog.showModal();
                 document.body.classList.add('details-open');
                 dialog.scrollTop = 0;
@@ -2716,7 +2740,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const b = node('div', '', 'body');
                 if (context) b.append(node('div', context, 'eyebrow'));
                 if (watchPriority) b.append(node('span', watchPriority.label, 'watch-priority-label'));
-                b.append(makeMeta(meta, parts, title, art, context), node('h3', title));
+                const metadata = makeMeta(meta, parts, title, art, context);
+                b.append(metadata, node('h3', title));
                 if (watchPriority) {
                     const meter = node('div', '', 'watch-priority-meter');
                     meter.setAttribute('aria-hidden', 'true');
@@ -2742,6 +2767,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         info: resolveArtwork(title, season, override)
                     };
                     c._v3entry={...entry,override};
+                    if (metadata.classList.contains('v88-meta') && art) {
+                        const release = cardReleaseStatus(entry);
+                        if (release) {
+                            metadata.append(node('span',release,'meta-chip release-' + release.toLowerCase()));
+                            metadata.hidden = false;
+                        }
+                    }
                     const trigger = node('button', 'View details ↗', 'details-trigger');
                     trigger.type = 'button';
                     trigger.setAttribute('aria-label', 'View details for ' + title);
@@ -2817,20 +2849,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 return String(d.year) + (d.month ? '-' + String(d.month).padStart(2,'0') : '') + (d.month && d.day ? '-' + String(d.day).padStart(2,'0') : '');
             }
 
-            function releaseCountdown(data) {
-                const next = Number(data?.nextAiring?.airingAt) * 1000;
-                if (next > Date.now()) {
-                    const mins = Math.ceil((next - Date.now()) / 60000);
-                    const days = Math.floor(mins / 1440), hours = Math.floor(mins % 1440 / 60);
-                    return 'Episode ' + (data.nextAiring.episode || '?') + ' in ' + (days ? days + 'd ' : '') + (hours ? hours + 'h ' : '') + (mins % 60) + 'm · ' + new Date(next).toLocaleString();
-                }
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(data?.start || '')) return '';
-                const now = new Date();
-                const days = Math.round((Date.parse(data.start) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-                if (days > 0) return 'Premiere in ' + days + (days === 1 ? ' day' : ' days') + ' · ' + data.start + ' (date only)';
-                if (days === 0) return 'Premiere scheduled today · ' + data.start + ' (date only)';
-                return '';
-            }
 
             function statusClass(status) {
                 const key = normalise(status);
@@ -2983,31 +3001,72 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             function renderDashboard(a, counts) {
                 const dashboard = node('div', '', 'dashboard');
-                const progress = dashPanel('Completion progress', true);
-                const done = a.filter(isDone).length;
-                metric(progress, done + ' of ' + a.length + ' entries completed', done, a.length, a.length ? Math.round(done/a.length*100) + '%' : '0%');
-                dashboard.append(progress);
-                const genres = dashPanel('Genre distribution');
-                for (const [g,n] of [...counts].sort((x,y) => y[1]-x[1])) metric(genres,g,n,a.length,n + ' · ' + Math.round(n/a.length*100) + '%');
-                if (!counts.size) genres.append(node('p','No genre entries yet.'));
-                const ratings = dashPanel('Rating distribution');
-                const rated = a.map(r => score(r[5])).filter(x => x !== null);
-                const buckets = [0,0,0,0,0];
-                for (const v of rated) buckets[Math.min(4,Math.floor(v/2))]++;
-                ['0–<2','2–<4','4–<6','6–<8','8–10'].forEach((label,i) => metric(ratings,label,buckets[i],rated.length));
-                ratings.append(node('p',rated.length + ' rated entries; ' + (a.length-rated.length) + ' unrated.'));
-                dashboard.append(genres,ratings);
-                const best = dashPanel('Highest-rated genres',true), groups = new Map();
-                for (const r of a) {
-                    const v = score(r[5]); if (v === null) continue;
-                    const g = r[2] || 'Uncategorised'; const values = groups.get(g) || []; values.push(v); groups.set(g,values);
+                const done = a.filter(isDone), watching = a.filter(r=>!isDone(r)&&statusClass(r[4])==='status-ongoing');
+                const dropped = a.filter(r=>!isDone(r)&&normalise(r[4])==='dropped');
+                const pending = a.length-done.length-watching.length-dropped.length;
+                const categories = [['Completed',done.length,'#86C8AE'],['Watching',watching.length,'#75D9ED'],['Pending',pending,'#F3CF82'],['Dropped',dropped.length,'#A78BFA']];
+                $('stats').append(node('div','Anime entries: '+a.length,'anime-entry-count'));
+                const overview = node('div','','collection-overview');
+                for (const [label,value,color] of categories) {
+                    const item = node('div','','stat'), number = node('strong',String(value));
+                    number.style.color = color; item.append(number,node('span',label+' entries')); overview.append(item);
                 }
-                const ranked = [...groups].map(([g,v])=>[g,v.reduce((x,y)=>x+y,0)/v.length,v.length]).sort((x,y)=>y[1]-x[1]);
-                for (const [g,avg,n] of ranked.slice(0,5)) metric(best,g+' ('+n+' rated)',avg,10,avg.toFixed(2)+' / 10');
-                if (!ranked.length) best.append(node('p','No rated genres yet.'));
-                best.append(node('p','Based on Google Sheets genre labels and Arto’s entry ratings.'));
-                dashboard.append(best);
-                $('extra').append(dashboard);
+                $('extra').append(overview);
+                const progress = dashPanel('Collection progress',true);
+                progress.append(node('p',done.length+' of '+a.length+' entries completed · '+(a.length?Math.round(done.length/a.length*100):0)+'%'));
+                const track = node('div','','collection-progress'), legend = node('div','','collection-legend');
+                for (const [label,value,color] of categories) {
+                    if (value) {const segment=node('div');segment.style.flex=String(value);segment.style.background=color;track.append(segment);}
+                    const item=node('span'), dot=node('i');dot.style.background=color;item.append(dot,document.createTextNode(label+' · '+value));legend.append(item);
+                }
+                progress.append(track,legend);dashboard.append(progress);
+                const genres = dashPanel('Genre distribution · all entries'), completedGenres = dashPanel('Genre distribution · completed entries');
+                const watched = new Map();
+                for (const r of done) {const g=r[2]||'Uncategorised';watched.set(g,(watched.get(g)||0)+1);}
+                for (const [panel,group,total] of [[genres,counts,a.length],[completedGenres,watched,done.length]]) {
+                    for (const [g,n] of [...group].sort((x,y)=>y[1]-x[1])) metric(panel,g,n,total,n+' · '+Math.round(n/total*100)+'%');
+                    if (!group.size) panel.append(node('p','No entries yet.'));
+                }
+                dashboard.append(genres,completedGenres);
+                const ratings = dashPanel('Rating distribution'), rated = a.map(r=>score(r[5])).filter(v=>v!==null);
+                const buckets = new Map();
+                for (const v of rated) buckets.set(v,(buckets.get(v)||0)+1);
+                const chart = node('div','','ratings-chart'), maximum = Math.max(1,...buckets.values());
+                for (const [v,n] of [...buckets].sort((x,y)=>x[0]-y[0])) {
+                    const column=node('div','','ratings-column'), track=node('div','','ratings-column-track'), bar=node('div','','ratings-column-bar');
+                    bar.dataset.band=ratingBand(v);bar.style.height=Math.max(2,n/maximum*100)+'%';
+                    track.append(bar);column.append(node('strong',String(n)),track,node('span',String(Number(v.toFixed(2)))));chart.append(column);
+                }
+                if (buckets.size) ratings.append(chart);
+                ratings.append(node('p',rated.length+' rated entries; '+(a.length-rated.length)+' unrated.'));
+                const priorities = dashPanel('Watching priorities');
+                for (const group of watchPriorityGroups) {
+                    const n=a.filter(r=>!isDone(r)&&watchPriorityGroup(r[4])===group.key).length;
+                    metric(priorities,group.label,n,a.length-done.length);
+                }
+                dashboard.append(ratings,priorities);
+                const insights = dashPanel('Personal insights'), best = dashPanel('Highest-rated genres'), groups = new Map();
+                const most = [...watched].sort((x,y)=>y[1]-x[1]);
+                const topGenres = most.filter(x=>x[1]===most[0]?.[1]).map(x=>x[0]).join(', ');
+                insights.append(node('p','Mean rated entry: '+(rated.length?(rated.reduce((x,y)=>x+y,0)/rated.length).toFixed(2)+' / 10':'—')),node('p','Highest rating: '+(rated.length?Math.max(...rated):'—')),node('p','Lowest rating: '+(rated.length?Math.min(...rated):'—')),node('p','Perfect ratings: '+rated.filter(v=>v===10).length),node('p','Most completed genre: '+(topGenres||'—')));
+                for (const r of a) {
+                    const v=score(r[5]);if(v===null)continue;
+                    const g=r[2]||'Uncategorised', values=groups.get(g)||[];values.push(v);groups.set(g,values);
+                }
+                const ranked=[...groups].map(([g,v])=>[g,v.reduce((x,y)=>x+y,0)/v.length,v.length]).sort((x,y)=>y[1]-x[1]);
+                for(const [g,avg,n] of ranked.slice(0,5))metric(best,g+' ('+n+' rated)',avg,10,avg.toFixed(2)+' / 10');
+                if(!ranked.length)best.append(node('p','No rated genres yet.'));
+                dashboard.append(insights,best);
+                const formats=dashPanel('Completed formats',true);let movies=0;const seasons=new Set();let unspecified=0;
+                for(const r of done){
+                    const info=resolveArtwork(r[1],r[3],r[14]), base=cataloguePreset(info);
+                    if(/movie/i.test(r[3]||'')||normalise(base?.format||'')==='movie'){movies++;continue;}
+                    const nums=catalogueSeasonNumbers(String(r[3]||''),{});
+                    if(!nums.length){unspecified++;continue;}
+                    for(const n of nums)seasons.add(normalise(r[1])+'|'+n);
+                }
+                formats.append(node('p','Completed movie entries: '+movies),node('p','Explicitly identified completed seasons: '+seasons.size),node('p','Other completed entries (arcs or unspecified seasons): '+unspecified));
+                dashboard.append(formats);$('extra').append(dashboard);
             }
 
             function animatePage() {
@@ -3098,7 +3157,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
             function render() {
                 // Runs after this synchronous render, even on early returns.
-                scheduleWarmup();
+                if (page !== 'Statistics') scheduleWarmup();
                 if (observer)
                     observer.disconnect();
                 pending.clear();
@@ -3128,7 +3187,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     return;
                 }
                 if (v3Render()) return;
-                if (page === 'Home' || page === 'Statistics')
+                if (page === 'Home')
                     summary(a);
                 if (page === 'Home') {
                     renderHero();
@@ -3139,7 +3198,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     });
                     showCount($('grid').childElementCount, 'favourites');
                     v3Home();
-                    renderHomeStatistics(a);
                     return;
                 }
                 if (page === 'Statistics') {
@@ -3211,14 +3269,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             document.body.dataset.density = 'compact';
             $('backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
             window.addEventListener('scroll', () => { $('backTop').hidden = window.scrollY < 420; }, { passive: true });
-            setInterval(() => {
-                if (currentDetail && $('animeDialog').open) {
-                    const data = detailCache.get(detailKey(currentDetail.info));
-                    if (data) detailText('detailCountdown', releaseCountdown(data));
-                }
-            }, 60000);
             // V3: additive views; A:Q unchanged. Optional R:Y fields documented in README.
-            const v3Data=r=>detailCache.get(detailKey(resolveArtwork(r[1],r[3],r[14])));
             function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');if(page==='Home'&&['Currently watching','Highest rated'].includes(title))p.classList.add('v86-home-panel');p.append(node('h3',title));parent.append(p);return p;}
             function v3Strip(title,items,parent=$('extra'),color=''){
                 const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(title === 'Highest rated') strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
@@ -3240,7 +3291,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function showCatalogueFacts(data, entry = currentDetail) {
                 if (!entry || !data || currentDetail !== entry) return;
                 if (renderCatalogueSeasonBlocks(entry,data)) {
-                    for (const id of ['detailRelease','detailFacts','detailStudio','detailDates','detailCatalogueScope','detailCountdown']) detailText(id,'');
+                    for (const id of ['detailRelease','detailFacts','detailStudio','detailDates','detailCatalogueScope']) detailText(id,'');
                 }
                 const genres=$('detailGenres');
                 genres.replaceChildren(...(data.genres||[]).map(g=>node('span',g,'detail-genre')));
@@ -3432,13 +3483,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             // V8.8 — extend the shared metadata renderer; sheet values stay untouched.
             function v88SeasonTags(value) {
-                const text = String(value || '').trim();
+                const text = String(value || '').replace(/\s*\((?:Not Out Yet|Airing)\)\s*$/i, '').trim();
                 if (!text || text === '-') return [];
                 const all = text.match(/^All Seasons?\s*\(\s*(\d+)\s*\)$/i);
                 if (all && Number(all[1]) > 0 && Number(all[1]) <= 100) return Array.from({length:Number(all[1])}, (_, i) => 'Season ' + (i + 1));
                 const multiple = text.match(/^Season\s+(\d+(?:\s*&\s*\d+)+)$/i);
                 if (multiple) return multiple[1].split(/\s*&\s*/).map(n => 'Season ' + n);
-                return [text.replace(/\s*\(Not Out Yet\)/i, ' (Not Out Yet)')];
+                return [text];
             }
             function v88StatusClass(status) {
                 const level = watchPriorityLevel(status);
@@ -3456,30 +3507,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (/^TOP \d+$/.test(entry.meta)) tags.append(node('span', entry.meta, 'meta-chip'));
                 if (tags.childElementCount) { tags.hidden = false; meta.replaceChildren(tags); meta.hidden = false; }
                 if (!entry.rate && common(5)) detailText('detailRating', "Arto's rating · ★ " + common(5));
-            }
-            function renderHomeStatistics(a) {
-                const panel = v3Panel('Collection statistics');
-                const overview = node('div', '', 'v9-stat-grid');
-                const done = a.filter(isDone).length;
-                const watching = a.filter(r => !isDone(r) && statusClass(r[4]) === 'status-ongoing').length;
-                const dropped = a.filter(r => !isDone(r) && normalise(r[4]) === 'dropped').length;
-                for (const [label, value, color] of [['Completed entries',done,'#86C8AE'],['Watching entries',watching,'#75D9ED'],['Pending entries',a.length-done-watching-dropped,'#F3CF82'],['Dropped entries',dropped,'#A78BFA']]) {
-                    const item = node('div','','stat'); const number = node('strong',String(value)); number.style.color=color;
-                    item.append(number,node('span',label)); overview.append(item);
-                }
-                panel.append(overview);
-                const genres = new Map();
-                for (const r of a) { const g = r[2] || 'Uncategorised'; genres.set(g,(genres.get(g)||0)+1); }
-                const breakdown = dashPanel('Genre distribution · all entries');
-                for (const [g,n] of [...genres].sort((x,y)=>y[1]-x[1])) metric(breakdown,g,n,a.length,n+' · '+Math.round(n/a.length*100)+'%');
-                const watched = new Map();
-                for (const r of a.filter(isDone)) if (r[2]) watched.set(r[2],(watched.get(r[2])||0)+1);
-                const highest = Math.max(0,...watched.values());
-                const most = [...watched].filter(([,n])=>n===highest).map(([g])=>g).join(', ');
-                const rated = a.map(r=>score(r[5])).filter(v=>v!==null);
-                const insights = dashPanel('Personal insights');
-                insights.append(node('p','Mean rated entry: '+(rated.length?(rated.reduce((x,y)=>x+y,0)/rated.length).toFixed(2)+' / 10':'—')),node('p','Most completed genre: '+(most||'—')));
-                const grid = node('div','','v9-stat-grid'); grid.append(breakdown,insights); panel.append(grid);
             }
 
 
