@@ -2195,13 +2195,85 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             };
             const instantSynopsisLookup = lookup(instantSynopses);
 
-            // Verified local catalogue facts. Combined records are labelled by release
-            // unless every season in the sheet entry has been verified.
+            // V9.3.1 — local catalogue facts for all current collection release keys.
+            // Combined seasons and arcs show the matched release, not a guessed total.
+            // Snapshot: 2026-12-29. Missing or unconfirmed fields are omitted.
+            // Recent catalogue fields checked against AniList; dates use Japanese releases.
             const instantCatalogueFacts = {
+                'MF Ghost': {format:'TV',year:2023,episodes:12,status:'Finished',studios:['Felix Film'],start:'2023-10-02',end:'2023-12-18'},
+                'Cyberpunk: Edgerunners': {format:'ONA',year:2022,episodes:10,status:'Finished',studios:['TRIGGER'],start:'2022-09-13',end:'2022-09-13'},
+                '86: EIGHTY-SIX': {format:'TV',year:2021,episodes:11,status:'Finished',studios:['A-1 Pictures'],start:'2021-04-11',end:'2021-06-20',scope:'Catalogue facts: first cour only.'},
+                'Your Lie In April': {format:'TV',year:2014,episodes:22,status:'Finished',studios:['A-1 Pictures'],start:'2014-10-10',end:'2015-03-20'},
+                'Attack on Titan': {format:'TV',year:2013,episodes:25,status:'Finished',studios:['WIT STUDIO'],start:'2013-04-07',end:'2013-09-29'},
+                'Suzume': {format:'Movie',year:2022,episodes:1,status:'Finished',studios:['CoMix Wave Films'],start:'2022-11-11'},
+                'Rising of Shield Hero': {format:'TV',year:2019,episodes:25,status:'Finished',studios:['Kinema Citrus'],start:'2019-01-09',end:'2019-06-26'},
+                'Alya Sometimes Hides Her Feelings in Russian': {format:'TV',year:2024,episodes:12,status:'Finished',studios:['Doga Kobo'],start:'2024-07-03',end:'2024-09-18'},
+                'The Dangers in my Heart': {format:'TV',year:2023,episodes:12,status:'Finished',studios:['Shin-Ei Animation'],start:'2023-04-02',end:'2023-06-18'},
+                'Blue Box': {format:'ONA',year:2024,episodes:25,status:'Finished',studios:['Telecom Animation Film'],start:'2024-10-03',end:'2025-03-27'},
+                'Call of the Night': {format:'TV',year:2022,episodes:13,status:'Finished',studios:['LIDENFILMS'],start:'2022-07-08',end:'2022-09-30'},
+                'Horimiya': {format:'TV',year:2021,episodes:13,status:'Finished',studios:['CloverWorks'],start:'2021-01-10',end:'2021-04-04'},
+                'Your Name.': {format:'Movie',year:2016,episodes:1,status:'Finished',studios:['CoMix Wave Films'],start:'2016-08-26'},
+                'A Silent Voice': {format:'Movie',year:2016,episodes:1,status:'Finished',studios:['Kyoto Animation'],start:'2016-09-17'},
+                'Weathering With You': {format:'Movie',year:2019,episodes:1,status:'Finished',studios:['CoMix Wave Films'],start:'2019-07-19'},
+                'I Want To Eat Your Pancreas': {format:'Movie',year:2018,episodes:1,status:'Finished',studios:['Studio VOLN'],start:'2018-09-01'},
+                'Sword Art Online': {format:'TV',year:2012,episodes:25,status:'Finished',studios:['A-1 Pictures'],start:'2012-07-08',end:'2012-12-23'},
+                'Josee, the Tiger and the Fish': {format:'Movie',year:2020,episodes:1,status:'Finished',studios:['BONES'],start:'2020-12-25'},
+                'Sword Art Online II': {format:'TV',year:2014,episodes:24,status:'Finished',studios:['A-1 Pictures'],start:'2014-07-05',end:'2014-12-20'},
+                'The Ramparts of Ice': {format:'TV',year:2026,episodes:14,status:'Finished',studios:['Studio KAI'],start:'2026-04-02',end:'2026-07-02'},
+                'Sword Art Online Movie: Ordinal Scale': {format:'Movie',year:2017,episodes:1,status:'Finished',studios:['A-1 Pictures'],start:'2017-02-18'},
+                'The Fragrant Flower Blooms with Dignity': {format:'TV',year:2025,episodes:13,status:'Finished',studios:['CloverWorks'],start:'2025-07-06',end:'2025-09-28'},
+                'Sword Art Online: Alicization': {format:'TV',year:2018,episodes:24,status:'Finished',studios:['A-1 Pictures'],start:'2018-10-07',end:'2019-03-31'},
+                'Sword Art Online Progressive: Aria of a Starless Night': {format:'Movie',year:2021,episodes:1,status:'Finished',studios:['A-1 Pictures'],start:'2021-10-30'},
+                'Violet Evergarden': {format:'TV',year:2018,episodes:13,status:'Finished',studios:['Kyoto Animation'],start:'2018-01-11',end:'2018-04-05'},
+                'Love Unseen Beneath the Clear Night Sky': {format:'TV',year:2026,episodes:12,status:'Finished',studios:['Makaria'],start:'2026-07-06'},
+                'Oshi no Ko': {format:'TV',year:2023,episodes:11,status:'Finished',studios:['Doga Kobo'],start:'2023-04-12',end:'2023-06-28'},
                 'Lycoris Recoil': {format:'TV',year:2022,episodes:13,status:'Finished',studios:['A-1 Pictures'],start:'2022-07-02',end:'2022-09-24'},
-                'Attack on Titan': {format:'TV',year:2013,episodes:25,status:'Finished',studios:['WIT STUDIO']},
-                '86: EIGHTY-SIX': {format:'TV',year:2021,episodes:11,status:'Finished',studios:['A-1 Pictures']},
-                'Suzume': {format:'Movie',year:2022,episodes:1,status:'Finished',studios:['CoMix Wave Films'],start:'2022-11-11'}
+                'Sword Art Online Progressive: Scherzo of Deep Night': {format:'Movie',year:2022,episodes:1,status:'Finished',studios:['A-1 Pictures'],start:'2022-10-22'},
+                'Oshi no Ko Season 4': {format:'TV',status:'Not Yet Released',studios:['Doga Kobo']},
+                'The Cold Sato-san is Only Sweet to Me': {format:'TV',year:2026,episodes:12,status:'Finished',studios:['Tezuka Productions'],start:'2026-10-06',end:'2026-12-22'},
+                'Witch on the Holy Night': {format:'Movie',year:2026,episodes:1,status:'Finished',studios:['ufotable'],start:'2026-11-20'},
+                'To You in the Beyond': {format:'Movie',year:2026,episodes:1,status:'Finished',studios:['TMS Entertainment'],start:'2026-10-09'},
+                'Oh Boy, Was I Wrong About Her': {format:'TV',year:2026,episodes:12,status:'Finished',studios:['project No.9']},
+                'Are You a Jirai Girl, Chihara-san?': {format:'TV',year:2027,status:'Not Yet Released',studios:['SynergySP'],start:'2027-01-07'},
+                'I Made Friends with the Second Prettiest Girl in my Class': {format:'TV',year:2026,episodes:12,status:'Finished',studios:['CONNECT'],start:'2026-04-07',end:'2026-06-23'},
+                'Alya Sometimes Hides Her Feelings in Russian Season 2': {format:'TV',status:'Not Yet Released',studios:['Doga Kobo']},
+                'The Tunnel to Summer, the Exit of Goodbyes': {format:'Movie',year:2022,episodes:1,status:'Finished',studios:['CLAP'],start:'2022-09-09'},
+                'DemVAMPS': {format:'ONA',year:2026,status:'Airing',studios:['HEVN STAGE'],start:'2026-12-11'},
+                'Firefly Wedding': {format:'TV',year:2026,episodes:12,status:'Finished',studios:['david production'],start:'2026-10-09',end:'2026-12-25'},
+                'Chitose is in the Ramune Bottle': {format:'TV',year:2025,episodes:13,status:'Finished',studios:['feel.'],start:'2025-10-07',end:'2026-03-31'},
+                'Love, Chunibyo & Other Delusions': {format:'TV',year:2012,episodes:12,status:'Finished',studios:['Kyoto Animation'],start:'2012-10-04',end:'2012-12-20'},
+                'Spice and Wolf': {format:'TV',year:2024,episodes:25,status:'Finished',studios:['Passione'],start:'2024-04-02',end:'2024-09-24'},
+                'You and I Are Polar Opposites': {format:'TV',year:2026,episodes:12,status:'Finished',studios:['Lapin Track'],start:'2026-01-11',end:'2026-03-29'},
+                'The Guy She Was Interested In Wasn\'t a Guy At All': {format:'TV',year:2027,episodes:12,status:'Not Yet Released',studios:['CloverWorks'],start:'2027-01-08'},
+                'Frieren: Beyond Journey\'s End': {format:'TV',year:2023,episodes:28,status:'Finished',studios:['MADHOUSE'],start:'2023-09-29',end:'2024-03-22'},
+                'The Girl I Like Forgot Her Glasses': {format:'TV',year:2023,episodes:13,status:'Finished',studios:['GoHands'],start:'2023-07-04',end:'2023-09-26'},
+                'Now That We Draw': {format:'TV',year:2027,status:'Not Yet Released',studios:['ROLL2']},
+                'The Dangers in my Heart Season 3': {format:'TV',year:2027,status:'Not Yet Released',studios:['Shin-Ei Animation']},
+                'The Garden of Words': {format:'Movie',year:2013,episodes:1,status:'Finished',studios:['CoMix Wave Films'],start:'2013-05-31'},
+                '5 Centimeters per Second': {format:'Movie',year:2007,episodes:1,status:'Finished',studios:['CoMix Wave Films'],start:'2007-03-03'},
+                'My Stepmom\'s Daughter Is My Ex': {format:'TV',year:2022,episodes:12,status:'Finished',studios:['project No.9'],start:'2022-07-06',end:'2022-09-21'},
+                'The Case Study of Vanitas': {format:'TV',year:2021,episodes:12,status:'Finished',studios:['BONES'],start:'2021-07-03',end:'2021-09-18',scope:'Catalogue facts: first cour only.'},
+                'I Want to Love You Till Your Dying Day': {format:'TV',year:2026,episodes:13,status:'Finished',studios:['ROLL2'],start:'2026-07-07',end:'2026-09-29'},
+                'Tomo-chan is a Girl!': {format:'TV',year:2023,episodes:13,status:'Finished',studios:['Lay-duce'],start:'2023-01-05',end:'2023-03-30'},
+                'Golden Time': {format:'TV',year:2013,episodes:24,status:'Finished',studios:['J.C.STAFF'],start:'2013-10-04',end:'2014-03-28'},
+                'The Girl Who Leapt Through Time': {format:'Movie',year:2006,episodes:1,status:'Finished',studios:['MADHOUSE'],start:'2006-07-15'},
+                'Can a Boy-Girl Friendship Survive': {format:'TV',year:2025,episodes:12,status:'Finished',studios:['J.C.STAFF'],start:'2025-04-04',end:'2025-06-20'},
+                'The Angel Next Door Spoils Me Rotten': {format:'TV',year:2023,episodes:12,status:'Finished',studios:['project No.9'],start:'2023-01-07',end:'2023-03-25'},
+                'Isshiki-san wa Koi wo Shiritai': {format:'TV',year:2027,status:'Not Yet Released',studios:['Sakura Create']},
+                'Guilty Crown': {format:'TV',year:2011,episodes:22,status:'Finished',studios:['Production I.G'],start:'2011-10-14',end:'2012-03-23'},
+                'Pseudo Harem': {format:'TV',year:2024,episodes:12,status:'Finished',studios:['Nomad'],start:'2024-07-05',end:'2024-09-20'},
+                'Our Dating Story: The Experienced You and The Inexperienced Me': {format:'TV',year:2023,episodes:12,status:'Finished',studios:['ENGI'],start:'2023-10-06',end:'2023-12-22'},
+                'Even a Replica Can Fall in Love': {format:'TV',year:2026,episodes:13,status:'Finished',studios:['Voil'],start:'2026-04-07',end:'2026-06-30'},
+                'Rising of Shield Hero Season 2': {format:'TV',year:2022,episodes:13,status:'Finished',studios:['Kinema Citrus','DR Movie'],start:'2022-04-06',end:'2022-06-29'},
+                'KAIJU GIRL CARAMELISE': {format:'TV',year:2026,episodes:12,status:'Finished',studios:['LIDENFILMS'],start:'2026-07-03',end:'2026-09-18'},
+                'Summoned to Another World for a Second Time': {format:'TV',year:2023,episodes:12,status:'Finished',studios:['Studio elle'],start:'2023-04-09',end:'2023-06-25'},
+                'Tsukigakirei': {format:'TV',year:2017,episodes:12,status:'Finished',studios:['feel.'],start:'2017-04-07',end:'2017-06-30'},
+                'Shikimori\'s Not Just a Cutie': {format:'TV',year:2022,episodes:12,status:'Finished',studios:['Doga Kobo'],start:'2022-04-10',end:'2022-07-10'},
+                'Fruits Basket': {format:'TV',year:2019,episodes:25,status:'Finished',studios:['TMS Entertainment'],start:'2019-04-06',end:'2019-09-21'},
+                'Kaiju No. 8': {format:'TV',year:2024,episodes:12,status:'Finished',studios:['Production I.G'],start:'2024-04-13',end:'2024-06-29'},
+                'My Awkward Senpai': {format:'TV',year:2025,episodes:12,status:'Finished',studios:['Studio elle'],start:'2025-10-02',end:'2025-12-18'},
+                'My Dress-Up Darling': {format:'TV',year:2022,episodes:12,status:'Finished',studios:['CloverWorks'],start:'2022-01-09',end:'2022-03-27'},
+                'Devil\'s Crest': {format:'ONA',year:2026,status:'Airing',studios:['Production I.G'],start:'2026-11-06'},
             };
             const instantCatalogueLookup = lookup(instantCatalogueFacts);
             function cataloguePreset(info) { return instantCatalogueLookup.get(normalise(info.key)); }
@@ -2388,7 +2460,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             function detailScopeNote(entry) {
                 const isArc = /\barc\b/i.test(entry.title) || /aincrad|fairy dance|phantom bullet|calibur|mother.?s rosario/i.test(entry.season);
-                const isCombined = /all seasons|onwards|season\s*\d+\s*(?:&|and|,|\+|to|–|-)\s*(?:season\s*)?\d+/i.test(entry.season);
+                const isCombined = /all seasons\s*\(\s*(?:[2-9]|[1-9]\d+)\s*\)|onwards|season\s*\d+\s*(?:&|and|,|\+|to|–|-)\s*(?:season\s*)?\d+/i.test(entry.season);
                 return isArc || isCombined
                     ? 'Online catalogue details refer to the matched season or release, not necessarily the individual arc or every season.'
                     : '';
@@ -2421,7 +2493,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const data = await getDetails(entry.info);
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     showDetailDescription(data, entry);
-                    if (page !== 'Animes Done Watching' && page !== 'Watchlist') showCatalogueFacts(data, entry);
+                    if (page !== 'Animes Done Watching' && page !== 'Watchlist' && !cataloguePreset(entry.info)) showCatalogueFacts(data, entry);
                 } catch (error) {
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     $('detailSynopsis').textContent = 'The online description is temporarily unavailable. Reopen details to try again.';
@@ -3043,11 +3115,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function showCatalogueFacts(data, entry = currentDetail) {
                 if (!data) return;
                 const scope = entry && detailScopeNote(entry);
-                const combined = scope && !(entry.info.key === 'Lycoris Recoil' && /all seasons\s*\(1\)/i.test(entry.season));
-                detailText('detailCatalogueScope', combined ? 'Catalogue facts: matched release, not the full season or arc total.' : '');
+                detailText('detailCatalogueScope', data.scope || (scope ? 'Catalogue facts: matched release, not the full season or arc total.' : ''));
                 detailText('detailRelease',[data.format,data.year,data.episodes && normalise(data.format) !== 'movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):''].filter(Boolean).join(' · '));
                 detailText('detailStudio',data.studios?.join(', '));
-                detailText('detailDates',[...new Set([data.start,data.end].filter(Boolean))].join(' — '));
+                const dates = [...new Set([data.start,data.end].filter(Boolean))].join(' — ');
+                detailText('detailDates', dates || (entry && cataloguePreset(entry.info) ? 'Release dates not confirmed in preset' : ''));
                 detailText('detailCountdown',releaseCountdown(data));
                 detailText('detailFacts',data.status||'');
                 const genres=$('detailGenres');
@@ -3058,16 +3130,21 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             async function loadCatalogueFacts(entry) {
                 const preset = cataloguePreset(entry.info);
+                // Known releases render immediately and never request catalogue facts.
+                if (preset) {
+                    showCatalogueFacts({...preset, genres:savedDetails(entry.info)?.genres || []}, entry);
+                    return;
+                }
                 const saved = savedDetails(entry.info);
-                if (preset || saved) showCatalogueFacts({...preset,...saved}, entry);
+                if (saved) showCatalogueFacts(saved, entry);
                 if (page !== 'Animes Done Watching' && page !== 'Watchlist') return;
-                if (saved || (preset && preset.start && (preset.end || preset.format === 'Movie'))) return;
+                if (saved) return;
                 const active = () => currentDetail === entry && $('animeDialog').open;
                 if (!preset) detailText('detailFacts', 'Loading catalogue information…');
                 try {
                     const data = await getDetails(entry.info);
                     if (!active()) return;
-                    if (data) showCatalogueFacts({...preset,...data}, entry);
+                    if (data) showCatalogueFacts(data, entry);
                     else if (!preset) detailText('detailFacts', 'Catalogue information currently unavailable.');
                 } catch {
                     if (active() && !preset) detailText('detailFacts', 'Catalogue information currently unavailable.');
