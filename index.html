@@ -988,6 +988,30 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
     #grid .v87-podium .body .details-trigger {font-size:clamp(9px,2.2vw,12px);}
     #grid .v87-podium .v87-podium-step {font-size:clamp(8px,2vw,11px);letter-spacing:0;}
 }
+
+/* V8.8 — uniform catalogue metadata tags. */
+.card .meta-parts.v88-meta {gap:4px;flex-wrap:wrap;align-items:center;}
+.card .v88-meta .meta-chip {display:inline-block;border:1px solid var(--chip-edge,#365467);background:var(--chip-bg,#203646);color:var(--chip-ink,#B4D4E5);padding:3px 5px;border-radius:5px;font-size:11px;font-weight:500;line-height:1.35;max-width:100%;overflow-wrap:anywhere;}
+.card .v88-meta .meta-chip::before {content:none;}
+.card .v88-meta .season-chip {--chip-bg:#1B2B3B;--chip-ink:#C1D7E6;--chip-edge:#30475A;}
+.card .v88-meta .status-done {--chip-bg:#17332D;--chip-ink:#86C8AE;--chip-edge:#365E50;}
+.card .v88-meta .status-ongoing {--chip-bg:#143542;--chip-ink:#75D9ED;--chip-edge:#2C6475;}
+.card .v88-meta .status-next {--chip-bg:#382F20;--chip-ink:#F3CF82;--chip-edge:#77603A;}
+.card .v88-meta .status-very-high {--chip-bg:#38212D;--chip-ink:#FF8CA5;--chip-edge:#794453;}
+.card .v88-meta .status-high {--chip-bg:#38291F;--chip-ink:#FFB477;--chip-edge:#795338;}
+.card .v88-meta .status-medium {--chip-bg:#34331F;--chip-ink:#DDD38A;--chip-edge:#69623A;}
+.card .v88-meta .status-low {--chip-bg:#202D3D;--chip-ink:#93B6E5;--chip-edge:#3B5474;}
+.card .v88-meta .status-very-low {--chip-bg:#292D35;--chip-ink:#9CA6B5;--chip-edge:#444C58;}
+.card .v88-meta .status-dropped {--chip-bg:#2D243D;--chip-ink:#A78BFA;--chip-edge:#594674;}
+.card .v88-meta .status-upcoming {--chip-bg:#30273F;--chip-ink:#B9A0ED;--chip-edge:#57476E;}
+.card .v88-meta .status-other {--chip-bg:#1B2B3B;--chip-ink:#B4C6D6;--chip-edge:#30475A;}
+body:not([data-view=posters]) #grid .global-result .body > .v88-meta {display:flex;}
+body[data-view=posters] .card.clickable .body > .v88-meta {display:none;}
+#grid .v87-podium .v88-meta {justify-content:center;}
+body[data-view=list] #extra .v86-home-panel .v3-strip {display:flex;flex-direction:column;gap:8px;}
+body[data-view=list] #extra .v86-home-panel .v3-strip > .card {flex:0 0 auto;flex-direction:row;align-items:flex-start;padding:14px 10px;gap:20px;transform:none;}
+body[data-view=list] #extra .v86-home-panel .v3-strip > .card > img,body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .poster {width:88px;height:auto;flex:0 0 88px;}
+body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .body {flex:1;min-width:0;}
 </style>
     </head>
 
@@ -3229,6 +3253,65 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
                 v87FavouritePodium();
             };
             $('v3view').addEventListener('change', v87FavouritePodium);
+
+            // V8.8 — extend the shared metadata renderer; sheet values stay untouched.
+            function v88SeasonTags(value) {
+                const text = String(value || '').trim();
+                if (!text || text === '-') return [];
+                const all = text.match(/^All Seasons?\s*\(\s*(\d+)\s*\)$/i);
+                if (all && Number(all[1]) > 0 && Number(all[1]) <= 100) return Array.from({length:Number(all[1])}, (_, i) => 'Season ' + (i + 1));
+                const multiple = text.match(/^Season\s+(\d+(?:\s*&\s*\d+)+)$/i);
+                if (multiple) return multiple[1].split(/\s*&\s*/).map(n => 'Season ' + n);
+                return [text.replace(/\s*\(Not Out Yet\)/i, ' (Not Out Yet)')];
+            }
+            function v88StatusClass(status) {
+                const level = watchPriorityLevel(status);
+                return level ? 'status-' + level.key : normalise(status) === 'dropped' ? 'status-dropped' : statusClass(status);
+            }
+            const originalCard88 = card;
+            card = function(title, meta, rate, review, art = true, season = '', override = '', parts = null, context = '') {
+                originalCard88(title, meta, rate, review, art, season, override, parts, context);
+                if (!art) return;
+                const c = $('grid').lastElementChild, b = c.querySelector('.body');
+                // Favourites and recommendations may have no season or status of their own.
+                // Use only fields that agree across matching library rows; never infer a season.
+                if (!parts) {
+                    const matches = library().filter(r => normalise(r[1]) === normalise(title));
+                    const common = i => matches.length && matches.every(r => r[i] === matches[0][i]) ? matches[0][i] : '';
+                    const recommendation = (context || page) === 'Recommendations by Friends';
+                    parts = [recommendation ? meta || common(2) : common(2), common(3), common(4)];
+                }
+                const [genre, format, status] = parts;
+                const wrap = node('div', '', 'meta-parts v88-meta');
+                if (genre) wrap.append(node('span', genre, 'meta-chip'));
+                for (const label of v88SeasonTags(format)) wrap.append(node('span', label, 'meta-chip season-chip'));
+                if (status) wrap.append(node('span', status, 'meta-chip ' + v88StatusClass(status)));
+                const old = b.querySelector('.meta-parts');
+                if (old) old.replaceWith(wrap);
+                else if (wrap.childElementCount) {
+                    const tag = b.querySelector('.tag');
+                    if (tag && (context || page) === 'Recommendations by Friends') tag.replaceWith(wrap);
+                    else b.insertBefore(wrap, b.querySelector('.details-trigger'));
+                }
+                if (!wrap.childElementCount) wrap.remove();
+            };
+            const originalRender88 = render;
+            render = function() {
+                if (page === 'Watchlist') {
+                    $('genre').value = '';
+                    $('priority').value = '';
+                }
+                originalRender88();
+                if (page === 'Watchlist') $('genre').hidden = $('priority').hidden = true;
+            };
+            // Keep the original layout identifiers and saved List/Poster preferences.
+            $('density').value = 'compact';
+            $('density').dispatchEvent(new Event('change'));
+            $('catalogueLayout').querySelectorAll('button').forEach(b => {
+                if (['normal','large'].includes(b.dataset.layout)) b.hidden = true;
+                if (b.dataset.layout === 'compact') b.textContent = 'Standard';
+                if (b.dataset.layout === 'posters') b.textContent = 'Poster';
+            });
 
             refreshCatalogueLayout();
             restoreSheet();
