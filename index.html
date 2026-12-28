@@ -6,6 +6,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Arto's Anime List</title>
         <meta name="theme-color" content="#102538">
+        <script>
+            // Disable the browser's automatic scroll position restoration.
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            window.addEventListener('pageshow', event => {
+                if (event.persisted) window.scrollTo({top: 0, behavior: 'auto'});
+            });
+        </script>
         <link rel="preconnect" href="https://docs.google.com">
         <link rel="preconnect" href="https://cdn.myanimelist.net">
         <link rel="preconnect" href="https://s4.anilist.co">
@@ -1050,10 +1057,18 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .collection-legend {display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);}
             .collection-legend span {display:inline-flex;align-items:center;gap:5px;}
             .collection-legend i {display:inline-block;width:8px;height:8px;border-radius:2px;}
-            .ratings-chart {display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding:4px 0 8px;}
-            .ratings-column {flex:1 0 32px;min-width:32px;display:grid;grid-template-rows:auto 110px auto;gap:5px;text-align:center;font-size:11px;color:var(--muted);}
-            .ratings-column strong {color:var(--text);}
-            .ratings-column-track {display:flex;align-items:flex-end;justify-content:center;}
+            .ratings-chart {overflow-x:auto;padding:8px 0;}
+            .ratings-graph {display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:var(--rating-plot-height,216px) auto;row-gap:7px;}
+            .ratings-axis {position:relative;grid-column:1;grid-row:1;color:var(--muted);font-size:11px;}
+            .ratings-tick {position:absolute;right:7px;transform:translateY(50%);line-height:1;}
+            .ratings-plot {position:relative;grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(var(--rating-columns),minmax(32px,1fr));gap:8px;border-left:1px solid #567184;border-bottom:1px solid #567184;}
+            .ratings-gridline {position:absolute;left:0;right:0;border-top:1px dashed #30475A;pointer-events:none;}
+            .ratings-column {position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0;}
+            .ratings-column-track {width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;}
+            .ratings-labels {grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--rating-columns),minmax(32px,1fr));gap:8px;text-align:center;font-size:11px;color:var(--muted);}
+            .ratings-axis-title {font-size:11px;color:var(--muted);margin:0 0 6px;}
+            .ratings-x-title {text-align:center;color:var(--muted);font-size:11px;margin:8px 0 0;}
+            .ratings-column-bar:focus-visible {outline:2px solid var(--accent,#75D9ED);outline-offset:-2px;}
             .ratings-column-bar {width:min(100%,34px);border-radius:4px 4px 0 0;background:#93B6E5;}
             .ratings-column-bar[data-band=perfect] {background:#F3CF82;}
             .ratings-column-bar[data-band=outstanding] {background:#86C8AE;}
@@ -3031,13 +3046,31 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const ratings = dashPanel('Rating distribution'), rated = a.map(r=>score(r[5])).filter(v=>v!==null);
                 const buckets = new Map();
                 for (const v of rated) buckets.set(v,(buckets.get(v)||0)+1);
-                const chart = node('div','','ratings-chart'), maximum = Math.max(1,...buckets.values());
-                for (const [v,n] of [...buckets].sort((x,y)=>x[0]-y[0])) {
-                    const column=node('div','','ratings-column'), track=node('div','','ratings-column-track'), bar=node('div','','ratings-column-bar');
-                    bar.dataset.band=ratingBand(v);bar.style.height=Math.max(2,n/maximum*100)+'%';
-                    track.append(bar);column.append(node('strong',String(n)),track,node('span',String(Number(v.toFixed(2)))));chart.append(column);
+                if (buckets.size) {
+                    const chart = node('div','','ratings-chart'), maximum = Math.max(...buckets.values());
+                    // Use integer ticks for small collections and readable 1/2/5 intervals as counts grow.
+                    const roughStep = Math.max(1,maximum/10), magnitude = 10**Math.floor(Math.log10(roughStep));
+                    const step = ([1,2,5,10].find(n=>n*magnitude>=roughStep)||10)*magnitude;
+                    const ceiling = Math.ceil(maximum/step)*step;
+                    const graph = node('div','','ratings-graph'), axis = node('div','','ratings-axis');
+                    const plot = node('div','','ratings-plot'), labels = node('div','','ratings-labels');
+                    graph.style.setProperty('--rating-columns',String(buckets.size));
+                    graph.style.minWidth = (32+buckets.size*32+(buckets.size-1)*8+1)+'px';
+                    for (let n=0;n<=ceiling;n+=step) {
+                        const position = n/ceiling*100+'%', tick = node('span',String(n),'ratings-tick');
+                        tick.style.bottom=position;axis.append(tick);
+                        if (n) {const line=node('div','','ratings-gridline');line.style.bottom=position;plot.append(line);}
+                    }
+                    for (const [v,n] of [...buckets].sort((x,y)=>x[0]-y[0])) {
+                        const column=node('div','','ratings-column'), track=node('div','','ratings-column-track'), bar=node('div','','ratings-column-bar');
+                        bar.dataset.band=ratingBand(v);bar.style.height=n/ceiling*100+'%';
+                        bar.title=v+' / 10 · '+n+' rated '+(n===1?'entry':'entries');
+                        bar.tabIndex=0;bar.setAttribute('role','img');bar.setAttribute('aria-label',bar.title);
+                        track.append(bar);column.append(track);plot.append(column);labels.append(node('span',String(Number(v.toFixed(2)))));
+                    }
+                    graph.append(axis,plot,labels);chart.append(graph);
+                    ratings.append(node('p','Rated entries','ratings-axis-title'),chart,node('p','Personal rating / 10','ratings-x-title'));
                 }
-                if (buckets.size) ratings.append(chart);
                 ratings.append(node('p',rated.length+' rated entries; '+(a.length-rated.length)+' unrated.'));
                 const priorities = dashPanel('Watching priorities');
                 for (const group of watchPriorityGroups) {
@@ -3514,6 +3547,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             restoreSheet();
             filters();
             render();
+            window.scrollTo({top: 0, behavior: 'auto'});
             v3OpenLink();
             load();
             setInterval(load, SYNC_INTERVAL);
