@@ -489,11 +489,8 @@
             /* Never force a loaded poster into a fixed-height box. */
             .card img, .card .poster { flex: 0 0 auto; }
             .card img { width: 100%; height: auto; aspect-ratio: auto 2/3; }
-            img.image-loading { background: linear-gradient(110deg,#142c40 25%,#26495b 48%,#142c40 70%); background-size: 200% 100%; animation: image-shimmer 1.7s linear infinite; }
-            @keyframes image-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-            .poster.is-loading { position: relative; overflow: hidden; background: linear-gradient(140deg, #18394e, #0d2030); }
-            .poster.is-loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, #9cdff318 48%, transparent 70%); animation: shimmer 1.7s infinite; }
-            @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+            img.image-loading { background: #1A2B3B; }
+            .poster.is-loading { position: relative; overflow: hidden; background: #1A2B3B; color: #A8BFCE; }
             .card .body { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 14px; }
             .card .body h3 { margin: 0; line-height: 1.3; font-size: 17px; letter-spacing: -.25px; }
             .meta-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
@@ -579,7 +576,7 @@
                 .hero-panel img, .hero-panel .poster { width: 115px; }
             }
             @media(prefers-reduced-motion:reduce) {
-                .poster.is-loading::after, img.image-loading, .grid.page-enter, .hero-panel.page-enter { animation: none; }
+                .grid.page-enter, .hero-panel.page-enter { animation: none; }
                 .card:hover { transform: none; }
             }
         
@@ -1018,11 +1015,29 @@ body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .body {flex:1;mi
 body[data-view=posters] :is(#grid,#extra) .card.clickable .body {position:absolute;inset:auto 7px 7px;z-index:3;padding:24px 9px 9px;background:linear-gradient(0deg,#080f19fa 0%,#080f19ed 70%,transparent);border-radius:0 0 6px 6px;opacity:0;pointer-events:none;transition:opacity .18s ease;}
 body[data-view=posters] :is(#grid,#extra) .card.clickable:is(:hover,:focus-within) .body {opacity:1;pointer-events:auto;}
 body[data-view=posters] :is(#grid,#extra) .card.clickable .body > :not(h3):not(.rating):not(.details-trigger) {display:none!important;}
-body[data-view=posters] :is(#grid,#extra) .card.clickable .body > .rating.poster-score {display:block!important;position:static;background:none;padding:0;color:#ffdb9b;}
+
 body[data-view=posters] :is(#grid,#extra) .card.clickable .body > h3 {color:#E4EBF3;}
 body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;}
 @media(hover:none) {body[data-view=posters] :is(#grid,#extra) .card.clickable .body {opacity:1;pointer-events:auto;}}
 @media(prefers-reduced-motion:reduce) {body[data-view=posters] :is(#grid,#extra) .card.clickable .body {transition:none;}}
+
+/* V9.3 — rating palette, stable loading states and detail navigation. */
+.card .rating[data-rating-band=perfect] {--rating-bg:#382F20;--rating-ink:#F3CF82;--rating-edge:#77603A;}
+.card .rating[data-rating-band=outstanding] {--rating-bg:#17332D;--rating-ink:#86C8AE;--rating-edge:#365E50;}
+.card .rating[data-rating-band=excellent] {--rating-bg:#143542;--rating-ink:#75D9ED;--rating-edge:#2C6475;}
+.card .rating[data-rating-band=good] {--rating-bg:#202D3D;--rating-ink:#93B6E5;--rating-edge:#3B5474;}
+.card .rating[data-rating-band=average] {--rating-bg:#292D35;--rating-ink:#B4C6D6;--rating-edge:#444C58;}
+.card .rating[data-rating-band=low] {--rating-bg:#38212D;--rating-ink:#FF8CA5;--rating-edge:#794453;}
+body[data-view] :is(#grid,#extra) .card > .rating.poster-score {position:absolute;top:14px;right:14px;z-index:4;background:var(--rating-bg,#080f19ed);color:var(--rating-ink,#ffdb9b);border:1px solid var(--rating-edge,transparent);padding:5px 8px;max-width:calc(100% - 18px);}
+body[data-view] :is(#grid,#extra) .watch-priority-card > .rating.poster-score {top:41px;}
+body[data-view=list] :is(#grid,#extra) .card > .rating.poster-score {top:9px;right:9px;}
+body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
+.card img.image-loading, .card .poster.is-loading {aspect-ratio:2/3;object-fit:cover;background:#1A2B3B;}
+.detail-navigation {display:flex;align-items:center;gap:8px;margin-left:auto;}
+.detail-navigation button {padding:5px 10px;min-width:32px;}
+.detail-navigation button:disabled {opacity:.35;cursor:default;}
+#detailPosition {font-size:12px;color:var(--muted);white-space:nowrap;}
+#detailCatalogueScope {font-size:11px;color:var(--muted);margin:4px 0;}
 </style>
     </head>
 
@@ -1070,6 +1085,11 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
         <dialog id="animeDialog" aria-labelledby="detailTitle">
             <div class="detail-top">
                 <small>◈ ANIME DETAILS</small>
+                <div class="detail-navigation" id="detailNavigation" hidden>
+                    <button type="button" id="detailPrevious" aria-label="Previous anime">‹</button>
+                    <span id="detailPosition" aria-live="polite"></span>
+                    <button type="button" id="detailNext" aria-label="Next anime">›</button>
+                </div>
                 <button type="button" id="closeDetails" autofocus aria-label="Close anime details">✕ Close</button>
             </div>
             <div class="detail-cinema" id="detailCinema" aria-hidden="true"></div>
@@ -1083,6 +1103,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                     <div id="detailFacts" hidden></div>
                     <div id="detailStudio" hidden></div>
                     <div id="detailDates" hidden></div>
+                    <div id="detailCatalogueScope" hidden></div>
                     <div id="detailCountdown" hidden></div>
                     <div id="detailGenres" hidden></div>
                     <div id="detailOverview">
@@ -1601,7 +1622,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                     return;
                 }
 
-                const candidates = [...new Set([saved, info.direct].filter(Boolean))];
+                const candidates = [...new Set([info.direct, saved].filter(Boolean))];
                 let lastTried = '';
 
                 function tryNext() {
@@ -1870,7 +1891,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 const urls = new Set();
                 const add = (title, season = '', override = '') => {
                     const info = resolveArtwork(title, season, override);
-                    const url = info.custom || cached(info.key) || info.direct;
+                    const url = info.custom || info.direct || cached(info.key);
                     if (url) urls.add(url);
                 };
 
@@ -2039,6 +2060,10 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 }
             }
 
+            function ratingBand(value) {
+                return value === 10 ? 'perfect' : value >= 9 ? 'outstanding' : value >= 8 ? 'excellent' : value >= 7 ? 'good' : value >= 5 ? 'average' : 'low';
+            }
+
             function score(s) {
                 const matches = String(s || '').match(/(?:^|:)\s*(\d+(?:\.\d+)?)/g);
                 if (!matches)
@@ -2169,6 +2194,18 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 "mother's rosario": "Asuna meets Yuuki, an exceptionally skilled swordswoman, and joins her guild on a quest to leave a lasting mark in Alfheim Online. Their friendship reveals what virtual worlds can mean to people facing difficult circumstances in reality."
             };
             const instantSynopsisLookup = lookup(instantSynopses);
+
+            // Verified local catalogue facts. Combined records are labelled by release
+            // unless every season in the sheet entry has been verified.
+            const instantCatalogueFacts = {
+                'Lycoris Recoil': {format:'TV',year:2022,episodes:13,status:'Finished',studios:['A-1 Pictures'],start:'2022-07-02',end:'2022-09-24'},
+                'Attack on Titan': {format:'TV',year:2013,episodes:25,status:'Finished',studios:['WIT STUDIO']},
+                '86: EIGHTY-SIX': {format:'TV',year:2021,episodes:11,status:'Finished',studios:['A-1 Pictures']},
+                'Suzume': {format:'Movie',year:2022,episodes:1,status:'Finished',studios:['CoMix Wave Films'],start:'2022-11-11'}
+            };
+            const instantCatalogueLookup = lookup(instantCatalogueFacts);
+            function cataloguePreset(info) { return instantCatalogueLookup.get(normalise(info.key)); }
+
 
             function getInstantSynopsis(entry) {
                 const title = normalise(entry.title);
@@ -2384,7 +2421,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                     const data = await getDetails(entry.info);
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     showDetailDescription(data, entry);
-                    showCatalogueFacts(data);
+                    if (page !== 'Animes Done Watching' && page !== 'Watchlist') showCatalogueFacts(data, entry);
                 } catch (error) {
                     if (version !== detailVersion || !$('animeDialog').open) return;
                     $('detailSynopsis').textContent = 'The online description is temporarily unavailable. Reopen details to try again.';
@@ -2402,6 +2439,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 detailText('detailFacts', '');
                 detailText('detailStudio', '');
                 detailText('detailDates', '');
+                detailText('detailCatalogueScope', '');
                 detailText('detailCountdown', '');
                 $('detailGenres').replaceChildren();
                 $('detailGenres').hidden = true;
@@ -2412,7 +2450,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 const poster = $('detailPoster');
                 const cardImage = card.querySelector('img');
                 const url = validURL(cardImage?.currentSrc || cardImage?.src)
-                    || entry.info.custom || cached(entry.info.key) || entry.info.direct;
+                    || entry.info.custom || entry.info.direct || cached(entry.info.key);
                 dialog.style.setProperty('--detail-image', url ? 'url(' + JSON.stringify(url) + ')' : 'none');
                 const cinema = $('detailCinema');
                 cinema.classList.remove('has-banner');
@@ -2441,8 +2479,9 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 dialog.scrollTop = 0;
                 $('closeDetails').focus({ preventScroll: true });
                 prepareDetailDescription(entry);
-                showCatalogueFacts(savedDetails(entry.info));
                 renderDetailTags(entry);
+                loadCatalogueFacts(entry);
+                updateDetailNavigation(entry, card);
             }
 
 
@@ -2487,8 +2526,12 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                     for (let i = 0; i < 5; i++) meter.append(node('span', '', i < watchPriority.level ? 'filled' : ''));
                     b.append(meter);
                 }
-                if (rate)
-                    b.append(node('div', rate, 'rating' + (art ? ' poster-score' : '')));
+                if (rate) {
+                    const badge = node('div', rate, 'rating' + (art ? ' poster-score' : ''));
+                    const value = score(String(rate).replace(/^★\s*/, ''));
+                    if (value !== null) badge.dataset.ratingBand = ratingBand(value);
+                    (art ? c : b).append(badge);
+                }
                 if (review) {
                     const reviewBlock = node('div', '', 'review-block' + ((context || page) === 'Recommendations by Friends' ? ' friend-credit' : ''));
                     reviewBlock.append(node('div', ((context || page) === 'Recommendations by Friends') ? 'Friend recommendation' : art ? "Arto's review" : 'Notes', 'review-label'), node('p', review));
@@ -2997,11 +3040,14 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
             function uniqueAnimeCount(a){return groupAnime(a).size;}
             function friendBoard(){const m=new Map();for(const r of rows.filter(r=>r[8]&&r[10])){const k=clean(r[10]);const v=m.get(k)||{n:0,ratings:[]};v.n++;const matches=library().filter(x=>normalise(x[1])===normalise(r[8])).map(x=>score(x[5])).filter(x=>x!==null);if(matches.length)v.ratings.push(matches.reduce((a,b)=>a+b,0)/matches.length);m.set(k,v);}const p=v3Panel('Friend recommendation leaderboard');for(const [k,v] of [...m].sort((a,b)=>b[1].n-a[1].n))p.append(node('p',k+' · '+v.n+' recommendations · '+(v.ratings.length?(v.ratings.reduce((a,b)=>a+b,0)/v.ratings.length).toFixed(2)+' mean Arto rating':'No matched ratings')));}
             // Public details — use already cached metadata without blocking local content.
-            function showCatalogueFacts(data) {
+            function showCatalogueFacts(data, entry = currentDetail) {
                 if (!data) return;
-                detailText('detailRelease',[data.format,data.year,data.episodes?data.episodes+' episodes':''].filter(Boolean).join(' · '));
+                const scope = entry && detailScopeNote(entry);
+                const combined = scope && !(entry.info.key === 'Lycoris Recoil' && /all seasons\s*\(1\)/i.test(entry.season));
+                detailText('detailCatalogueScope', combined ? 'Catalogue facts: matched release, not the full season or arc total.' : '');
+                detailText('detailRelease',[data.format,data.year,data.episodes && normalise(data.format) !== 'movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):''].filter(Boolean).join(' · '));
                 detailText('detailStudio',data.studios?.join(', '));
-                detailText('detailDates',[data.start,data.end].filter(Boolean).join(' — '));
+                detailText('detailDates',[...new Set([data.start,data.end].filter(Boolean))].join(' — '));
                 detailText('detailCountdown',releaseCountdown(data));
                 detailText('detailFacts',data.status||'');
                 const genres=$('detailGenres');
@@ -3009,6 +3055,61 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 genres.hidden=!data.genres?.length;
             }
 
+
+            async function loadCatalogueFacts(entry) {
+                const preset = cataloguePreset(entry.info);
+                const saved = savedDetails(entry.info);
+                if (preset || saved) showCatalogueFacts({...preset,...saved}, entry);
+                if (page !== 'Animes Done Watching' && page !== 'Watchlist') return;
+                if (saved || (preset && preset.start && (preset.end || preset.format === 'Movie'))) return;
+                const active = () => currentDetail === entry && $('animeDialog').open;
+                if (!preset) detailText('detailFacts', 'Loading catalogue information…');
+                try {
+                    const data = await getDetails(entry.info);
+                    if (!active()) return;
+                    if (data) showCatalogueFacts({...preset,...data}, entry);
+                    else if (!preset) detailText('detailFacts', 'Catalogue information currently unavailable.');
+                } catch {
+                    if (active() && !preset) detailText('detailFacts', 'Catalogue information currently unavailable.');
+                }
+            }
+
+            // Navigate through the currently displayed collection, without generating
+            // new cards or requesting artwork until the next details panel is opened.
+            let detailNavigationCards = [], detailNavigationIndex = -1, detailNavigating = false;
+            function updateDetailNavigation(entry, card) {
+                if (!detailNavigating) {
+                    const strip = card.closest?.('.v3-strip');
+                    const host = strip || $('grid');
+                    detailNavigationCards = [...host.querySelectorAll('.card.clickable')].filter(c => c._v3entry && !c.hidden);
+                    detailNavigationIndex = detailNavigationCards.indexOf(card);
+                    if (detailNavigationIndex < 0 && card.closest?.('#hero')) {
+                        detailNavigationIndex = detailNavigationCards.findIndex(c => c._v3entry.title === entry.title);
+                    }
+                }
+                $('detailNavigation').hidden = detailNavigationIndex < 0 || detailNavigationCards.length < 2;
+                $('detailPrevious').disabled = detailNavigationIndex <= 0;
+                $('detailNext').disabled = detailNavigationIndex < 0 || detailNavigationIndex >= detailNavigationCards.length - 1;
+                $('detailPosition').textContent = (detailNavigationIndex + 1) + ' / ' + detailNavigationCards.length;
+            }
+            function navigateDetails(direction) {
+                const index = detailNavigationIndex + direction;
+                if (!$('animeDialog').open || detailNavigationIndex < 0 || index < 0 || index >= detailNavigationCards.length) return;
+                const card = detailNavigationCards[index];
+                if (!card.isConnected) return;
+                detailNavigationIndex = index;
+                detailNavigating = true;
+                try { openAnimeDetails(card._v3entry, card, card.querySelector('.details-trigger')); }
+                finally { detailNavigating = false; }
+            }
+            $('detailPrevious').onclick = () => navigateDetails(-1);
+            $('detailNext').onclick = () => navigateDetails(1);
+            $('animeDialog').addEventListener('keydown', event => {
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.matches('input,textarea,select')) return;
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                    event.preventDefault(); navigateDetails(event.key === 'ArrowLeft' ? -1 : 1);
+                }
+            });
 
             function refreshCatalogueLayout() {
                 const view = $('v3view').value;
