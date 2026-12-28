@@ -1018,6 +1018,7 @@ body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .body {flex:1;mi
 .trailer-content {padding:20px;}
 #trailerMessage {text-align:center;color:#B4C6D6;line-height:1.6;margin:0;padding:18px;}
 #trailerMessage:empty {display:none;}
+#trailerExternal {display:block;width:fit-content;margin:12px auto 0;color:#75D9ED;background:#203646;border:1px solid #365467;border-radius:7px;padding:9px 14px;font-weight:600;}
 #trailerPlayer {aspect-ratio:16/9;background:#080D15;border-radius:8px;overflow:hidden;}
 #trailerPlayer iframe {display:block;width:100%;height:100%;border:0;}
 .v9-stat-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:12px 0;}
@@ -1119,6 +1120,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
             <div class="trailer-content">
                 <p id="trailerMessage" role="status" aria-live="polite"></p>
                 <div id="trailerPlayer" hidden></div>
+                <a id="trailerExternal" target="_blank" rel="noopener noreferrer" hidden>Watch on YouTube ↗</a>
             </div>
         </dialog>
 
@@ -3177,9 +3179,19 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
             const directTrailers = {
                 'Lycoris Recoil': trailerURL('F5DMjhg3A6c', 'youtube'), // Aniplex USA
                 '86: EIGHTY-SIX': trailerURL('WVegRUOgkPM', 'youtube'), // Aniplex third PV
-                'Cyberpunk: Edgerunners': trailerURL('OiR_lMNlJko', 'youtube') // official CD Projekt trailer
+                'Cyberpunk: Edgerunners': trailerURL('OiR_lMNlJko', 'youtube'), // official CD Projekt trailer
+                'Blue Box': trailerURL('tcK9Eghsfq8', 'youtube'), // Netflix Anime
+                'Suzume': trailerURL('IfKNOUUtyCA', 'youtube'), // Crunchyroll
+                'Sword Art Online Ordinal Scale': trailerURL('9ygWtIjenoI', 'youtube') // official USA website
             };
             const directTrailerLookup = lookup(directTrailers);
+            const alternateTrailers = {
+                'Lycoris Recoil': ['uddcLoMhHhQ'], // Aniplex USA
+                '86: EIGHTY-SIX': ['KfQODo4PzTs', 'QdxwFQBcxhk'], // Aniplex PV 1 and 2
+                'Sword Art Online Ordinal Scale': ['ViauV6pxwZw'] // official USA website
+            };
+            const alternateTrailerLookup = lookup(alternateTrailers);
+            const workingTrailers = new Map();
             function renderDetailTags(entry) {
                 const matches = library().filter(r => normalise(r[1]) === normalise(entry.title) && (!entry.season || normalise(r[3]) === normalise(entry.season)));
                 const common = i => matches.length && matches.every(r => r[i] === matches[0][i]) ? matches[0][i] : '';
@@ -3220,6 +3232,7 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 clearTimeout(trailerTimeout); trailerTimeout = null;
                 if (trailerPlayer) { try { trailerPlayer.destroy(); } catch {} trailerPlayer = null; }
                 $('trailerPlayer').replaceChildren(); $('trailerPlayer').hidden = true;
+                $('trailerExternal').hidden = true; $('trailerExternal').removeAttribute('href');
             }
             function closeTrailer() {
                 ++trailerVersion; destroyTrailerPlayer();
@@ -3255,30 +3268,81 @@ body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;
                 if (!currentDetail || !$('animeDialog').open) return;
                 const entry = currentDetail, version = ++trailerVersion;
                 destroyTrailerPlayer();
-                const dialog = $('trailerDialog');
+                const dialog = $('trailerDialog'), key = normalise(entry.info.key);
                 const active = () => version === trailerVersion && dialog.open && currentDetail === entry && $('animeDialog').open;
-                const fail = () => {
+                const attempted = new Set(), candidates = [];
+                let lastID = '', lookupDone = false, attempt = 0;
+                function add(url) {
+                    const id = youtubeID(url);
+                    if (id && !candidates.includes(id) && !attempted.has(id)) candidates.push(id);
+                }
+                function external(id) {
+                    if (!id) return;
+                    $('trailerExternal').href = trailerURL(id, 'youtube');
+                    $('trailerExternal').hidden = false;
+                }
+                function unavailable() {
                     if (!active()) return;
-                    ++trailerVersion; destroyTrailerPlayer();
+                    ++attempt; destroyTrailerPlayer();
                     $('trailerMessage').textContent = 'Trailer currently unavailable. The trailer cannot be displayed at the moment. Please try again later.';
-                };
+                    external(lastID);
+                }
+                add(trailerURL(workingTrailers.get(key), 'youtube'));
+                add(directTrailerLookup.get(key));
+                (alternateTrailerLookup.get(key) || []).forEach(id => add(trailerURL(id, 'youtube')));
+                add(savedDetails(entry.info)?.trailer);
                 $('trailerMessage').textContent = 'Loading trailer…';
                 if (!dialog.open) dialog.showModal();
-                trailerTimeout = setTimeout(fail, 20000);
-                try {
-                    const url = directTrailerLookup.get(normalise(entry.info.key)) || savedDetails(entry.info)?.trailer || (await getDetails(entry.info))?.trailer;
+                async function next() {
                     if (!active()) return;
-                    const id = youtubeID(url);
-                    if (!id) { fail(); return; }
-                    const YT = await loadYouTubeAPI();
-                    if (!active()) return;
-                    const host = $('trailerPlayer'), target = node('div');
-                    host.replaceChildren(target); host.hidden = false;
-                    trailerPlayer = new YT.Player(target, {width:'100%',height:'100%',videoId:id,playerVars:{autoplay:0,rel:0,playsinline:1,origin:location.origin},events:{
-                        onReady: () => { if (active()) { clearTimeout(trailerTimeout); $('trailerMessage').textContent=''; } },
-                        onError: fail
-                    }});
-                } catch { fail(); }
+                    const run = ++attempt;
+                    destroyTrailerPlayer();
+                    $('trailerMessage').textContent = attempted.size ? 'Trying another trailer…' : 'Loading trailer…';
+                    if (!candidates.length && !lookupDone) {
+                        lookupDone = true;
+                        try {
+                            // A cached failure must not prevent a fresh catalogue lookup.
+                            const job = savedDetails(entry.info) ? fetchDetails(entry.info) : getDetails(entry.info);
+                            const data = await Promise.race([job, new Promise(resolve => { trailerTimeout = setTimeout(() => resolve(null), 12000); })]);
+                            if (!active() || run !== attempt) return;
+                            clearTimeout(trailerTimeout); trailerTimeout = null;
+                            add(data?.trailer);
+                        } catch {}
+                    }
+                    if (!active() || run !== attempt) return;
+                    const id = candidates.shift();
+                    if (!id) { unavailable(); return; }
+                    lastID = id; attempted.add(id);
+                    const retry = () => {
+                        if (!active() || run !== attempt) return;
+                        if (workingTrailers.get(key) === id) workingTrailers.delete(key);
+                        next();
+                    };
+                    try {
+                        const YT = await loadYouTubeAPI();
+                        if (!active() || run !== attempt) return;
+                        const host = $('trailerPlayer'), target = document.createElement('iframe');
+                        const params = new URLSearchParams({enablejsapi:'1',rel:'0',playsinline:'1'});
+                        if (/^https?:$/.test(location.protocol)) params.set('origin', location.origin);
+                        target.src = 'https://www.youtube.com/embed/' + id + '?' + params;
+                        target.title = 'Anime trailer'; target.referrerPolicy = 'strict-origin-when-cross-origin';
+                        target.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+                        target.allowFullscreen = true;
+                        host.replaceChildren(target); host.hidden = false;
+                        external(id);
+                        trailerTimeout = setTimeout(retry, 15000);
+                        trailerPlayer = new YT.Player(target, {events:{
+                            onReady: () => {
+                                if (active() && run === attempt) { clearTimeout(trailerTimeout); $('trailerMessage').textContent = ''; }
+                            },
+                            onStateChange: event => {
+                                if (active() && run === attempt && event.data === 1) workingTrailers.set(key, id);
+                            },
+                            onError: retry
+                        }});
+                    } catch { if (active() && run === attempt) unavailable(); }
+                }
+                next();
             }
             $('detailTrailer').addEventListener('click', openTrailer);
             $('closeTrailer').addEventListener('click', closeTrailer);
