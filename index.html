@@ -3468,7 +3468,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const cinema = $('detailCinema');
                 cinema.classList.remove('v86-poster');
                 originalOpen86(entry, card, trigger);
-                const active = () => version === v86CinemaVersion && currentDetail === entry && $('animeDialog').open;
+                const openedDetail = currentDetail;
+                const active = () => version === v86CinemaVersion && currentDetail === openedDetail && $('animeDialog').open;
                 const show = url => {
                     if (!active() || !url) return;
                     cinema.style.setProperty('--cinema-banner','url('+JSON.stringify(url)+')');
@@ -3585,7 +3586,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const scope = selected.length ? selected.map(block=>block.label) : v88SeasonTags(season);
                     for (const label of scope) if (label!=='Release information' && label!=='Parent release') labels.add(label);
                     const status = String(r[4]||'').trim();
-                    addGroup(statuses,status,scope);
+                    if (/^(done|on-going|dropped)$/i.test(status)) addGroup(statuses,status,scope);
                     for (const block of selected) {
                         if (!blocks.has(block.label) || !blocks.get(block.label).data) blocks.set(block.label,block);
                         const official = normalise(block.data?.status || '');
