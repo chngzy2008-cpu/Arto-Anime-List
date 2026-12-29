@@ -653,7 +653,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
     .card { transition: transform .25s var(--motion-ease), border-color .25s, box-shadow .25s; }
     button, input, select { transition: background-color .2s, border-color .2s, color .2s, box-shadow .2s, transform .18s var(--motion-ease); }
     button:not(:disabled):active { transform: scale(.97); }
-    .card img:not(.image-loading), .hero-panel img:not(.image-loading) { animation: arto-fade .35s ease-out both; }
+    .card img:not(.image-loading), .hero-panel img:not(.image-loading) { animation: none; }
     .metric-fill, .bar { transform-origin: left center; animation: arto-grow .75s var(--motion-ease) both; }
     #animeDialog[open] { animation: arto-rise .32s var(--motion-ease) both; }
     #animeDialog[open]::backdrop { animation: arto-fade .25s ease-out both; }
@@ -1233,6 +1233,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
             }
             let rows = [], page = 'Home', busy = false, hasData = false, sheetRequest = 0;
+            let librarySource = null, libraryRows = [], cardIndex = 0;
 
             // ===========================================================
             // DIRECT POSTER URLS — no anime API search for these titles.
@@ -1425,6 +1426,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 '86: EIGHTY-SIX': '86',
                 'Rising of Shield Hero': 'Tate no Yuusha no Nariagari',
                 'Rising of Shield Hero Season 2': 'Tate no Yuusha no Nariagari Season 2',
+                'Rising of Shield Hero Season 5': 'Tate no Yuusha no Nariagari Season 5',
                 'The Ramparts of Ice': 'Koori no Jouheki',
                 'The Ramparts of Ice Season 2': 'Koori no Jouheki 2nd Season',
                 'Blue Box': 'Ao no Hako',
@@ -1573,7 +1575,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 'False Memories': 60568
             };
             const detailMalLookup = lookup(detailMalIds);
-            const detailAniIds = { 'Oshi no Ko Season 4': 209827 };
+            const detailAniIds = { 'Oshi no Ko Season 4': 209827, 'Rising of Shield Hero Season 5': 199185 };
             const detailAniLookup = lookup(detailAniIds);
 
             // ===========================================================
@@ -1587,6 +1589,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             let running = false, ratePause = 0;
             const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
             const coverMisses = new Set();
+            const failedImageURLs = new Map();
 
             function cached(key) {
                 const k = normalise(key), mem = found.get(k);
@@ -1619,7 +1622,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (el?.isConnected) {
                     el.classList.remove('is-loading');
                     el.textContent = text;
-                    const retry=node('button','Retry artwork','v3-retry'); retry.type='button'; retry.onclick=e=>{e.stopPropagation(); failed.clear(); const host=el.closest('.card'); if(host){const trigger=host.querySelector('.details-trigger'); const entry=host._v3entry; if(entry){el.textContent='◈ ARTWORK';cover(entry.title,el,entry.season,entry.override,0);return;}} load(true);};el.append(retry);
+                    const retry=node('button','Retry artwork','v3-retry'); retry.type='button'; retry.onclick=e=>{e.stopPropagation(); failed.clear(); failedImageURLs.clear(); const host=el.closest('.card'); if(host){const trigger=host.querySelector('.details-trigger'); const entry=host._v3entry; if(entry){el.textContent='◈ ARTWORK';cover(entry.title,el,entry.season,entry.override,0);return;}} load(true);};el.append(retry);
                 }
             }
 
@@ -1632,18 +1635,20 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 img.width = 200;
                 img.height = 300; // Reserve space until natural proportions are known.
                 // Prioritize the first row; defer distant images using native lazy loading.
-                img.loading = index < 8 ? 'eager' : 'lazy';
+                img.loading = index < (page === 'Home' ? 3 : 8) ? 'eager' : 'lazy';
                 img.decoding = 'async';
-                img.fetchPriority = index < 5 ? 'high' : 'auto';
+                img.fetchPriority = page !== 'Home' && index < 5 ? 'high' : 'auto';
                 img.onload = () => {
                     img.classList.remove('image-loading');
                     warmedURLs.add(url);
+                    failedImageURLs.delete(url);
                     scheduleWarmup();
                 };
                 img.referrerPolicy = 'no-referrer';
                 img.onerror = () => {
                     if (!img.isConnected)
                         return;
+                    failedImageURLs.set(url,Date.now()+60000);
                     img.replaceWith(el);
                     onFailure?.();
                     scheduleWarmup();
@@ -1666,8 +1671,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 });
             }
 
-            function cover(title, el, season, override, index) {
-                const info = resolveArtwork(title, season, override);
+            function cover(title, el, season, override, index, resolved) {
+                const info = resolved || resolveArtwork(title, season, override);
                 const saved = cached(info.key);
 
                 // Explicit artwork overrides always win. A previously
@@ -1684,7 +1689,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
                 function tryNext() {
                     if (!el.isConnected) return;
-                    const url = candidates.shift();
+                    let url = candidates.shift();
+                    while (url && (failedImageURLs.get(url)||0) > Date.now()) { lastTried=url; url=candidates.shift(); }
                     if (!url) {
                         observeMissing(el, info, index, lastTried);
                         return;
@@ -1846,6 +1852,21 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             async function lookupMissing(info) {
                 try {
+                    const aniId = detailAniLookup.get(normalise(info.key));
+                    if (aniId) {
+                        const data = await requestJSON('anilist', 'https://graphql.anilist.co', {
+                            method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+                            body:JSON.stringify({query:'query($id:Int!){Media(id:$id,type:ANIME){coverImage{large extraLarge} status startDate{year month day}}}',variables:{id:aniId}})
+                        });
+                        const media = data?.data?.Media;
+                        const url = validURL(media?.coverImage?.large || media?.coverImage?.extraLarge);
+                        if (media?.status) {
+                            const item = {time:Date.now(), data:{status:media.status,startDate:media.startDate}};
+                            releaseMemory.set('anilist:'+aniId,item);
+                            putStorage(RELEASE_STORE+'anilist:'+aniId,JSON.stringify(item));
+                        }
+                        return {url: url.startsWith('https://s4.anilist.co/') ? url : ''};
+                    }
                     const data = await requestJSON('jikan', jikanSearchURL(info));
                     const record = chooseExactRecord(Array.isArray(data?.data) ? data.data : [], info);
                     // Artwork search results are not cached as full catalogue details.
@@ -1968,15 +1989,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             function scheduleWarmup() {
                 if (!WARM_OTHER_PAGES || !hasData || warmTimer !== null) return;
-                warmTimer = setTimeout(() => {
-                    warmTimer = null;
-                    warmKnownPosters();
-                }, 150);
+                const work = () => { warmTimer = null; warmKnownPosters(); };
+                warmTimer = typeof requestIdleCallback === 'function'
+                    ? requestIdleCallback(work, {timeout:1500}) : setTimeout(work, 250);
             }
 
             function warmKnownPosters() {
                 const network = navigator.connection;
-                if (document.hidden || $('animeDialog').open || network?.saveData || /^(slow-2g|2g)$/.test(network?.effectiveType || '')) return;
+                if (page === 'Statistics' || document.hidden || $('animeDialog').open || network?.saveData || /^(slow-2g|2g)$/.test(network?.effectiveType || '')) return;
 
                 // Do not compete with active-page image downloads.
                 const currentImages = [...document.querySelectorAll('#grid img, #hero img, #extra img')];
@@ -1987,7 +2007,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
                 for (const url of (warmURLList ||= knownPosterURLs())) {
                     if (warmInFlight.size >= WARM_CONCURRENCY) break;
-                    if (warmedURLs.has(url) || warmAttempted.has(url)) continue;
+                    if (warmedURLs.has(url) || warmAttempted.has(url) || (failedImageURLs.get(url)||0)>Date.now()) continue;
                     warmAttempted.add(url);
                     const img = new Image();
                     img.fetchPriority = 'low';
@@ -2077,8 +2097,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         fresh.push(recommendation);
                     }
                     const changed = !hasData || JSON.stringify(fresh) !== JSON.stringify(rows);
-                    rows = fresh;
-                    if (changed) warmURLList = null;
+                    if (changed) { rows = fresh; warmURLList = null; }
                     hasData = true;
                     if (changed) putStorage(SHEET_CACHE, JSON.stringify({
                         rows,
@@ -2087,8 +2106,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     $('status').textContent = '● LIVE SYNC · ' + new Date().toLocaleTimeString();
                     finish();
                     if (changed || force) {
-                        if (force)
-                            failed.clear();
+                        if (force) { failed.clear(); failedImageURLs.clear(); }
                         filters();
                         render();
                         v3OpenLink();
@@ -2100,7 +2118,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
 
             function library() {
-                return rows.filter(r => /^\d+$/.test(String(r[0] || '').trim()) && String(r[1] || '').trim());
+                if (librarySource !== rows) {
+                    librarySource = rows;
+                    libraryRows = rows.filter(r => /^\d+$/.test(String(r[0] || '').trim()) && String(r[1] || '').trim());
+                }
+                return libraryRows;
             }
 
             function listForPage() {
@@ -2173,6 +2195,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 "Suzume": "A teenager named Suzume encounters a mysterious traveller and discovers doors that unleash disasters across Japan. Her journey to close them takes her through abandoned places and brings her face to face with memories of loss.",
                 "Rising of Shield Hero": "Naofumi Iwatani is summoned to a fantasy kingdom as one of four legendary heroes. Betrayed and isolated, he must survive using an unusual defensive weapon while building trust with companions who help him confront the kingdom's dangers.",
                 "Rising of Shield Hero Season 2": "Naofumi and his allies confront the threat posed by a gigantic Spirit Tortoise. Their efforts to protect their world lead them toward unfamiliar lands and new challenges.",
+                "Rising of Shield Hero Season 5": "Naofumi and his companions prepare for the coming battle against the Phoenix alongside the other Cardinal Heroes and new allies.",
                 "Alya Sometimes Hides Her Feelings in Russian": "Alya is a talented but reserved student who occasionally expresses her affection for classmate Masachika Kuze in Russian. She assumes he cannot understand her, unaware that he secretly knows the language.",
                 "Alya Sometimes Hides Her Feelings in Russian Season 2": "Alya and Masachika's increasingly close partnership brings new romantic misunderstandings and school responsibilities. Her habit of hiding her feelings in Russian remains a source of comedy between the two classmates.",
                 "The Dangers in my Heart": "Kyotaro Ichikawa is an awkward, withdrawn middle schooler who initially imagines himself as an outsider. His unexpected friendship with popular classmate Anna Yamada reveals a gentler side of both of them as their feelings develop.",
@@ -2411,7 +2434,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 'Rising of Shield Hero': {
                     3:{format:'TV',year:2023,episodes:12,status:'Finished',studios:['Kinema Citrus'],start:'2023-10-06',end:'2023-12-22'},
                     4:{format:'TV',year:2025,episodes:12,status:'Finished',studios:['Kinema Citrus'],start:'2025-07-09',end:'2025-09-24'},
-                    5:{format:'TV',status:'Not Yet Released'}
+                    5:{format:'TV',year:2027,status:'Not Yet Released',studios:['Kinema Citrus']}
                 }
             };
             const instantSeasonLookup = lookup(instantSeasonFacts);
@@ -2789,7 +2812,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             function card(title, meta, rate, review, art = true, season = '', override = '', parts = null, context = '') {
                 const watchPriority = art && page === 'Watchlist' && !context && parts ? watchPriorityLevel(parts[2]) : null;
-                const c = node('article', '', 'card'), index = (page === 'Watchlist' && !context && parts ? $('grid').querySelectorAll(':scope > .card').length : $('grid').childElementCount) + $('extra').querySelectorAll('.card').length;
+                const c = node('article', '', 'card'), index = cardIndex++;
                 let poster;
                 if (art) {
                     poster = node('div', '◈ ARTWORK', 'poster is-loading');
@@ -2859,7 +2882,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 c.append(b);
                 $('grid').append(c);
                 if (poster)
-                    cover(title, poster, season, override, index);
+                    cover(title, poster, season, override, index, c._v3entry?.info);
             }
 
             // Game artwork is independent of anime metadata and API lookups.
@@ -3076,15 +3099,19 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         }
                     }
                     if(!moving)startProgress(panel);
-                    prepareHero(info, 'high').then(banner=>{if(!banner||!panel.isConnected)return;panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback');});
+                    prepareHero(info, 'high').then(banner=>{
+                        if (!panel.isConnected || activePanel!==panel) return;
+                        if (banner) { panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback'); }
+                        if (favourites.length>1 && !navigator.connection?.saveData) {
+                            const following=favourites[(heroIndex+1)%favourites.length];
+                            const nextInfo=resolveArtwork(following[11].replace(/^Honourable Mention:\s*/i,''),'',following[16]);
+                            prepareHero(nextInfo,'low');
+                        }
+                    });
                 }
                 prev.onclick=()=>show(heroIndex-1,-1);next.onclick=()=>show(heroIndex+1);
                 show(0);
-                // Warm every favourite before its turn; reuse decoded images and cached URLs.
-                favourites.forEach((fav,i)=>{
-                    const info=resolveArtwork(fav[11].replace(/^Honourable Mention:\s*/i,''),'',fav[16]);
-                    prepareHero(info,i<2?'high':'low');
-                });
+                // The next slide is prepared after the current one, avoiding a burst of metadata requests.
             }
 
             function metric(panel, label, count, max, value = String(count)) {
@@ -3136,8 +3163,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 for(const minutes of movies.values())movieMinutes+=minutes;
                 return {episodes,seasons,movies:movies.size,seriesMinutes,movieMinutes,specials,missing:missing.size};
             }
+            let viewingSource=null, viewingResult=null;
             function viewingStatistics(a){
-                const t=viewingTotals(a),total=t.seriesMinutes+t.movieMinutes,hours=Math.round(total/60),p=dashPanel('Viewing statistics',true);
+                if (viewingSource!==a) { viewingSource=a; viewingResult=viewingTotals(a); }
+                const t=viewingResult,total=t.seriesMinutes+t.movieMinutes,hours=Math.round(total/60),p=dashPanel('Viewing statistics',true);
                 p.append(node('p','Estimated total watch time'),node('strong',hours.toLocaleString()+' hours','viewing-total'),node('p','Approximately '+Math.floor(hours/24)+' days and '+hours%24+' hours'));
                 const overview=node('div','','viewing-overview');
                 for(const [label,value] of [['Episodes completed',t.episodes],['Seasons completed',t.seasons],['Movies completed',t.movies]]){const item=node('div','','stat');item.append(node('strong',String(value)),node('span',label));overview.append(item);}
@@ -3240,7 +3269,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             function animatePage() {
                 for (const el of [$('grid'), $('hero').firstElementChild].filter(Boolean)) {
-                    el.classList.remove('page-enter'); void el.offsetWidth; el.classList.add('page-enter');
+                    el.classList.add('page-enter');
                 }
             }
 
@@ -3325,6 +3354,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 return a;
             }
             function render() {
+                cardIndex = 0;
                 // Runs after this synchronous render, even on early returns.
                 if (page !== 'Statistics') scheduleWarmup();
                 if (observer)
@@ -3453,6 +3483,12 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if(!key)return null;if(releaseMemory.has(key))return releaseMemory.get(key);
                 try{const item=JSON.parse(getStorage(RELEASE_STORE+key)||'null');if(item?.data){releaseMemory.set(key,item);return item;}}catch{}return null;
             }
+            function releaseDateLabel(year,month,day){
+                if (!year) return 'TBA';
+                if (!month || month<1 || month>12) return String(year);
+                const date=new Date(Date.UTC(year,month-1,day||1));
+                return date.toLocaleDateString('en-GB',{timeZone:'UTC',year:'numeric',month:'long',...(day?{day:'numeric'}:{})});
+            }
             function upcomingEntries(a){
                 const list=[],seen=new Set();
                 for(const r of a){
@@ -3476,7 +3512,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         const presetYear=String(data.year||'').match(/^\d{4}$/)?.[0];
                         const releaseYear=year||(presetDate?+presetDate[1]:presetYear?+presetYear:null);
                         const releaseMonth=year?month:presetDate?+presetDate[2]:null,releaseDay=year?day:presetDate?+presetDate[3]:null;
-                        const dateLabel=releaseYear?[releaseYear,releaseMonth&&String(releaseMonth).padStart(2,'0'),releaseDay&&String(releaseDay).padStart(2,'0')].filter(Boolean).join('-'):'TBA';
+                        const dateLabel=releaseDateLabel(releaseYear,releaseMonth,releaseDay);
                         const identity=normalise(releaseInfo.key)+'|'+selected;if(seen.has(identity))continue;seen.add(identity);
                         list.push({r,title,season:selected,info:releaseInfo,key,cached,dateLabel,sort:releaseYear?releaseYear*10000+(releaseMonth||13)*100+(releaseDay||32):Infinity,show:status?status==='NOT_YET_RELEASED':true});
                     }
@@ -3496,7 +3532,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
             }
             function refreshUpcoming(host,items){
-                const targets=[...new Map(items.filter(x=>x.key&&(!x.cached||Date.now()-x.cached.time>RELEASE_TTL)&&!releaseInFlight.has(x.key)).map(x=>[x.key,x])).values()];
+                const targets=[...new Map(items.filter(x=>x.key&&(!x.cached||Date.now()-x.cached.time>RELEASE_TTL)&&!releaseInFlight.has(x.key)&&!inFlight.has(normalise(x.info.key))&&!pending.has(normalise(x.info.key))&&(!cachedRelease(x.key)||Date.now()-cachedRelease(x.key).time>RELEASE_TTL)).map(x=>[x.key,x])).values()];
                 if(!targets.length)return;
                 // Exact release IDs only; no ambiguous title search and no requests on initial paint.
                 for(const t of targets)releaseInFlight.add(t.key);
