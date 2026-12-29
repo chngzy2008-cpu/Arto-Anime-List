@@ -680,7 +680,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 @media(max-width:600px){#hero .hero-panel.hero-86.hero-fallback::before{background-position:center top;background-size:auto 75%} #hero .hero-panel.hero-86.hero-fallback::after{background:linear-gradient(0deg,#07121f 12%,#07121fdd 45%,transparent 95%)}}
 #hero .hero-panel { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; min-height:clamp(340px, 34vw, 490px); padding:clamp(18px,3vw,38px); gap:12px; background:#102638; }
 #hero .hero-panel::before { inset:0; background-position:center; filter:none; opacity:1; transition:opacity .4s ease; }
-#hero .hero-panel.hero-fallback::before { filter:blur(12px); opacity:.5; }
+#hero .hero-panel.hero-fallback::before { filter:none; opacity:1; background-size:contain; background-repeat:no-repeat; background-position:right center; }
 #hero .hero-panel::after { background:linear-gradient(0deg,#07121ff5 0%,#07121fb8 32%,#07121f15 85%),linear-gradient(90deg,#07121f80,transparent 85%); }
 #hero .hero-info { max-width:780px; }
 #hero .hero-info h2 { color:var(--cyan); margin:6px 0; }
@@ -964,7 +964,7 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
 #extra .v86-home-panel .v3-strip > .card {background:#1A2B3B;border-color:#30475A;}
 .detail-cinema:not(.has-banner)::before {inset:0;filter:none;opacity:1;background-image:none;background-color:transparent;}
 .detail-cinema:not(.has-banner) {background:linear-gradient(125deg,#294754,#172638 55%,#111d2b);}
-.detail-cinema.v86-poster:not(.has-banner)::before {background-image:var(--detail-image);background-size:cover;background-position:center 32%;}
+.detail-cinema.v86-poster:not(.has-banner)::before {background-image:var(--detail-image);background-size:contain;background-position:center;background-repeat:no-repeat;}
 
 /* V8.7 — centred favourites podium; the remaining cards use the existing grid. */
 #grid > .v87-podium {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,216px) minmax(0,236px) minmax(0,216px);gap:14px;align-items:end;justify-content:center;width:min(100%,720px);margin:0 auto 12px;min-width:0;}
@@ -1575,7 +1575,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 'False Memories': 60568
             };
             const detailMalLookup = lookup(detailMalIds);
-            const detailAniIds = { 'Oshi no Ko Season 4': 209827, 'Rising of Shield Hero Season 5': 199185 };
+            const detailAniIds = {
+                'Oshi no Ko Season 4': 209827,
+                'Rising of Shield Hero Season 5': 199185,
+                'DemVAMPS': 218039,
+                'Are You a Jirai Girl, Chihara-san?': 204579,
+                'Alya Sometimes Hides Her Feelings in Russian': 162804,
+                'Alya Sometimes Hides Her Feelings in Russian Season 2': 181641
+            };
             const detailAniLookup = lookup(detailAniIds);
 
             // ===========================================================
@@ -2759,13 +2766,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const cinema = $('detailCinema');
                 cinema.classList.remove('has-banner');
                 cinema.style.removeProperty('--cinema-banner');
-                const bannerRecord = detailRecord(entry.info);
-                const bannerKey = bannerRecord.provider + ':' + bannerRecord.id;
-                const banner = validURL(getStorage('arto-hero-banner-v1:' + bannerKey));
-                if (banner) {
-                    cinema.style.setProperty('--cinema-banner', 'url(' + JSON.stringify(banner) + ')');
-                    cinema.classList.add('has-banner');
-                }
 
                 poster.hidden = true;
                 poster.removeAttribute('src');
@@ -2975,14 +2975,23 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
 
             let heroProgress = null, heroCleanup = null, heroIndex = 0;
-            const heroBanners = new Map(), heroReady = new Map(), heroImages = new Map();
+            const heroBanners = new Map(), heroReady = new Map(), heroImages = new Map(), bannerMisses = new Map();
             function preloadHeroImage(url, priority = 'auto') {
-                if (!url) return Promise.resolve('');
+                if (!url || (failedImageURLs.get(url)||0)>Date.now()) return Promise.resolve('');
                 if (!heroImages.has(url)) {
                     const job = new Promise(resolve => {
                         const img = new Image(); img.fetchPriority = priority;
-                        img.onload = async () => { try { await img.decode(); } catch {} resolve(url); };
-                        img.onerror = () => resolve(''); img.src = url;
+                        img.referrerPolicy = 'no-referrer';
+                        let done = false;
+                        const finish = result => {
+                            if (done) return;
+                            done = true; clearTimeout(timer); img.onload = img.onerror = null;
+                            if (!result) failedImageURLs.set(url, Date.now()+60000);
+                            resolve(result);
+                        };
+                        const timer = setTimeout(() => finish(''), 12000);
+                        img.onload = () => finish(img.naturalWidth ? url : '');
+                        img.onerror = () => finish(''); img.src = url;
                     });
                     heroImages.set(url, job);
                     job.then(result => { if (!result) heroImages.delete(url); });
@@ -3003,20 +3012,35 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (heroCleanup) { heroCleanup(); heroCleanup = null; }
             }
             function heroBanner(info) {
-                const source = info.heroMalId ? {provider:"jikan",id:info.heroMalId} : detailRecord(info);
-                if (!source.id) return Promise.resolve('');
-                const key = source.provider + ':' + source.id;
-                if (!heroBanners.has(key)) {
+                const aniId = detailAniLookup.get(normalise(info.key));
+                const source = aniId ? {provider:'anilist',id:aniId} : info.heroMalId ? {provider:'jikan',id:info.heroMalId} : detailRecord(info);
+                const key = source.id ? source.provider + ':' + source.id : 'title:' + normalise(info.key);
+                const storageKey = 'arto-hero-banner-v1:' + key;
+                if (heroBanners.has(key)) return heroBanners.get(key);
+                if ((bannerMisses.get(key)||0)>Date.now()) return Promise.resolve('');
+                const job = (async () => {
+                    const saved = validURL(getStorage(storageKey));
+                    if (saved) {
+                        if (await preloadHeroImage(saved)) return saved;
+                        try { localStorage.removeItem(storageKey); } catch {}
+                    }
                     const field = source.provider === 'anilist' ? 'id' : 'idMal';
-                    const saved = validURL(getStorage('arto-hero-banner-v1:' + key));
-                    if (saved) { heroBanners.set(key, Promise.resolve(saved)); return heroBanners.get(key); }
-                    const job = requestJSON('anilist', 'https://graphql.anilist.co', {
-                        method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
-                        body:JSON.stringify({query:`query($id:Int!){Media(${field}:$id,type:ANIME){bannerImage}}`,variables:{id:source.id}})
-                    }).then(d=>{const url=validURL(d?.data?.Media?.bannerImage); if(url) putStorage('arto-hero-banner-v1:' + key,url); return url;}).catch(()=>{heroBanners.delete(key);return '';});
-                    heroBanners.set(key,job);
-                }
-                return heroBanners.get(key);
+                    const query = source.id ? `query($id:Int!){Media(${field}:$id,type:ANIME){bannerImage}}` : 'query($title:String!){Media(search:$title,type:ANIME){bannerImage title{english romaji} synonyms}}';
+                    const variables = source.id ? {id:source.id} : {title:info.query || info.key};
+                    const d = await requestJSON('anilist','https://graphql.anilist.co',{
+                        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+                        body:JSON.stringify({query,variables})
+                    });
+                    const media = d?.data?.Media;
+                    if (!source.id && ![media?.title?.english,media?.title?.romaji,...(media?.synonyms||[])].some(t=>t && [info.key,info.query].some(k=>normalise(t)===normalise(k)))) return '';
+                    const url = validURL(media?.bannerImage);
+                    if (!url || !await preloadHeroImage(url)) return '';
+                    putStorage(storageKey,url);
+                    return url;
+                })().catch(()=> '');
+                heroBanners.set(key,job);
+                job.then(url=>{if(!url){heroBanners.delete(key);bannerMisses.set(key,Date.now()+300000);}});
+                return job;
             }
             function renderHero() {
                 stopHero();
@@ -3684,7 +3708,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             openAnimeDetails = function(entry, card, trigger) {
                 const version = ++v86CinemaVersion;
                 const cinema = $('detailCinema');
+                if (cinema._bannerPosterListener) { $('detailPoster').removeEventListener('load',cinema._bannerPosterListener); cinema._bannerPosterListener=null; }
                 cinema.classList.remove('v86-poster');
+                cinema.style.removeProperty('--detail-image');
                 originalOpen86(entry, card, trigger);
                 const openedDetail = currentDetail;
                 const active = () => version === v86CinemaVersion && currentDetail === openedDetail && $('animeDialog').open;
@@ -3700,17 +3726,19 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const key = normalise(entry.info.key);
                 const ready = key === '86: eighty-six' ? embedded86Banner : heroReady.get(key);
                 if (ready) {show(ready);return;}
+                const poster = $('detailPoster');
+                const fallback = () => {
+                    if (!active() || cinema.classList.contains('has-banner') || poster.hidden || !poster.naturalWidth) return;
+                    cinema.style.setProperty('--detail-image','url('+JSON.stringify(poster.currentSrc || poster.src)+')');
+                    cinema.classList.add('v86-poster');
+                };
+                if (poster.complete) fallback();
+                poster.addEventListener('load', fallback);
+                cinema._bannerPosterListener = fallback;
                 v86Banner(entry.info, 'high').then(url => {
                     if (!active()) return;
                     if (url) {show(url);return;}
-                    const poster = $('detailPoster');
-                    const fallback = () => {
-                        if (!active() || cinema.classList.contains('has-banner')) return;
-                        // Avoid enlarging small portrait artwork across the cinema.
-                        if (poster.naturalWidth >= cinema.clientWidth && poster.naturalHeight >= cinema.clientHeight) cinema.classList.add('v86-poster');
-                    };
-                    if (poster.complete) fallback();
-                    else poster.addEventListener('load', fallback, {once:true});
+                    fallback();
                 });
             };
 
