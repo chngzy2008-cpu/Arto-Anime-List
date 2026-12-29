@@ -1078,6 +1078,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .ratings-column-bar[data-band=excellent] {background:#75D9ED;}
             .ratings-column-bar[data-band=average] {background:#9CA6B5;}
             .ratings-column-bar[data-band=low] {background:#FF8CA5;}
+
+            /* V9.5 — slide-owned progress and local viewing statistics. */
+            #hero .hero-progress-track {position:absolute;z-index:2;bottom:0;left:0;right:0;height:4px;background:#30475A;pointer-events:none;overflow:hidden;}
+            #hero .hero-progress-fill {width:100%;height:100%;background:#75D9ED;transform:scaleX(0);transform-origin:left center;}
+            #extra .upcoming-release {color:#A8C5DA;font-size:12px;margin:5px 0;}
+            .viewing-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0;}
+            .viewing-total {font-size:clamp(25px,4vw,38px);color:#75D9ED;display:block;margin:8px 0;}
+            .viewing-note {color:var(--muted,#A8C5DA);font-size:12px;line-height:1.6;}
 </style>
     </head>
 
@@ -2342,6 +2350,26 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 'Devil\'s Crest': {format:'ONA',year:2026,status:'Airing',studios:['Production I.G'],start:'2026-11-06'},
             };
             const instantCatalogueLookup = lookup(instantCatalogueFacts);
+            // V9.5 — approximate feature runtimes and episode lengths in minutes.
+            // Unknown episodic runtimes use a labelled 24-minute estimate, not a claim of exact duration.
+            const instantMovieMinutes = lookup({
+                'Suzume':122, 'Your Name.':106, 'A Silent Voice':130,
+                'Weathering With You':112, 'I Want To Eat Your Pancreas':108,
+                'Josee, the Tiger and the Fish':98, 'Sword Art Online Movie: Ordinal Scale':119,
+                'Sword Art Online Progressive: Aria of a Starless Night':97,
+                'Sword Art Online Progressive: Scherzo of Deep Night':101,
+                'The Tunnel to Summer, the Exit of Goodbyes':83, 'The Garden of Words':46,
+                '5 Centimeters per Second':63, 'The Girl Who Leapt Through Time':98
+            });
+            const instantEpisodeMinutes = lookup({'Cyberpunk: Edgerunners':24,'Attack on Titan':24,'Sword Art Online':24,'Sword Art Online II':24,'Sword Art Online: Alicization':24});
+            const instantArcViewing = lookup({
+                'Sword Art Online Aincrad Arc':{season:1,first:1,last:14},
+                'Sword Art Online Fairy Dance Arc':{season:1,first:15,last:25},
+                'Sword Art Online Phantom Bullet Arc':{season:2,first:1,last:14},
+                'Sword Art Online Calibur Arc':{season:2,first:15,last:17},
+                "Sword Art Online Mother's Rosario Arc":{season:2,first:18,last:24},
+                'Sword Art Online Project Alicization Arc':{season:3,first:1,last:47}
+            });
             function cataloguePreset(info) { return instantCatalogueLookup.get(normalise(info.key)); }
 
 
@@ -2923,7 +2951,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 $('count').hidden = false;
             }
 
-            let heroTimer = null, heroIndex = 0;
+            let heroProgress = null, heroCleanup = null, heroIndex = 0;
             const heroBanners = new Map(), heroReady = new Map(), heroImages = new Map();
             function preloadHeroImage(url, priority = 'auto') {
                 if (!url) return Promise.resolve('');
@@ -2947,7 +2975,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     return ready;
                 });
             }
-            function stopHero() { clearInterval(heroTimer); heroTimer = null; }
+            function stopHero() {
+                if (heroProgress) { heroProgress.cancel(); heroProgress = null; }
+                if (heroCleanup) { heroCleanup(); heroCleanup = null; }
+            }
             function heroBanner(info) {
                 const source = info.heroMalId ? {provider:"jikan",id:info.heroMalId} : detailRecord(info);
                 if (!source.id) return Promise.resolve('');
@@ -2978,9 +3009,39 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 prev.setAttribute('aria-label','Previous favourite'); next.setAttribute('aria-label','Next favourite');
                 controls.append(prev,position,next); stage.append(controls); hero.append(stage);
                 let activePanel=null, moving=false;
+                const motion=matchMedia('(prefers-reduced-motion: reduce)');
+                const heroDuration=10000;
+                function syncProgress() {
+                    if (!heroProgress || moving) return;
+                    if (document.hidden || $('animeDialog').open || stage.matches(':hover') || stage.contains(document.activeElement) || motion.matches) heroProgress.pause();
+                    else heroProgress.play();
+                }
+                function startProgress(panel) {
+                    if (!stage.isConnected || activePanel!==panel || favourites.length<2 || motion.matches) return;
+                    const fill=panel.querySelector('.hero-progress-fill');
+                    if (!fill?.animate) return;
+                    const animation=fill.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:heroDuration,easing:'linear',fill:'forwards'});
+                    heroProgress=animation;
+                    animation.finished.then(()=>{if(heroProgress===animation && stage.isConnected && activePanel===panel)show(heroIndex+1);},()=>{});
+                    syncProgress();
+                }
+                const events=['pointerenter','pointerleave','focusin','focusout'];
+                const update=()=>queueMicrotask(syncProgress);
+                for(const event of events)stage.addEventListener(event,update);
+                document.addEventListener('visibilitychange',syncProgress);
+                motion.addEventListener('change',syncProgress);
+                const dialogObserver=new MutationObserver(syncProgress);
+                dialogObserver.observe($('animeDialog'),{attributes:true,attributeFilter:['open']});
+                heroCleanup=()=>{for(const event of events)stage.removeEventListener(event,update);document.removeEventListener('visibilitychange',syncProgress);motion.removeEventListener('change',syncProgress);dialogObserver.disconnect();};
                 function show(index, direction=1) {
                     if(moving || !stage.isConnected) return;
                     const outgoing=activePanel;
+                    if(heroProgress){
+                        const fill=outgoing?.querySelector('.hero-progress-fill');
+                        const progress=Math.min(1,Math.max(0,Number(heroProgress.currentTime||0)/heroDuration));
+                        if(fill)fill.style.transform='scaleX('+progress+')';
+                        heroProgress.cancel();heroProgress=null;
+                    }
                     const panel=node('div','','hero-panel hero-fallback');
                     activePanel=panel;
                     heroIndex=(index+favourites.length)%favourites.length;
@@ -2999,6 +3060,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const trigger=node('button','Explore anime ↗','primary-button'); trigger.type='button'; trigger.setAttribute('aria-haspopup','dialog');
                     trigger.onclick=()=>openAnimeDetails(entry,panel,trigger);
                     details.append(trigger);panel.append(details);position.textContent=(heroIndex+1)+' / '+favourites.length;
+                    if(favourites.length>1){const track=node('div','','hero-progress-track');track.setAttribute('aria-hidden','true');track.append(node('div','','hero-progress-fill'));panel.append(track);}
                     stage.append(panel);
                     if(outgoing) {
                         if(matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) outgoing.remove();
@@ -3009,15 +3071,15 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                             const options={duration:650,easing:'cubic-bezier(.65,0,.25,1)',fill:'both'};
                             const incoming=panel.animate([{transform:`translateX(${direction*100}%)`},{transform:'translateX(0)'}],options);
                             const leaving=outgoing.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction*100}%)`}],options);
-                            const finish=()=>{outgoing.remove();incoming.cancel();leaving.cancel();panel.inert=false;moving=false;};
+                            const finish=()=>{outgoing.remove();incoming.cancel();leaving.cancel();panel.inert=false;moving=false;if(stage.isConnected)startProgress(panel);};
                             incoming.finished.then(finish,finish);
                         }
                     }
+                    if(!moving)startProgress(panel);
                     prepareHero(info, 'high').then(banner=>{if(!banner||!panel.isConnected)return;panel.style.setProperty('--hero-image','url('+JSON.stringify(banner)+')');panel.classList.remove('hero-fallback');});
                 }
-                function restart(){stopHero();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&favourites.length>1)heroTimer=setInterval(()=>{if(!document.hidden&&!$('animeDialog').open&&!stage.matches(':hover')&&!stage.contains(document.activeElement))show(heroIndex+1);},10000);}
-                prev.onclick=()=>{show(heroIndex-1,-1);restart();};next.onclick=()=>{show(heroIndex+1);restart();};
-                show(0);restart();
+                prev.onclick=()=>show(heroIndex-1,-1);next.onclick=()=>show(heroIndex+1);
+                show(0);
                 // Warm every favourite before its turn; reuse decoded images and cached URLs.
                 favourites.forEach((fav,i)=>{
                     const info=resolveArtwork(fav[11].replace(/^Honourable Mention:\s*/i,''),'',fav[16]);
@@ -3036,6 +3098,58 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const p = node('section', '', 'dash-panel' + (wide ? ' wide' : '')); p.append(node('h3',title)); return p;
             }
 
+            // V9.5 — count unique completed episodes, not duplicate season/arc rows.
+            function viewingTotals(a) {
+                const releases=new Map(), movies=new Map(), missing=new Set();
+                function add(key,first,last,minutes,expected,specialMinutes=0,specialCount=0) {
+                    if(!Number.isInteger(last)||last<first||last>10000){missing.add(key);return;}
+                    const item=releases.get(key)||{episodes:new Map(),expected,specialMinutes:0,specialCount:0};
+                    item.expected=Math.max(item.expected||0,expected||0);
+                    for(let i=first;i<=last;i++)item.episodes.set(i,minutes);
+                    item.specialMinutes=Math.max(item.specialMinutes,specialMinutes);item.specialCount=Math.max(item.specialCount,specialCount);
+                    releases.set(key,item);
+                }
+                for(const r of a.filter(isDone)){
+                    const title=r[1], info=resolveArtwork(title,r[3],r[14]), base=cataloguePreset(info);
+                    const arc=instantArcViewing.get(normalise(title));
+                    if(arc){add('sword art online|'+arc.season,arc.first,arc.last,24,[0,25,24,47][arc.season]);continue;}
+                    if(normalise(base?.format||'')==='movie'||/movie/i.test(r[3]||'')){
+                        const key=normalise(info.key), minutes=instantMovieMinutes.get(key)||Number(base?.duration);
+                        movies.set(key,minutes>0?minutes:0);if(!(minutes>0))missing.add(key);continue;
+                    }
+                    const blocks=catalogueSeasonBlocks({title,season:r[3]||'',info});
+                    if(!blocks.length)missing.add(title);
+                    for(const block of blocks){
+                        const data=block.data, n=Number(block.label.match(/Season\s+(\d+)/i)?.[1]||1);
+                        const series=normalise(aliasLookup.get(normalise(title))||title), key=(/^sword art online(?: ii|: alicization)?$/.test(series)?'sword art online':series)+'|'+n;
+                        if(!data||normalise(data.status||'')!=='finished'){missing.add(key);continue;}
+                        const minutes=Number(data.duration)||instantEpisodeMinutes.get(series)||24;
+                        if(series==='attack on titan'&&n===4){add(key,1,28,minutes,28,146,2);continue;}
+                        const count=Number(data.episodes);add(key,1,count,minutes,count);
+                    }
+                }
+                let episodes=0,seasons=0,seriesMinutes=0,movieMinutes=0,specials=0;
+                for(const item of releases.values()){
+                    episodes+=item.episodes.size;seriesMinutes+=[...item.episodes.values()].reduce((x,y)=>x+y,0)+item.specialMinutes;specials+=item.specialCount;
+                    if(item.expected&&item.episodes.size>=item.expected)seasons++;
+                }
+                for(const minutes of movies.values())movieMinutes+=minutes;
+                return {episodes,seasons,movies:movies.size,seriesMinutes,movieMinutes,specials,missing:missing.size};
+            }
+            function viewingStatistics(a){
+                const t=viewingTotals(a),total=t.seriesMinutes+t.movieMinutes,hours=Math.round(total/60),p=dashPanel('Viewing statistics',true);
+                p.append(node('p','Estimated total watch time'),node('strong',hours.toLocaleString()+' hours','viewing-total'),node('p','Approximately '+Math.floor(hours/24)+' days and '+hours%24+' hours'));
+                const overview=node('div','','viewing-overview');
+                for(const [label,value] of [['Episodes completed',t.episodes],['Seasons completed',t.seasons],['Movies completed',t.movies]]){const item=node('div','','stat');item.append(node('strong',String(value)),node('span',label));overview.append(item);}
+                p.append(overview);
+                const track=node('div','','collection-progress'),legend=node('div','','collection-legend');
+                for(const [label,value,color] of [['Series and specials',t.seriesMinutes,'#75D9ED'],['Movies',t.movieMinutes,'#F3CF82']]){
+                    if(value){const segment=node('div');segment.style.flex=String(value);segment.style.background=color;track.append(segment);}
+                    const item=node('span'),dot=node('i');dot.style.background=color;item.append(dot,document.createTextNode(label+' · '+(value/60).toFixed(1)+' hrs'));legend.append(item);
+                }
+                p.append(track,legend,node('p','Estimate from completed entries and existing catalogue episode counts. Uses approximate film runtimes and 24 minutes per episode where duration is unknown. '+(t.specials?t.specials+' finale specials included in time, not regular episode count. ':'')+'Partial viewing and unknown runtimes are excluded.'+(t.missing?' '+t.missing+' release record(s) lack usable information.':''),'viewing-note'));
+                return p;
+            }
             function renderDashboard(a, counts) {
                 const dashboard = node('div', '', 'dashboard');
                 const done = a.filter(isDone), watching = a.filter(r=>!isDone(r)&&statusClass(r[4])==='status-ongoing');
@@ -3121,7 +3235,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     for(const n of nums)seasons.add(normalise(r[1])+'|'+n);
                 }
                 formats.append(node('p','Completed movie entries: '+movies),node('p','Explicitly identified completed seasons: '+seasons.size),node('p','Other completed entries (arcs or unspecified seasons): '+unspecified));
-                dashboard.append(formats);$('extra').append(dashboard);
+                dashboard.append(formats,viewingStatistics(a));$('extra').append(dashboard);
             }
 
             function animatePage() {
@@ -3325,13 +3439,81 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             $('backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
             window.addEventListener('scroll', () => { $('backTop').hidden = window.scrollY < 420; }, { passive: true });
             // V3: additive views; A:Q unchanged. Optional R:Y fields documented in README.
-            function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');if(page==='Home'&&['Currently watching','Highest rated'].includes(title))p.classList.add('v86-home-panel');p.append(node('h3',title));parent.append(p);return p;}
+            function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');if(page==='Home'&&['Currently watching','Highest rated','Upcoming Releases'].includes(title))p.classList.add('v86-home-panel');p.append(node('h3',title));parent.append(p);return p;}
             function v3Strip(title,items,parent=$('extra'),color=''){
-                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(title === 'Highest rated') strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
+                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(['Highest rated','Upcoming Releases'].includes(title)) strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
                 for(const r of items){libraryCard(r);strip.append($('grid').lastElementChild);}
             }
-            function v3Home(){const a=library();v3Strip('Currently watching',a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r)), $('extra'));v3Strip('Highest rated',a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));}
+            // V9.5 — local release overview, with a single deferred ID-based AniList refresh.
+            const RELEASE_STORE='arto-upcoming-v95:', RELEASE_TTL=24*60*60*1000;
+            const releaseMemory=new Map(), releaseInFlight=new Set();
+            function releaseIdentity(info){const record=detailRecord(info);return record.id?record.provider+':'+record.id:'';}
+            function cachedRelease(key){
+                if(!key)return null;if(releaseMemory.has(key))return releaseMemory.get(key);
+                try{const item=JSON.parse(getStorage(RELEASE_STORE+key)||'null');if(item?.data){releaseMemory.set(key,item);return item;}}catch{}return null;
+            }
+            function upcomingEntries(a){
+                const list=[],seen=new Set();
+                for(const r of a){
+                    if(isDone(r)||normalise(r[4])==='dropped')continue;
+                    const title=r[1],season=String(r[3]||''),info=resolveArtwork(title,season,r[14]);
+                    const blocks=catalogueSeasonBlocks({title,season,info});
+                    const parts=blocks.length?blocks:[{label:'',data:cataloguePreset(info)}];
+                    for(const block of parts){
+                        const n=block.label.match(/^Season (\d+)$/i)?.[1],selected=n?'Season '+n:season;
+                        const releaseInfo=n?resolveArtwork(title,selected,r[14]):info;
+                        const key=releaseIdentity(releaseInfo),cached=cachedRelease(key),data=block.data||{};
+                        const local=normalise(data.status||'');
+                        const sheetUpcoming=/not out yet/i.test(season)&&parts.length===1;
+                        const pending=/not yet released|not yet aired|not yet airing|upcoming|not_yet_released/.test(local)||sheetUpcoming;
+                        // Refresh only entries that are upcoming or explicitly marked upcoming in the sheet.
+                        if(!pending)continue;
+                        const live=cached?.data,status=live?.status;
+                        const date=live?.startDate||{};
+                        const year=date.year||null,month=date.month||null,day=date.day||null;
+                        const presetDate=String(data.start||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                        const presetYear=String(data.year||'').match(/^\d{4}$/)?.[0];
+                        const releaseYear=year||(presetDate?+presetDate[1]:presetYear?+presetYear:null);
+                        const releaseMonth=year?month:presetDate?+presetDate[2]:null,releaseDay=year?day:presetDate?+presetDate[3]:null;
+                        const dateLabel=releaseYear?[releaseYear,releaseMonth&&String(releaseMonth).padStart(2,'0'),releaseDay&&String(releaseDay).padStart(2,'0')].filter(Boolean).join('-'):'TBA';
+                        const identity=normalise(releaseInfo.key)+'|'+selected;if(seen.has(identity))continue;seen.add(identity);
+                        list.push({r,title,season:selected,info:releaseInfo,key,cached,dateLabel,sort:releaseYear?releaseYear*10000+(releaseMonth||13)*100+(releaseDay||32):Infinity,show:status?status==='NOT_YET_RELEASED':true});
+                    }
+                }
+                return list.sort((x,y)=>x.sort-y.sort||x.title.localeCompare(y.title));
+            }
+            function renderUpcoming(host,items){
+                if(!host.isConnected||page!=='Home')return;
+                host.replaceChildren();const visible=items.filter(x=>x.show);host.hidden=!visible.length;if(!visible.length)return;
+                const panel=v3Panel('Upcoming Releases',host),strip=node('div','','v3-strip highest-rated-wrap');panel.append(strip);
+                panel.querySelector('h3').append(document.createTextNode(' · '+visible.length));
+                for(const item of visible){
+                    const r=item.r;card(item.title,[r[2],item.season,r[4]].filter(Boolean).join(' · '),r[5]?'★ '+r[5]:'',r[6],true,item.season,r[14],[r[2],item.season,r[4]]);
+                    const c=$('grid').lastElementChild,body=c.querySelector('.body'),meta=c.querySelector('.v88-meta');
+                    if(meta){meta.querySelectorAll('.release-upcoming,.release-airing').forEach(el=>el.remove());meta.append(node('span','Upcoming','meta-chip release-upcoming'));meta.hidden=false;}
+                    body.insertBefore(node('div','Release: '+item.dateLabel,'upcoming-release'),body.querySelector('.details-trigger'));strip.append(c);
+                }
+            }
+            function refreshUpcoming(host,items){
+                const targets=[...new Map(items.filter(x=>x.key&&(!x.cached||Date.now()-x.cached.time>RELEASE_TTL)&&!releaseInFlight.has(x.key)).map(x=>[x.key,x])).values()];
+                if(!targets.length)return;
+                // Exact release IDs only; no ambiguous title search and no requests on initial paint.
+                for(const t of targets)releaseInFlight.add(t.key);
+                const fields=targets.map((t,i)=>{const [provider,id]=t.key.split(':');return 'm'+i+':Media('+(provider==='anilist'?'id':'idMal')+':'+Number(id)+',type:ANIME){status startDate{year month day}}';});
+                requestJSON('anilist','https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:'query{'+fields.join(' ')+'}'})}).then(result=>{
+                    let changed=false;
+                    targets.forEach((t,i)=>{const data=result?.data?.['m'+i];if(!data?.status)return;const item={time:Date.now(),data};changed=changed||JSON.stringify(t.cached?.data)!==JSON.stringify(data);releaseMemory.set(t.key,item);putStorage(RELEASE_STORE+t.key,JSON.stringify(item));});
+                    if(changed&&host.isConnected&&page==='Home')renderUpcoming(host,upcomingEntries(library()));
+                }).catch(()=>{}).finally(()=>targets.forEach(t=>releaseInFlight.delete(t.key)));
+            }
+            function v3Home(){
+                const a=library();v3Strip('Currently watching',a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r)), $('extra'));
+                v3Strip('Highest rated',a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));
+                const host=node('div','','upcoming-home'),items=upcomingEntries(a);$('extra').append(host);renderUpcoming(host,items);
+                const refresh=()=>{if(host.isConnected&&page==='Home')refreshUpcoming(host,items);};
+                if('requestIdleCallback' in window)requestIdleCallback(refresh,{timeout:5000});else setTimeout(refresh,1500);
+            }
             function v3Render(){const a=library();switch(page){case 'Tier List':{const rated=a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5]));for(const [name,min,max,color] of [['S · Masterpiece',10,11,'#ff8585'],['A · Excellent',9.5,10,'#ffbf80'],['B · Very Good',9,9.5,'#ffe38a'],['C · Good',8,9,'#d5e88a'],['D · Average',7,8,'#86d6a4'],['E · Below Average',5,7,'#8cb8ed'],['F · Terrible',0,5,'#b9a0ed']])v3Strip(name,rated.filter(r=>score(r[5])>=min&&score(r[5])<max),$('extra'),color);v3Strip('Unranked',a.filter(r=>score(r[5])===null));return true;}
                 default:return false;}}
             for(const [id,key,attr] of [['v3view','arto-view-v3','view']]){const el=$(id);const saved=getStorage(key);if([...el.options].some(o=>o.value===saved))el.value=saved;document.body.dataset[attr]=el.value;el.onchange=()=>{document.body.dataset[attr]=el.value;putStorage(key,el.value);};}
