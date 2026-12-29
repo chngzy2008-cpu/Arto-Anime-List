@@ -3060,7 +3060,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const heroDuration=10000;
                 function syncProgress() {
                     if (!heroProgress || moving) return;
-                    if (document.hidden || $('animeDialog').open || stage.matches(':hover') || stage.contains(document.activeElement) || motion.matches) heroProgress.pause();
+                    if (document.hidden || $('animeDialog').open || motion.matches) heroProgress.pause();
                     else heroProgress.play();
                 }
                 function startProgress(panel) {
@@ -3072,14 +3072,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     animation.finished.then(()=>{if(heroProgress===animation && stage.isConnected && activePanel===panel)show(heroIndex+1);},()=>{});
                     syncProgress();
                 }
-                const events=['pointerenter','pointerleave','focusin','focusout'];
-                const update=()=>queueMicrotask(syncProgress);
-                for(const event of events)stage.addEventListener(event,update);
                 document.addEventListener('visibilitychange',syncProgress);
                 motion.addEventListener('change',syncProgress);
                 const dialogObserver=new MutationObserver(syncProgress);
                 dialogObserver.observe($('animeDialog'),{attributes:true,attributeFilter:['open']});
-                heroCleanup=()=>{for(const event of events)stage.removeEventListener(event,update);document.removeEventListener('visibilitychange',syncProgress);motion.removeEventListener('change',syncProgress);dialogObserver.disconnect();};
+                heroCleanup=()=>{document.removeEventListener('visibilitychange',syncProgress);motion.removeEventListener('change',syncProgress);dialogObserver.disconnect();};
                 function show(index, direction=1) {
                     if(moving || !stage.isConnected) return;
                     const outgoing=activePanel;
