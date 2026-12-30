@@ -1123,7 +1123,20 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .viewing-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0;}
             .viewing-total {font-size:clamp(25px,4vw,38px);color:#75D9ED;display:block;margin:8px 0;}
             .viewing-note {color:var(--muted,#A8C5DA);font-size:12px;line-height:1.6;}
-</style>
+            /* V9.8 — favourite ranks, local collection history and sync notices. */
+            .card .favourite-rank-overlay {position:absolute;top:14px;left:14px;z-index:4;background:#080f19ed;color:#8bd4e5;border:1px solid #365467;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600;line-height:1.3;pointer-events:none;}
+            body:not([data-view=list]) .card .favourite-rank-label {display:none;}
+            body[data-view=list] .card .favourite-rank-overlay {display:none;}
+            #recentHome:empty,#franchiseRating[hidden] {display:none;}
+            #recentHome .recent-clear {float:right;font-size:12px;padding:4px 8px;}
+            .franchise-rating-breakdown {padding:9px 0;}
+            .franchise-rating-row {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0 4px;font-size:13px;}
+            .franchise-rating-row .review-rating {white-space:nowrap;}
+            .franchise-rating-track {height:6px;background:#0b121b;border-radius:8px;overflow:hidden;}
+            .franchise-rating-track span {display:block;height:100%;background:var(--review-rating-ink,#75d9ed);border-radius:8px;}
+            .sync-notice {position:fixed;right:18px;bottom:18px;z-index:1000;width:min(340px,calc(100vw - 36px));box-sizing:border-box;background:#121e2b;border:1px solid #365467;border-radius:10px;padding:16px;color:#c1d7e6;box-shadow:0 8px 24px #0007;}
+            .sync-notice strong {color:#8bd4e5;}.sync-notice p {font-size:13px;margin:8px 0;}.sync-notice button {margin-top:6px;}
+        </style>
     </head>
 
     <body>
@@ -1184,6 +1197,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     <h2 id="detailTitle"></h2>
                     <div id="detailMeta" hidden></div>
                     <div id="detailRating" class="rating" hidden></div>
+                    <div id="franchiseRating" hidden></div>
                     <div id="detailSeasonFacts" hidden></div>
                     <div id="detailRelease" hidden></div>
                     <div id="detailFacts" hidden></div>
@@ -1222,6 +1236,87 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // ===========================================================
             const ID = '10fDap3XoO8Hnq4b0c_UryWwvPbZdYTtMLPtCfO-x564';
             const SHEET_CACHE = 'arto-sheet-v1:' + ID;
+            // V9.8 — read-only collection snapshot, captured 30 December 2026.
+            const SNAPSHOT_TIME = 1798636332336;
+            const collectionSnapshot = [
+                ["1","MF Ghost","Sports","All Seasons(3)","Done","6","Its just for racing, and too much fan service for a racing anime","","Fullmetal Alchemist: Brotherhood","Action","Crow","Attack on Titan","Attack on Titan 3","Perfect for aot fan, only if you are aot fan, not worth the price, but worth the passion"],
+                ["2","Cyberpunk: Edgerunners","Action","All Seasons(2)","Done","9.5","S1 cry, S2 was bittersweet","","Made in Abyss","Fantasy","Crow","Oshi no Ko","Sword Art Online: Fatal Bullet","Maybe best sao game so far, although its guns though not the swords you would be looking for in a typical \"sword\" art online"],
+                ["3","86: EIGHTY-SIX","Mecha","All Seasons(1)","Done","9.5","I want season 2","","Parasyte: The Maxim","Sci-Fi","Crow","86: EIGHTY-SIX","Sword Art Online: Hollow Realization","A little too outdated and complicated"],
+                ["4","Your Lie In April","Rom Com","All Seasons(1)","Done","9.5","","","Steins;Gate","Sci-Fi","Crow","Cyberpunk: Edgerunners","Sword Art Online: Last Recollection","Fun hack and slash with freshly animated stuff specially for it"],
+                ["5","Attack on Titan","Action","All Seasons(4)","Done","10","","","Erased","Mystery","Crow","Sword Art Online"],
+                ["6","Suzume","Fantasy","Movie","Done","8","Door","","Heavenly Delusion","Mystery","Crow","The Ramparts of Ice"],
+                ["7","Rising of Shield Hero","Isekai","Season 1","Done","7.5","If only all of Naofumi's companions didnt fall for him (except filo cus shes just a child)","","Hell's Paradise","Action","Crow","Blue Box"],
+                ["8","Alya Sometimes Hides Her Feelings in Russian","Rom Com","Season 1","Done","7","Incest","","Gachiakuta","Action","Crow","Violet Evergarden"],
+                ["9","The Dangers in my Heart","Rom Com","Season 1 & 2","Done","6.5","S1 is fucking horrible(original rating 4/10, season 2 is nice though)","","Lord of Mysteries","Fantasy","Crow","Love Unseen Beneath the Clear Night Sky"],
+                ["10","Blue Box","Rom Com","All Seasons(2)","Done","9.5","Very the good build up","","Akudama Drive","Sci-Fi","Crow"],
+                ["11","Call of the Night","Rom Com","All Seasons(2)","Done","7","I dont know if this is considered pedophilia","","Tokyo Ghoul","Action","Crow"],
+                ["12","Horimiya","Rom Com","All Seasons(1)","Done","8.5","Kinkiest shit","","Ninja Kamui","Action","Crow"],
+                ["13","Your Name.","Rom Com","Movie","Done","9.5","It took some time to understand the flow of everything","","Bungo Stray Dogs","Action","Ced"],
+                ["14","A Silent Voice","Psychological","Movie","Done","7.5","Personally I just dont empathise with it but its good","","Kabaneri of the Iron Fortress","Action","Crow"],
+                ["15","Weathering With You","Rom Com","Movie","Done","9","Rain","","False Memories","Action","David"],
+                ["16","I Want To Eat Your Pancreas","Rom Com","Movie","Done","8","Pancreas","","My Youth Romantic Comedy Is Wrong, as I Expected","Rom Com","Yong Jie"],
+                ["17","Sword Art Online Aincrad Arc","Action","Season 1","Done","10","Perfect stakes"],
+                ["18","Josee, the Tiger and the Fish","Rom Com","Movie","Done","8","Tiger and fish"],
+                ["19","Sword Art Online Fairy Dance Arc","Action","Season 1","Done","8.5","KIRITO'S COUSIN IS NOT A LOVE INTEREST"],
+                ["20","Sword Art Online Phantom Bullet Arc","Action","Season 2","Done","9.5","Yeah I can literally see Sinon's ass crack thanks"],
+                ["21","Sword Art Online Calibur Arc","Action","Season 2","Done","7","Sao lost the plot"],
+                ["22","Sword Art Online Mother's Rosario Arc","Action","Season 2","Done","10","Rip Yuuki"],
+                ["23","The Ramparts of Ice","Rom Com","All Seasons(2)","Done","9.5","My fav artstyle, very run of the mill genre but somehow strikes the point"],
+                ["24","Sword Art Online Ordinal Scale","Action","Movie","Done","9","The emotional weight from Aincrad is back but the fan service"],
+                ["25","The Fragrant Flower Blooms with Dignity","Rom Com","All Seasons(1)","Done","8.5","It good but at the start and end it kaboom"],
+                ["26","Sword Art Online Project Alicization Arc","Action","Season 3","Done","10","If you ignore all the plot armour + holes its actually pretty nice"],
+                ["27","Sword Art Online Progressive: Aria of a Starless Night","Action","Movie","Done","9","Asuna character development arc in floor 1 very nice"],
+                ["28","Violet Evergarden","Drama","Season 1","Done","10","Ep 9, 10"],
+                ["29","Love Unseen Beneath the Clear Night Sky","Rom Com","All Seasons(1)","Done","10","So simple but good"],
+                ["30","Oshi no Ko","Drama","Season 1 & 2 & 3","Done","10","Very dark"],
+                ["31","Sword Art Online Progressive: Scherzo of Deep Night","Action","Movie","Done","8.5","More Asuna"],
+                ["32","Lycoris Recoil","Action","All Seasons(1)","Done","9.5","Yuri"],
+                ["33","I Made Friends with the Second Prettiest Girl in my Class","Rom Com","-","On-going","9","This is just straight up guilty pleasure"],
+                ["34","Chitose is in the Ramune Bottle","Rom Com","-","Next"],
+                ["35","Oshi no Ko","Drama","Season 4(Not Out Yet)","Very High","","TBA"],
+                ["36","The Cold Sato-san is Only Sweet to Me","Rom Com","-","Very High"],
+                ["37","Witch on the Holy Night","Fantasy","Movie(Not Out Yet)","Very High","","Jan global release"],
+                ["38","To You in the Beyond","Fantasy","Movie (Not Out Yet)","Very High","","TBA"],
+                ["39","Oh Boy, Was I Wrong About Her","Rom Com","-","Very High"],
+                ["40","Are You a Jirai Girl, Chihara-san?","Rom Com","- (Not Out Yet)","Very High","","Jan 2027"],
+                ["41","Alya Sometimes Hides Her Feelings in Russian","Rom Com","Season 2(Not Out Yet)","Very High","","2027"],
+                ["42","The Tunnel to Summer, the Exit of Goodbyes","Rom Com","Movie","Very High"],
+                ["43","DemVAMPS","Action","-","Very High","","TBA"],
+                ["44","Firefly Wedding","Rom Com","- (Airing)","Very High"],
+                ["45","Love, Chunibyo & Other Delusions","Rom Com","-","Very High"],
+                ["46","Spice and Wolf","Fantasy","-","Very High"],
+                ["47","You and I Are Polar Opposites","Rom Com","-","Very High"],
+                ["48","The Guy She Was Interested In Wasn't a Guy At All","Rom Com","- (Not Out Yet)","Very High","","Jan 8 2027"],
+                ["49","Frieren: Beyond Journey's End","Fantasy","-","High"],
+                ["50","The Girl I Like Forgot Her Glasses","Rom Com","-","High"],
+                ["51","Now That We Draw","Rom Com","- (Not Out Yet)","High","","Jan 2027"],
+                ["52","The Dangers in my Heart","Rom Com","Season 3(Not Out Yet)","High","","2027"],
+                ["53","The Garden of Words","Rom Com","Movie","High"],
+                ["54","5 Centimeters per Second","Rom Com","Movie","High"],
+                ["55","My Stepmom's Daughter Is My Ex","Rom Com","-","High"],
+                ["56","The Case Study of Vanitas","Fantasy","-","High"],
+                ["57","I Want to Love You Till Your Dying Day","Rom Com","-","High"],
+                ["58","Tomo-chan is a Girl!","Rom Com","-","High"],
+                ["59","Golden Time","Rom Com","-","High"],
+                ["60","The Girl Who Leapt Through Time","Rom Com","Movie","Medium"],
+                ["61","Can a Boy-Girl Friendship Survive","Rom Com","-","Medium"],
+                ["62","The Angel Next Door Spoils Me Rotten","Rom Com","-","Medium"],
+                ["63","Isshiki-san wa Koi wo Shiritai","Rom Com","- (Not Out Yet)","Medium","","2027"],
+                ["64","Guilty Crown","Action","-","Medium"],
+                ["65","Pseudo Harem(this is NOT a harem anime(i think...?))","Rom Com","-","Medium"],
+                ["66","Our Dating Story: The Experienced You and The Inexperienced Me","Rom Com","-","Medium"],
+                ["67","Even a Replica Can Fall in Love","Rom Com","-","Medium"],
+                ["68","Rising of Shield Hero","Isekai","Season 2 Onwards","Low","","Don't get how the plot continues after S1"],
+                ["69","KAIJU GIRL CARAMELISE","Rom Com","-","Low"],
+                ["70","Summoned to Another World for a Second Time","Fantasy","-","Low"],
+                ["71","Tsukigakirei","Rom Com","-","Low"],
+                ["72","Shikimori's Not Just a Cutie","Rom Com","-","Low"],
+                ["73","Fruits Basket","Rom Com","-","Low"],
+                ["74","Kaiju No. 8","Action","-","Very Low","","Not at the top of priority list because I heard it gets mid"],
+                ["75","My Awkward Senpai","Rom Com","-","Very Low"],
+                ["76","My Dress-Up Darling","Rom Com","-","Very Low","","I'll have to someday this is unavoidable"],
+                ["77","Devil's Crest","Action","Season 1","Dropped","3","Bad CGI, dropped at episode 5, disappointing"]
+            ];
             const COVER_CACHE = 'arto-direct-cover-v1:';
             const SYNC_INTERVAL = 120000;
             // Download other pages' known image files only after the current
@@ -1810,6 +1905,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }, { rootMargin: '300px' }) : null;
 
             function observeMissing(el, info, index, skip) {
+                if(navigator.onLine===false){unavailable(el);return;}
                 if (!el.isConnected)
                     return;
                 el.classList.add('is-loading');
@@ -2077,7 +2173,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
                 // Do not compete with active-page image downloads.
                 const currentImages = [...document.querySelectorAll('#grid img, #hero img, #extra img')];
-                if (currentImages.some(img => !img.complete && (img.loading !== 'lazy' || img.getBoundingClientRect().top < innerHeight + 300))) return;
+                const waiting=currentImages.find(img => !img.complete && (img.loading !== 'lazy' || img.getBoundingClientRect().top < innerHeight + 300));
+                if(waiting){if(!waiting.dataset.warmResume){waiting.dataset.warmResume='1';const resume=()=>{waiting.removeEventListener('load',resume);waiting.removeEventListener('error',resume);scheduleWarmup();};waiting.addEventListener('load',resume,{once:true});waiting.addEventListener('error',resume,{once:true});}return;}
                 for (const img of currentImages) {
                     if (img.naturalWidth) warmedURLs.add(img.currentSrc || img.src);
                 }
@@ -2102,10 +2199,56 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // Optional P = recommendation poster URL; Q = favourite poster URL.
             // ===========================================================
 
+            // V9.8 — local history and collection change tracking.
+            const RECENT_ADDED = 'arto-recent-added-v98:'+ID, RECENT_VIEWED = 'arto-recent-viewed-v98:'+ID;
+            const recentLimit = 6;
+            function readRecent(key) {
+                try { const list=JSON.parse(getStorage(key)||'[]'); return Array.isArray(list)?list.filter(x=>typeof x==='string').slice(0,recentLimit):[]; } catch { return []; }
+            }
+            function collectionKey(r) {
+                return normalise(r[1])+'|'+normalise(String(r[3]||'').replace(/\s*\((?:Not Out Yet|Airing)\)\s*$/i,''));
+            }
+            function snapshotLibrary(data) {return data.filter(r=>/^\d+$/.test(String(r[0]||'').trim())&&String(r[1]||'').trim());}
+            function sheetChanges(before,after) {
+                const old=new Map(snapshotLibrary(before).map(r=>[collectionKey(r),r])), fresh=new Map(snapshotLibrary(after).map(r=>[collectionKey(r),r]));
+                const added=[], removed=[], updated=[];
+                for(const [key,r] of fresh) {
+                    if(!old.has(key))added.push(key);
+                    else {const prev=old.get(key);if(JSON.stringify(r.slice(1,7).concat(r.slice(14,15),r.slice(17,25)))!==JSON.stringify(prev.slice(1,7).concat(prev.slice(14,15),prev.slice(17,25))))updated.push(key);}
+                }
+                for(const key of old.keys())if(!fresh.has(key))removed.push(key);
+                // A single changed season scope for the same title is an update, not a new anime.
+                for(let i=added.length-1;i>=0;i--){const key=added[i],name=key.split('|')[0], candidates=removed.filter(k=>k.split('|')[0]===name);if(candidates.length===1&&added.filter(k=>k.split('|')[0]===name).length===1){removed.splice(removed.indexOf(candidates[0]),1);added.splice(i,1);updated.push(key);}}
+                const favourites=data=>data.filter(r=>r[11]).map(r=>normalise(r[11]));
+                const a=favourites(before),b=favourites(after),favouriteChanges=[...new Set([...a,...b])].filter(k=>a.indexOf(k)!==b.indexOf(k)).length;
+                const otherChanges=JSON.stringify(before.map(r=>r.slice(8,17)))!==JSON.stringify(after.map(r=>r.slice(8,17)));
+                return {added,removed,updated,favouriteChanges,otherChanges};
+            }
+            function recordAdditions(changes) {
+                if(!changes.added.length&&!changes.removed.length)return;
+                const keys=new Set(library().map(collectionKey));
+                putStorage(RECENT_ADDED,JSON.stringify([...new Set([...changes.added.slice().reverse(),...readRecent(RECENT_ADDED)])].filter(k=>keys.has(k)).slice(0,recentLimit)));
+            }
+            function syncNotice(changes,error) {
+                const old=$('syncNotice');if(old)old.remove();
+                const toast=node('aside','','sync-notice');toast.id='syncNotice';toast.setAttribute('role','status');
+                toast.append(node('strong',error?'Unable to synchronise':'Collection synchronised'));
+                if(error)toast.append(node('p','Showing the most recently available collection. You can continue browsing.'));
+                else {
+                    const labels=[[changes.added.length,'entries added'],[changes.updated.length,'entries updated'],[changes.removed.length,'entries removed'],[changes.favouriteChanges,'favourite positions changed']].filter(x=>x[0]);
+                    for(const [count,label] of labels)toast.append(node('p',count+' '+label));
+                    if(changes.otherChanges&&!labels.length)toast.append(node('p','Other collection information updated.'));
+                    if(!labels.length&&!changes.otherChanges)toast.append(node('p','No changes detected in Google Sheets.'));
+                }
+                const close=node('button','Close');close.type='button';close.onclick=()=>toast.remove();toast.append(close);document.body.append(toast);setTimeout(()=>toast.remove(),7000);
+            }
             function restoreSheet() {
+                rows = collectionSnapshot.map(r=>Array.from({length:25},(_,i)=>r[i]||''));
+                hasData = true;
+                $('status').textContent = '◈ Predefined collection · refreshing from Google Sheets…';
                 try {
                     const v = JSON.parse(getStorage(SHEET_CACHE) || 'null');
-                    if (v && Array.isArray(v.rows) && v.rows.every(Array.isArray)) {
+                    if (v && Number(v.time)>=SNAPSHOT_TIME && Array.isArray(v.rows) && v.rows.length && v.rows.every(Array.isArray)) {
                         rows = v.rows;
                         if (!rows.some(r => normalise(r[8]) === normalise('My Youth Romantic Comedy Is Wrong, as I Expected'))) {
                             const recommendation = Array(25).fill('');
@@ -2121,8 +2264,12 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
 
             function load(force = false) {
-                if (busy)
+                if (busy) return;
+                if (navigator.onLine===false) {
+                    $('status').textContent = '◈ Offline · showing available collection';
+                    if(force)syncNotice(null,true);
                     return;
+                }
                 busy = true;
                 $('refresh').disabled = true;
                 const script = document.createElement('script');
@@ -2139,7 +2286,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     busy = false;
                     $('refresh').disabled = false;
                     if (error) {
-                        $('status').textContent = (hasData ? '◈ Showing saved list · ' : '') + error;
+                        $('status').textContent = '◈ Offline / sync unavailable · showing available collection';
+                        if(force)syncNotice(null,true);
                         if (!hasData)
                             $('extra').textContent = 'No sheet data loaded. Use Sync to retry.';
                     }
@@ -2162,17 +2310,19 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         recommendation[10] = 'Yong Jie';
                         fresh.push(recommendation);
                     }
+                    if (!snapshotLibrary(fresh).length) {finish('No collection entries returned.');return;}
                     const changed = !hasData || JSON.stringify(fresh) !== JSON.stringify(rows);
-                    if (changed) { rows = fresh; warmURLList = null; }
+                    const changes = changed || force ? sheetChanges(rows,fresh) : null;
+                    if (changed) { rows = fresh; warmURLList = null; recordAdditions(changes); }
                     hasData = true;
-                    if (changed) putStorage(SHEET_CACHE, JSON.stringify({
+                    putStorage(SHEET_CACHE, JSON.stringify({
                         rows,
                         time: Date.now()
                     }));
                     $('status').textContent = '● LIVE SYNC · ' + new Date().toLocaleTimeString();
                     finish();
-                    if (changed || force) {
-                        if (force) { failed.clear(); failedImageURLs.clear(); }
+                    if(force) { failed.clear(); failedImageURLs.clear(); syncNotice(changes,false); }
+                    if (changed) {
                         filters();
                         render();
                         v3OpenLink();
@@ -2884,6 +3034,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 document.body.classList.remove('details-open');
                 if (lastDetailTrigger?.isConnected) lastDetailTrigger.focus({ preventScroll: true });
                 lastDetailTrigger = null;
+                if(recentDirty){recentDirty=false;renderRecentSections();}
                 scheduleWarmup();
             });
 
@@ -2906,6 +3057,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (context) b.append(node('div', context, 'eyebrow'));
                 if (watchPriority) b.append(node('span', watchPriority.label, 'watch-priority-label'));
                 const metadata = makeMeta(meta, parts, title, art, context);
+                const rank = /^TOP (\d+)$/.exec(meta||'');
+                if(page==='Home' && !context && rank && Number(rank[1])>3 && art && !parts) {
+                    metadata.classList.add('favourite-rank-label');
+                    c.append(node('span',meta,'favourite-rank-overlay'));
+                }
                 b.append(metadata, node('h3', title));
                 if (watchPriority) {
                     const meter = node('div', '', 'watch-priority-meter');
@@ -3562,9 +3718,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             $('backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
             window.addEventListener('scroll', () => { $('backTop').hidden = window.scrollY < 420; }, { passive: true });
             // V3: additive views; A:Q unchanged. Optional R:Y fields documented in README.
-            function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');if(page==='Home'&&['Currently watching','Highest rated','Upcoming Releases'].includes(title))p.classList.add('v86-home-panel');p.append(node('h3',title));parent.append(p);return p;}
+            function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');if(page==='Home'&&['Currently watching','Highest rated','Upcoming Releases','Recently added','Recently viewed'].includes(title))p.classList.add('v86-home-panel');p.append(node('h3',title));parent.append(p);return p;}
             function v3Strip(title,items,parent=$('extra'),color=''){
-                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(['Highest rated','Upcoming Releases'].includes(title)) strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
+                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(['Highest rated','Upcoming Releases','Recently added','Recently viewed'].includes(title)) strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
                 for(const r of items){if(page==='Home' && r.franchiseRows) homeFranchiseCard(r); else libraryCard(r);strip.append($('grid').lastElementChild);}
             }
@@ -3625,6 +3781,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
             }
             function refreshUpcoming(host,items){
+                if(navigator.onLine===false)return;
                 const targets=[...new Map(items.filter(x=>x.key&&(!x.cached||Date.now()-x.cached.time>RELEASE_TTL)&&!releaseInFlight.has(x.key)&&!inFlight.has(normalise(x.info.key))&&!pending.has(normalise(x.info.key))&&(!cachedRelease(x.key)||Date.now()-cachedRelease(x.key).time>RELEASE_TTL)).map(x=>[x.key,x])).values()];
                 if(!targets.length)return;
                 // Exact release IDs only; no ambiguous title search and no requests on initial paint.
@@ -3636,10 +3793,35 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if(changed&&host.isConnected&&page==='Home')renderUpcoming(host,upcomingEntries(library()));
                 }).catch(()=>{}).finally(()=>targets.forEach(t=>releaseInFlight.delete(t.key)));
             }
+            function recentRows(key) {
+                const indexed=new Map(library().map(r=>[collectionKey(r),r]));
+                return readRecent(key).map(k=>indexed.get(k)).filter(Boolean);
+            }
+            function renderRecentSections() {
+                if(page!=='Home')return;
+                const host=$('recentHome');if(!host)return;
+                host.replaceChildren();
+                for(const [title,key] of [['Recently added',RECENT_ADDED],['Recently viewed',RECENT_VIEWED]]) {
+                    const items=recentRows(key);if(!items.length)continue;
+                    v3Strip(title,items,host);
+                    if(key===RECENT_VIEWED){const heading=host.lastElementChild.querySelector('h3'),clear=node('button','Clear history','recent-clear');clear.type='button';clear.onclick=()=>{putStorage(RECENT_VIEWED,'[]');renderRecentSections();};heading.append(clear);}
+                }
+            }
+            function recordViewed(entry) {
+                const candidates=library().filter(r=>normalise(r[1])===normalise(entry.title));
+                const match=candidates.find(r=>collectionKey(r)===collectionKey(['',entry.title,'',entry.season]))|| (candidates.length===1?candidates[0]:candidates.find(isDone));
+                if(!match)return;
+                const key=collectionKey(match),old=readRecent(RECENT_VIEWED);if(old[0]===key)return;
+                putStorage(RECENT_VIEWED,JSON.stringify([key,...old.filter(k=>k!==key)].slice(0,recentLimit)));
+                // Refresh only history after details close, preserving the current trigger.
+                recentDirty=true;
+            }
+            let recentDirty=false;
             function v3Home(){
                 const a=library();v3Strip('Currently watching',homeFranchiseGroups(a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r))), $('extra'));
                 v3Strip('Highest rated',homeFranchiseGroups(a.filter(r=>score(r[5])!==null)).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));
                 const host=node('div','','upcoming-home'),items=upcomingEntries(a);$('extra').append(host);renderUpcoming(host,items);
+                const recent=node('div');recent.id='recentHome';$('extra').append(recent);renderRecentSections();
                 const refresh=()=>{if(host.isConnected&&page==='Home')refreshUpcoming(host,items);};
                 if('requestIdleCallback' in window)requestIdleCallback(refresh,{timeout:5000});else setTimeout(refresh,1500);
             }
@@ -3955,6 +4137,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 void resolveDetailPoster(opened.info,opened,version,opened.initialPosterURL);
                 renderRelatedEntries(opened,card,trigger);
                 renderIndividualReviews(opened);
+                renderFranchiseRating(opened);
+                recordViewed(opened);
                 warmSeasonArtwork(opened,version);
             };
 
@@ -4258,6 +4442,18 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const start=()=>{void work();void work();};
                 if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:800});else setTimeout(start,0);
             }
+            function renderFranchiseRating(entry) {
+                const host=$('franchiseRating');host.replaceChildren();host.hidden=true;
+                if(page!=='Home'||!entry.favouriteDetails)return;
+                const matches=entry.franchiseRows||library().filter(r=>franchiseKey(r[1])===franchiseKey(entry.title));
+                const rated=matches.map(r=>({title:r[1],season:r[3],value:score(r[5])})).filter(r=>r.value!==null);
+                if(rated.length<2)return;
+                const details=node('details','','v3-spoiler franchise-rating-breakdown');
+                const summary=node('summary','Rating breakdown · '+rated.length+' individual ratings');details.append(summary);
+                for(const r of rated){const row=node('div','','franchise-rating-row');row.append(node('span',r.title+(r.season?' · '+r.season:'')));const val=node('span','★ '+r.value,'review-rating');val.dataset.ratingBand=ratingBand(r.value);row.append(val);const track=node('div','','franchise-rating-track'),bar=node('span','','review-rating');bar.dataset.ratingBand=ratingBand(r.value);bar.style.width=(r.value*10)+'%';track.append(bar);details.append(row,track);}
+                details.append(node('small','Arithmetic mean of the rated collection entries; unrated entries excluded.'));
+                host.append(details);host.hidden=false;
+            }
             function renderIndividualReviews(entry) {
                 const host=$('individualReviews'),original=$('detailReview');host.replaceChildren();
                 const reviews=entry.individualReviews||[];
@@ -4355,8 +4551,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             render();
             window.scrollTo({top: 0, behavior: 'auto'});
             v3OpenLink();
-            load();
-            setInterval(load, SYNC_INTERVAL);
+            // Paint the local snapshot before starting the non-blocking sheet request.
+            if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(load,0));else setTimeout(load,0);
+            window.addEventListener('online',()=>load());
+            window.addEventListener('offline',()=>{$('status').textContent='◈ Offline · showing available collection';});
+            setInterval(()=>{if(navigator.onLine!==false)load();}, SYNC_INTERVAL);
         </script>
     
         <dialog id="mobileWarning" aria-labelledby="mobileWarningTitle" aria-describedby="mobileWarningText">
