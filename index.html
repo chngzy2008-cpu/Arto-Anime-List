@@ -1072,6 +1072,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             #relatedEntries {margin-top:12px;}
             #relatedEntryList {display:grid;gap:6px;}
             .related-entry {display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:#0e1722;color:#c1d7e6;border:1px solid #30475a;border-radius:7px;padding:8px;cursor:pointer;}
+            .watch-order-row {display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:8px;}
+            .watch-order-number {display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#203646;border:1px solid #365467;color:#8bd4e5;font-weight:700;}
             .related-entry img {width:42px;aspect-ratio:2/3;object-fit:cover;border-radius:4px;}
             .related-entry-text {flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere;}
             .related-entry-text small {color:#a8c5da;}
@@ -1189,7 +1191,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     <div id="detailGenres" hidden></div>
                     <div id="detailOverview">
                     <section class="detail-section">
-                        <h3>Synopsis</h3>
+                        <h3 id="detailSynopsisHeading">Synopsis</h3>
                         <p id="detailSynopsis" role="status" aria-live="polite"></p>
                         <div id="detailSynopsisOrigin" class="synopsis-origin" hidden></div>
                         <section id="detailFullSection" class="detail-section" hidden>
@@ -1204,7 +1206,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         <p id="detailReview"></p>
                         <div id="individualReviews" hidden></div>
                     </section>
-                    <section id="relatedEntries" class="detail-section" hidden><h3>Related entries</h3><div id="relatedEntryList"></div></section>
+                    <section id="relatedEntries" class="detail-section" hidden><h3>Franchise watch order</h3><div id="relatedEntryList"></div></section>
                     </div>
                 </div>
             </div>
@@ -2232,6 +2234,26 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // https://www.primevideo.com/detail/0TZ1D55TB7Z1BXMNJ105YAGT8O/
             // ===========================================================
             const instantSynopses = {
+                "Attack on Titan Season 2": "The Survey Corps confronts a new Titan threat within the walls, while troubling discoveries challenge everything its members understand about their enemies.",
+                "Attack on Titan Season 3": "Political turmoil forces the Survey Corps to confront the ruling government before undertaking a mission to reclaim lost territory and uncover the history of the walls.",
+                "Attack on Titan Season 4": "The conflict expands beyond the walls, introducing the people of Marley and competing visions of freedom as the consequences of past battles reshape the world.",
+                "Cyberpunk: Edgerunners Season 2": "A new standalone story returns to the violent world of Night City, where survival, ambition and redemption collide amid cybernetic technology.",
+                "MF Ghost Season 2": "Kanata continues competing in MFG as increasingly demanding courses and formidable rivals test his racing skills.",
+                "MF Ghost Season 3": "Kanata pursues his ambitions in the MFG championship, confronting new challenges on the track while his relationships and personal search continue.",
+                "Rising of Shield Hero Season 3": "Naofumi works to rebuild his territory and reunite the other Cardinal Heroes before the next major threat arrives.",
+                "Rising of Shield Hero Season 4": "Naofumi and his companions become involved in the affairs of Siltvelt and Q’ten Lo, where political tensions and Raphtalia’s heritage bring new challenges.",
+                "Hell's Paradise Season 2": "The surviving explorers continue searching for the elixir on the mysterious island, learning more about its inhabitants and the strange power that governs them.",
+                "Tokyo Ghoul Season 2": "Kaneki pursues a new path amid escalating conflict between ghouls and the investigators hunting them, putting his relationships and identity under strain.",
+                "Bungo Stray Dogs Season 2": "A glimpse into Dazai’s past precedes a struggle between the Armed Detective Agency, the Port Mafia and the powerful organisation known as the Guild.",
+                "Bungo Stray Dogs Season 3": "The agency and Port Mafia face renewed threats as their uneasy relationship is tested by a dangerous strategist and conflicts rooted in their past.",
+                "Bungo Stray Dogs Season 4": "The Armed Detective Agency becomes the target of a conspiracy that threatens its reputation and survival, forcing its members to contend with a powerful military unit.",
+                "Bungo Stray Dogs Season 5": "The agency races to counter an escalating international crisis while confronting the plans of the Decay of the Angel.",
+                "My Youth Romantic Comedy Is Wrong, as I Expected Season 2": "The Service Club’s relationships become increasingly strained as Hachiman, Yukino and Yui struggle to reconcile their methods of helping others with their own feelings.",
+                "My Youth Romantic Comedy Is Wrong, as I Expected Season 3": "As graduation approaches, the Service Club faces difficult decisions about its future and the genuine relationships its members hope to build.",
+                "Oshi no Ko Season 2": "Aqua joins a stage adaptation of Tokyo Blade, where the performers face creative disagreements, professional rivalries and the emotional demands of acting.",
+                "Oshi no Ko Season 3": "Aqua and Ruby continue navigating the entertainment industry as their ambitions and personal investigations place increasing pressure on their relationships.",
+                "The Dangers in my Heart Season 2": "Kyotaro and Anna grow closer through school events and everyday encounters, gradually learning to express their feelings more honestly.",
+                "Call of the Night Season 2": "Ko and Nazuna explore the complexities of vampirism and their relationship as new encounters bring Nazuna’s past and the dangers of the night into focus.",
                 "Oshi no Ko Season 4": "The fourth and final season continues the story of Aqua and Ruby Hoshino in the entertainment industry, as their personal ambitions and the consequences of their past converge.",
                 "Lycoris Recoil": "In a seemingly peaceful Japan, a secret organisation employs young female agents known as Lycoris to prevent crime. The cheerful and highly skilled Chisato Nishikigi partners with the serious Takina Inoue at Cafe LycoReco, where their contrasting personalities and dangerous assignments gradually bring them closer together.",
                 "My Youth Romantic Comedy Is Wrong, as I Expected": "Cynical high school student Hachiman Hikigaya is forced to join the Service Club, where he works alongside Yukino Yukinoshita and Yui Yuigahama to help fellow students. Their experiences challenge his views on friendship, romance and genuine human connection.",
@@ -2541,7 +2563,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (/\barc\b/i.test(title)) return [{label:'Parent release',data:base,note:'Release information, not an individual arc episode total.'}];
                     return [{label:season && season !== '-' && !/^-/.test(season) ? season : /^(tv|ona)$/i.test(base.format || '') ? 'Season 1' : 'Release information',data:known[1] || base,note:base.scope}];
                 }
-                return numbers.map(n=>({label:'Season '+n,data:maintainedFacts(resolveArtwork(title,'Season '+n),known[n] || instantCatalogueLookup.get(normalise(resolveArtwork(title,'Season '+n).key))) || null}));
+                return numbers.map(n=>{const label='Season '+n,info=resolveArtwork(title,label);return {label,data:maintainedFacts(info,known[n] || instantCatalogueLookup.get(normalise(info.key))) || null};});
             }
             function catalogueYear(data) {
                 const years = String(data.year || '').match(/\b\d{4}\b/g) || [];
@@ -2589,7 +2611,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
                 return '';
             }
-            function getInstantSynopsis(entry) {
+            function getInstantSynopsis(entry, exact = false) {
                 const title = normalise(entry.title);
                 const combined = normalise(entry.title + ' ' + (entry.season || ''));
                 if (/sword art online|^sao\b/.test(title)) {
@@ -2600,7 +2622,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         }
                     }
                 }
-                return instantSynopsisLookup.get(normalise(entry.info.key)) || instantSynopsisLookup.get(normalise(entry.title)) || '';
+                return instantSynopsisLookup.get(normalise(entry.info.key)) || (!exact ? instantSynopsisLookup.get(normalise(entry.title)) : '') || '';
             }
 
             // ===========================================================
@@ -2776,6 +2798,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function prepareDetailDescription(entry) {
                 ++detailVersion;
                 const local = getInstantSynopsis(entry);
+                $('detailSynopsisHeading').textContent = 'Synopsis';
                 $('detailFullSection').hidden = true;
                 $('detailFullSynopsis').textContent = '';
                 detailText('detailNotice', '');
@@ -4170,8 +4193,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 $('detailPosterFrame').dataset.artState='loading';
             }
             function selectSeasonArtwork(entry,block,button) {
-                if(currentDetail!==entry||button.getAttribute('aria-pressed')==='true')return;
+                if(currentDetail!==entry)return;
+                if(button.getAttribute('aria-pressed')==='true'&&$('detailSynopsisHeading').textContent==='Synopsis — '+block.label)return;
                 const info=seasonArtworkInfo(entry,block);
+                ++detailVersion;
+                const selectedSynopsis = getInstantSynopsis({...entry,title:block.artTitle||entry.title,season:block.artSeason||block.label,info},true);
+                $('detailSynopsisHeading').textContent='Synopsis — '+block.label;
+                $('detailSynopsis').textContent=selectedSynopsis || 'A season-specific synopsis has not been confirmed yet.';
                 for(const control of $('detailSeasonFacts').querySelectorAll('button.detail-season-fact'))control.setAttribute('aria-pressed',String(control===button));
                 const poster=$('detailPoster');
                 const previous=poster.hidden?'':validURL(poster.currentSrc||poster.src);
@@ -4252,34 +4280,69 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const tags=v88SeasonTags(season).map(normalise).sort();
                 return canonical+'|'+tags.join('|');
             }
-            function relatedCollectionRows(entry) {
-                const family=franchiseKey(entry.title), seen=new Set(), unique=[];
-                for(const r of library()) {
-                    if(franchiseKey(r[1])!==family)continue;
-                    const identity=relatedReleaseIdentity(r[1],r[3]);
-                    if(seen.has(identity))continue;
-                    seen.add(identity);unique.push(r);
+            // V9.7 — local release sequence; individual rows retain their own reviews and ratings.
+            const saoWatchOrder = lookup({
+                'Sword Art Online Aincrad Arc':1,'Sword Art Online Fairy Dance Arc':2,
+                'Sword Art Online Phantom Bullet Arc':3,'Sword Art Online Calibur Arc':4,
+                "Sword Art Online Mother's Rosario Arc":5,'Sword Art Online Ordinal Scale':6,
+                'Sword Art Online Project Alicization Arc':7,
+                'Sword Art Online Progressive: Aria of a Starless Night':8,
+                'Sword Art Online Progressive: Scherzo of Deep Night':9
+            });
+            function franchiseWatchRows(entry) {
+                const family=franchiseKey(entry.title),seen=new Set(),items=[];
+                const add=(title,season,source,block)=>{
+                    const identity=relatedReleaseIdentity(title,season);
+                    if(seen.has(identity))return;seen.add(identity);
+                    const arcOrder=saoWatchOrder.get(normalise(title));
+                    const number=Number(String(season||'').match(/Season\s+(\d+)/i)?.[1])||1;
+                    const optional=/progressive:/i.test(title);
+                    items.push({title,season,source,block,order:arcOrder??number,optional});
+                };
+                const familyRows=library().filter(r=>franchiseKey(r[1])===family);
+                for(const r of familyRows){
+                    const info=resolveArtwork(r[1],r[3],r[14]);
+                    const blocks=catalogueSeasonBlocks({title:r[1],season:r[3],info});
+                    if(saoWatchOrder.has(normalise(r[1]))||!blocks.length)add(r[1],r[3],r,null);
+                    else for(const block of blocks)add(r[1],block.label,r,block);
                 }
-                const own=relatedReleaseIdentity(entry.title,entry.season);
-                // A one-row favourite is only a different presentation of that same row.
-                // A consolidated multi-row franchise may still link to its individual releases.
-                if(entry.favouriteDetails&&unique.length<=1)return [];
-                if(!entry.season&&unique.length===1&&normalise(aliasLookup.get(normalise(unique[0][1]))||unique[0][1])===normalise(aliasLookup.get(normalise(entry.title))||entry.title))return [];
-                return unique.filter(r=>relatedReleaseIdentity(r[1],r[3])!==own);
+                if(!familyRows.length||family!=='sword art online'){
+                    for(const block of catalogueSeasonBlocks(entry))add(block.artTitle||entry.title,block.artSeason||block.label,null,block);
+                }
+                return items.sort((a,b)=>Number(a.optional)-Number(b.optional)||a.order-b.order);
             }
             function renderRelatedEntries(entry,card,trigger) {
                 const host=$('relatedEntryList');host.replaceChildren();
-                const matches=relatedCollectionRows(entry);
-                $('relatedEntries').hidden=!matches.length;
-                for(const r of matches){
-                    const info=resolveArtwork(r[1],r[3],r[14]),button=node('button','','related-entry');button.type='button';
+                const matches=franchiseWatchRows(entry);
+                $('relatedEntries').hidden=matches.length<2;
+                if(matches.length<2)return;
+                let main=0,optional=0;
+                for(const item of matches){
+                    const {title,season,source:r,block}=item;
+                    const info=resolveArtwork(title,season,r?.[14]),button=node('button','','related-entry');button.type='button';
+                    const row=node('div','','watch-order-row');
+                    const marker=node('span',item.optional?'A'+(++optional):String(++main),'watch-order-number');
+                    if(item.optional)marker.title='Alternative retelling';
+                    row.append(marker);
                     const url=info.custom||info.direct||cached(info.key);
                     if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();button.append(img);}
-                    const text=node('span','','related-entry-text');text.append(node('strong',r[1]),node('small',[r[3],r[4]].filter(Boolean).join(' · ')));button.append(text);
-                    const value=score(r[5]);if(value!==null){const rating=node('span','★ '+r[5],'review-rating');rating.dataset.ratingBand=ratingBand(value);button.append(rating);}
+                    const text=node('span','','related-entry-text');
+                    text.append(node('strong',title),node('small',[season,item.optional?'Alternative retelling':r?.[4]].filter(Boolean).join(' · ')));button.append(text);
+                    // A grouped rating belongs to the entry, not independently to each season.
+                    const value=r?score(r[5]):null;
+                    if(value!==null){const rating=node('span','★ '+r[5],'review-rating');rating.dataset.ratingBand=ratingBand(value);if(block&&catalogueSeasonBlocks({title:r[1],season:r[3],info:resolveArtwork(r[1],r[3],r[14])}).length>1)rating.title='Rating for the combined collection entry';button.append(rating);}
                     button.append(node('span','›'));
-                    button.onclick=()=>openAnimeDetails({title:r[1],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],season:r[3],parts:[r[2],r[3],r[4]],info},card,trigger);
-                    host.append(button);
+                    button.onclick=()=>{
+                        if(block&&currentDetail===entry){
+                            const controls=[...$('detailSeasonFacts').querySelectorAll('button.detail-season-fact')];
+                            const blocks=catalogueSeasonBlocks(entry);
+                            const index=blocks.findIndex(b=>b.label===block.label&&seasonArtworkIdentity(entry,b)===normalise(info.key));
+                            if(index>=0&&controls[index]){selectSeasonArtwork(entry,blocks[index],controls[index]);$('detailSeasonFacts').scrollIntoView({block:'nearest'});return;}
+                        }
+                        if(r)openAnimeDetails({title:r[1],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],season:r[3],parts:[r[2],r[3],r[4]],info},card,trigger);
+                        else if(block)openAnimeDetails({...entry,season,info,favouriteDetails:null},card,trigger);
+                    };
+                    row.append(button);host.append(row);
                 }
             }
 
