@@ -526,8 +526,6 @@
             .hero-info h2 { font-size: clamp(26px, 4.5vw, 48px); letter-spacing: -1.2px; line-height: 1.08; margin: 8px 0 12px; overflow-wrap: anywhere; }
             .hero-info p { max-width: 72ch; font-size: 14px; margin: 10px 0; color: #d8e8f4; }
             .hero-info .rating { font-weight: 700; }
-            .primary-button { background: #72e8f7; color: #092131; border-color: #72e8f7; font-weight: 750; margin-top: 10px; }
-            .primary-button:hover { background: #a0f3ff; color: #092131; }
             .section-title { font-size: 19px; margin: 0 0 13px; font-weight: 650; }
             .dashboard { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
             .dash-panel { border: 1px solid var(--edge); border-radius: 13px; background: #102538c9; padding: 19px; min-width: 0; }
@@ -567,7 +565,6 @@
                 .hero-panel { grid-template-columns: minmax(0, 100px) minmax(0,1fr); gap: 13px; padding: 14px; align-items: start; }
                 .hero-info h2 { font-size: 24px; }
                 .hero-info p { font-size: 12px; }
-                .hero-panel .primary-button { font-size: 12px; padding: 8px; }
                 .controls { padding: 9px; }
                 .controls input { min-width: 100%; }
                 .page-top { margin-top: 17px; }
@@ -691,7 +688,8 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 
 /* Directional carousel: artwork and text travel together. */
 #hero .hero-stage { position:relative; display:grid; overflow:hidden; isolation:isolate; border:1px solid #35566b; border-radius:18px; background:#102638; }
-#hero .hero-stage > .hero-panel { grid-area:1 / 1; min-width:0; border:0; border-radius:0; animation:none; }
+#hero .hero-stage > .hero-panel { grid-area:1 / 1; min-width:0; border:0; border-radius:0; animation:none; cursor:pointer; }
+#hero .hero-stage > .hero-panel:focus-visible {outline:2px solid #75d9ed;outline-offset:-4px;}
 #hero .hero-stage .hero-info { animation:none; }
 @media(prefers-reduced-motion:no-preference){#hero .hero-stage.page-enter{animation:page-enter .22s ease-out;}}
 #hero .hero-stage .hero-carousel-controls { z-index:3; }
@@ -1059,6 +1057,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             #animeDialog #detailPoster[hidden] {display:none;}
             #detailPosterFrame[data-art-state="loading"]::after {content:'Loading poster…';}
             #detailPosterFrame[data-art-state="unavailable"]::after {content:'Artwork unavailable';}
+            #detailPosterFrame[data-art-state="fallback"]::after {content:'Season artwork unavailable';position:absolute;bottom:0;left:0;right:0;padding:6px;background:#0b121be8;color:#a8c5da;text-align:center;font-size:10px;}
             #detailPosterFrame[data-art-state="loading"]::after,#detailPosterFrame[data-art-state="unavailable"]::after {position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:6px;font-size:11px;color:#a8c5da;}
             #detailCinema[data-art-state="loading"] .artwork-state {display:grid;position:absolute;inset:0;place-content:center;font-size:12px;color:#a8c5da;}
             #detailCinema .artwork-state {display:none;}
@@ -1283,6 +1282,28 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             const ANI = path => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/' + path;
 
             const directPosters = {
+                // V9.6.2 — exact AniList sequel covers, captured in the development-time metadata snapshot.
+                "Cyberpunk: Edgerunners Season 2": ANI('large/bx195539-4LdfmKIHzuxr.png'),
+                "Rising of Shield Hero Season 3": ANI('large/bx111322-2jQMDQva4YD7.png'),
+                "Rising of Shield Hero Season 4": ANI('large/bx173780-O7v1YfXg61JT.png'),
+                "Rising of Shield Hero Season 5": ANI('large/bx199185-1svTWhAN0Orh.jpg'),
+                "Hell's Paradise Season 2": ANI('large/bx166613-uHB8q3D4qbon.jpg'),
+                "Tokyo Ghoul Season 2": ANI('large/bx20850-glDf9EMKeCwe.jpg'),
+                "Bungo Stray Dogs Season 2": ANI('large/bx21679-9MKdz1A7YLV7.jpg'),
+                "Bungo Stray Dogs Season 3": ANI('large/bx103223-bfdnnKWxE4YE.jpg'),
+                "Bungo Stray Dogs Season 4": ANI('large/bx141249-8tjavEDHmLoT.jpg'),
+                "Bungo Stray Dogs Season 5": ANI('large/bx163263-uz881pFAyi7P.jpg'),
+                "My Youth Romantic Comedy Is Wrong, as I Expected Season 2": ANI('large/bx20698-YZIYor2zW3Ta.png'),
+                "My Youth Romantic Comedy Is Wrong, as I Expected Season 3": ANI('large/bx108489-yGmYCE6dhFta.png'),
+                "MF Ghost Season 2": ANI('large/bx171642-Tj5KCJPILuUN.jpg'),
+                "MF Ghost Season 3": ANI('large/bx185753-fKim5yXjaE9I.png'),
+                "Oshi no Ko Season 3": ANI('large/bx182587-fsU8LOjmd7oj.jpg'),
+                "Call of the Night Season 2": ANI('large/bx175914-VsbL90WzuqoM.jpg'),
+                "Attack on Titan Season 2": ANI('large/bx20958-HuFJyr54Mmir.jpg'),
+                "Attack on Titan Season 3": ANI('large/bx99147-AiPDD8cwlCfi.jpg'),
+                "Attack on Titan Season 4": ANI('large/bx110277-sKUNXAsWMNFw.jpg'),
+                "Oshi no Ko Season 2": ANI('large/bx166531-dAL5MsqDHUkj.jpg'),
+                "The Dangers in my Heart Season 2": ANI('large/bx166216-vCMkF4e3x5FB.jpg'),
                 // SAO arc-specific promotional artwork (direct URL exceptions).
                 'Sword Art Online Aincrad Arc': 'https://www.swordart-onlineusa.com/aincrad/assets/img/top/bg.jpg',
                 'Sword Art Online Fairy Dance Arc': 'https://www.swordart-onlineusa.com/fairy_dance/assets/img/top/bg.jpg',
@@ -1521,7 +1542,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     key,
                     query: searchLookup.get(normalise(key)) || key,
                     custom,
-                    direct: (aliasLookup.has(normalise(raw)) && directLookup.get(normalise(raw))) || directLookup.get(normalise(key)) || maintainedPoster(key) || '',
+                    direct: (aliasLookup.has(normalise(raw)) && (franchiseKey(raw)==='sword art online'||!seasonNo||Number(seasonNo[1])===1) && directLookup.get(normalise(raw))) || directLookup.get(normalise(key)) || maintainedPoster(key) || '',
                     parentDirect: directLookup.get(normalise(key)) || ''
                 };
             }
@@ -1612,6 +1633,22 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             };
             const detailMalLookup = lookup(detailMalIds);
             const detailAniIds = {
+                // V9.6.2 — exact sequel records, not guessed title searches.
+                'Cyberpunk: Edgerunners Season 2': 195539,
+                'Rising of Shield Hero Season 3': 111322,
+                'Rising of Shield Hero Season 4': 173780,
+                "Hell's Paradise Season 2": 166613,
+                'Tokyo Ghoul Season 2': 20850,
+                'Bungo Stray Dogs Season 2': 21679,
+                'Bungo Stray Dogs Season 3': 103223,
+                'Bungo Stray Dogs Season 4': 141249,
+                'Bungo Stray Dogs Season 5': 163263,
+                'My Youth Romantic Comedy Is Wrong, as I Expected Season 2': 20698,
+                'My Youth Romantic Comedy Is Wrong, as I Expected Season 3': 108489,
+                'MF Ghost Season 2': 171642,
+                'MF Ghost Season 3': 185753,
+                'Oshi no Ko Season 3': 182587,
+                'Call of the Night Season 2': 175914,
                 'Attack on Titan Season 2': 20958,
                 'Attack on Titan Season 3': 99147,
                 'Attack on Titan Season 4': 110277,
@@ -2018,7 +2055,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (r[8]) add(r[8], '', r[15]);
                 }
                 for (const r of a.filter(r => !isDone(r))) add(r[1], r[3], r[14]);
-                for (const url of directBannerLookup.values()) urls.add(url);
+                for (const url of directBannerLookup.values()) if(url)urls.add(url);
                 for (const url of promotionalBannerLookup.values()) urls.add(url);
                 return urls;
             }
@@ -2990,7 +3027,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
 
             let heroProgress = null, heroCleanup = null, heroIndex = 0;
-            const heroBanners = new Map(), heroReady = new Map(), heroImages = new Map(), bannerMisses = new Map(), heroImageSizes = new Map();
+            const heroReady = new Map(), heroImages = new Map(), heroImageSizes = new Map();
             const decodingArtwork = new Map(), decodedArtwork = new Map();
             const DECODED_ARTWORK_LIMIT = 32;
             function rememberDecodedArtwork(url,img) {
@@ -3046,37 +3083,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function stopHero() {
                 if (heroProgress) { heroProgress.cancel(); heroProgress = null; }
                 if (heroCleanup) { heroCleanup(); heroCleanup = null; }
-            }
-            function heroBanner(info) {
-                const aniId = detailAniLookup.get(normalise(info.key));
-                const source = aniId ? {provider:'anilist',id:aniId} : info.heroMalId ? {provider:'jikan',id:info.heroMalId} : detailRecord(info);
-                const key = source.id ? source.provider + ':' + source.id : 'title:' + normalise(info.key);
-                const storageKey = 'arto-hero-banner-v1:' + key;
-                if (heroBanners.has(key)) return heroBanners.get(key);
-                if ((bannerMisses.get(key)||0)>Date.now()) return Promise.resolve('');
-                const job = (async () => {
-                    const saved = validURL(getStorage(storageKey));
-                    if (saved) {
-                        if (await preloadLandscapeBanner(saved)) return saved;
-                        try { localStorage.removeItem(storageKey); } catch {}
-                    }
-                    const field = source.provider === 'anilist' ? 'id' : 'idMal';
-                    const query = source.id ? `query($id:Int!){Media(${field}:$id,type:ANIME){bannerImage}}` : 'query($title:String!){Media(search:$title,type:ANIME){bannerImage title{english romaji} synonyms}}';
-                    const variables = source.id ? {id:source.id} : {title:info.query || info.key};
-                    const d = await requestJSON('anilist','https://graphql.anilist.co',{
-                        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-                        body:JSON.stringify({query,variables})
-                    });
-                    const media = d?.data?.Media;
-                    if (!source.id && ![media?.title?.english,media?.title?.romaji,...(media?.synonyms||[])].some(t=>t && [info.key,info.query].some(k=>normalise(t)===normalise(k)))) return '';
-                    const url = validURL(media?.bannerImage);
-                    if (!url || !await preloadLandscapeBanner(url)) return '';
-                    putStorage(storageKey,url);
-                    return url;
-                })().catch(()=> '');
-                heroBanners.set(key,job);
-                job.then(url=>{if(!url){heroBanners.delete(key);bannerMisses.set(key,Date.now()+300000);}});
-                return job;
             }
             function renderHero() {
                 stopHero();
@@ -3137,9 +3143,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     panel.querySelector('.hero-info')?.remove();
                     const details=node('div','','hero-info'), synopsis=node('p',getInstantSynopsis(entry)||'Synopsis unavailable.');
                     details.append(node('h2',title),synopsis);
-                    const trigger=node('button','Explore anime ↗','primary-button'); trigger.type='button'; trigger.setAttribute('aria-haspopup','dialog');
-                    trigger.onclick=()=>openAnimeDetails(entry,panel,trigger);
-                    details.append(trigger);panel.append(details);position.textContent=(heroIndex+1)+' / '+favourites.length;
+                    // The slide itself opens details; carousel arrows remain independent siblings.
+                    panel.tabIndex=0;panel.setAttribute('role','button');panel.setAttribute('aria-haspopup','dialog');
+                    panel.setAttribute('aria-label','View details for '+title);
+                    const openFeatured=()=>{if(activePanel===panel&&!moving)openAnimeDetails(entry,panel,panel);};
+                    panel.onclick=openFeatured;
+                    panel.onkeydown=e=>{if(e.target===panel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openFeatured();}};
+                    panel.append(details);position.textContent=(heroIndex+1)+' / '+favourites.length;
                     if(favourites.length>1){const track=node('div','','hero-progress-track');track.setAttribute('aria-hidden','true');track.append(node('div','','hero-progress-fill'));panel.append(track);}
                     stage.append(panel);
                     if(outgoing) {
@@ -3715,6 +3725,118 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // Only confirmed URL references belong here; no guessed paths.
             // ===========================================================
             const directBanners = {
+                // V9.6.2 — local landscape URL catalogue. null = no dedicated AniList banner in snapshot.
+                "My Youth Romantic Comedy Is Wrong, as I Expected": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/14813-urImBxyWJUEw.jpg",
+                "Oshi no Ko": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/150672-ISwoA0eS722H.jpg",
+                "Cyberpunk: Edgerunners": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/120377-c15oLS8CA31s.jpg",
+                "Sword Art Online II": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20594-BZOLwqidcS1G.jpg",
+                "Sword Art Online Movie: Ordinal Scale": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21403-3CvHjmnIays3.jpg",
+                "Sword Art Online: Alicization": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/100182-8iGTeJ2kYRDt.jpg",
+                "Sword Art Online Progressive: Aria of a Starless Night": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/124140-rkA3sbYSFSo9.jpg",
+                "Sword Art Online Progressive: Scherzo of Deep Night": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/140999-5HOS2XYm1mVK.jpg",
+                "Sword Art Online: Alicization - War of Underworld": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/108759-HGsEWBcisLmO.jpg",
+                "Sword Art Online: Alicization - War of Underworld Part 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/114308-VuYDoBJMbU1i.jpg",
+                "Blue Box": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/170942-v2GO5YNO0Q5I.jpg",
+                "Violet Evergarden": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21827-ROucgYiiiSpR.jpg",
+                "MF Ghost": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/143327-9oKdfizmBzC7.jpg",
+                "Your Lie In April": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20665-j4kSsfhfkM24.jpg",
+                "Suzume": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/142770-YgESt2HJXlNg.jpg",
+                "Rising of Shield Hero": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/99263-IwkmdCTsDY1t.jpg",
+                "Rising of Shield Hero Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/111321-nnetF1qONAcE.jpg",
+                "Alya Sometimes Hides Her Feelings in Russian": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/162804-NwvD3Lya8IZp.jpg",
+                "The Dangers in my Heart": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/153152-rBoe4ue4EjzI.jpg",
+                "Call of the Night": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/141391-JErChZ8G3b49.jpg",
+                "Horimiya": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/124080-ARyLAHHgikRq.jpg",
+                "Your Name.": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-1ayMXgNlmByb.jpg",
+                "A Silent Voice": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20954-f30bHMXa5Qoe.jpg",
+                "Weathering With You": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/106286-3oKwiwjd7Wkm.jpg",
+                "I Want To Eat Your Pancreas": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/99750-KPFW2Jv03b2B.jpg",
+                "Josee, the Tiger and the Fish": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/113596-8r3fCSFgQHIY.jpg",
+                "The Fragrant Flower Blooms with Dignity": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/181444-SBhwJNPxjHrr.jpg",
+                "Love Unseen Beneath the Clear Night Sky": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/202269-u0PTTsiKwrVL.jpg",
+                "Oh Boy, Was I Wrong About Her": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/169583-wB0yHc7e8Kjk.jpg",
+                "I Made Friends with the Second Prettiest Girl in my Class": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/169580-RUdWWw0j74HH.jpg",
+                "The Tunnel to Summer, the Exit of Goodbyes": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/142769-WCECHopEFbE2.jpg",
+                "Chitose is in the Ramune Bottle": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/180082-EoMpR2lHsD73.jpg",
+                "Love, Chunibyo & Other Delusions": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/14741-7RMdUd7tVfSu.jpg",
+                "Spice and Wolf": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/145728-v6NGBJOQs8Kh.jpg",
+                "The Garden of Words": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16782.jpg",
+                "5 Centimeters per Second": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/1689.jpg",
+                "The Girl Who Leapt Through Time": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/2236-rY0fvv53JIOB.jpg",
+                "My Stepmom's Daughter Is My Ex": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/136934-ZMF9QrRuRbPT.jpg",
+                "Can a Boy-Girl Friendship Survive": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/153554-tB8pqiRhaKsy.jpg",
+                "The Case Study of Vanitas": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/131646-ewbYrSfyUyp6.jpg",
+                "I Want to Love You Till Your Dying Day": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/187260-HMkLPy3ZvzW1.jpg",
+                "Tomo-chan is a Girl!": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/151806-1AmWChFo1Ogh.jpg",
+                "Golden Time": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/17895.jpg",
+                "The Angel Next Door Spoils Me Rotten": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/143338-d0AqJzRUQCgk.jpg",
+                "Guilty Crown": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/10793-xmJErpujAeD7.jpg",
+                "Pseudo Harem": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/163623-A5g41LWbH3WT.jpg",
+                "Summoned to Another World for a Second Time": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/140754-GQlYYrXE3P6m.jpg",
+                "Our Dating Story: The Experienced You and The Inexperienced Me": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/154459-ZHa4a0AxexMy.jpg",
+                "Tsukigakirei": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/98202-JlZYSjYB8pux.jpg",
+                "Even a Replica Can Fall in Love": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/186744-9w7jadRZWwYR.jpg",
+                "Shikimori's Not Just a Cutie": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/127911-YRSP7vuUy801.jpg",
+                "Fruits Basket": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/105334-dPfrCyZ8GkOI.jpg",
+                "Kaiju No. 8": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/153288-JNsWuMPMAuJL.jpg",
+                "Frieren: Beyond Journey's End": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg",
+                "My Dress-Up Darling": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/132405-LnPQaqaksEpN.jpg",
+                "Fullmetal Alchemist: Brotherhood": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/5114-q0V5URebphSG.jpg",
+                "Made in Abyss": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/97986-C55UnbJKB7ZF.jpg",
+                "Parasyte: The Maxim": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20623-xb9PPf8rGOsG.jpg",
+                "Steins;Gate": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/n9253-JIhmKgBKsWUN.jpg",
+                "Erased": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21234-7lfSSPoMmwr2.jpg",
+                "Heavenly Delusion": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/155783-MXHfdquIBoHA.jpg",
+                "Hell's Paradise": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/128893-pAA7PjY8l7dy.jpg",
+                "Gachiakuta": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/178025-WvcXi1J2SGRa.jpg",
+                "Lord of Mysteries": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/137667-AhUoT3NFgbif.jpg",
+                "Akudama Drive": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/116566-XwsHAwTxbXmC.jpg",
+                "Tokyo Ghoul": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20605-RCJ7M71zLmrh.jpg",
+                "Ninja Kamui": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/151639-6tcLh08KSsmJ.jpg",
+                "Bungo Stray Dogs": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21311-oVJYXoU38Lm5.jpg",
+                "Kabaneri of the Iron Fortress": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21196-0aQqkn5XWmGo.jpg",
+                "To You in the Beyond": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/207327-IogsMAKdwdlz.jpg",
+                "Isshiki-san wa Koi wo Shiritai": null,
+                "KAIJU GIRL CARAMELISE": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/204466-cpbNGN9qHrGP.jpg",
+                "My Awkward Senpai": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/185575-ExBgoUlZEwEU.jpg",
+                "False Memories": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/141953-5o87aOKuZf8c.jpg",
+                "Cyberpunk: Edgerunners Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/195539-lO5SUdp4SOrq.jpg",
+                "Rising of Shield Hero Season 3": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/111322-wK2exU6iNeen.jpg",
+                "Rising of Shield Hero Season 4": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/173780-HImv1cYbvOlp.jpg",
+                "Hell's Paradise Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/166613-drS86exJlIjG.jpg",
+                "Tokyo Ghoul Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20850-YjtRXQkNl0xz.jpg",
+                "Bungo Stray Dogs Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21679-cOXDcrmMGXBy.jpg",
+                "Bungo Stray Dogs Season 3": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/103223-noS5nsDOI1Qu.jpg",
+                "Bungo Stray Dogs Season 4": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/141249-ssUG44UgGOMK.jpg",
+                "Bungo Stray Dogs Season 5": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/163263-h3BwSskB0qvB.jpg",
+                "My Youth Romantic Comedy Is Wrong, as I Expected Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20698-iw7Sh61XPXt3.jpg",
+                "My Youth Romantic Comedy Is Wrong, as I Expected Season 3": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/108489-z4DheppQdxo4.jpg",
+                "MF Ghost Season 2": null,
+                "MF Ghost Season 3": null,
+                "Oshi no Ko Season 3": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/182587-SLNmuinewbUF.jpg",
+                "Call of the Night Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/175914-K0Hw6bg3Tf5i.jpg",
+                "Attack on Titan Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/20958-Y7eQdz9VENBD.jpg",
+                "Attack on Titan Season 3": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/99147-HACsFVrynFf5.jpg",
+                "Attack on Titan Season 4": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/110277-iuGn6F5bK1U1.jpg",
+                "Oshi no Ko Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/166531-vUu7iDwUkC67.jpg",
+                "The Dangers in my Heart Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/166216-mmAL8hAH8Ttc.jpg",
+                "Oshi no Ko Season 4": null,
+                "Rising of Shield Hero Season 5": null,
+                "DemVAMPS": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/218039-Kg968e6UdIrx.jpg",
+                "Are You a Jirai Girl, Chihara-san?": null,
+                "Alya Sometimes Hides Her Feelings in Russian Season 2": null,
+                "Lycoris Recoil": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/143270-Ivjs2nVpARtS.jpg",
+                "The Ramparts of Ice": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/186497-naXtQFMHJaR1.jpg",
+                "The Ramparts of Ice Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/213805-DKKoBepaY2bj.jpg",
+                "The Dangers in my Heart Season 3": null,
+                "The Cold Sato-san is Only Sweet to Me": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/209502-TATgyznMxQOe.jpg",
+                "Witch on the Holy Night": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/143103-KwDRPfPl4OwL.jpg",
+                "Firefly Wedding": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/205909-hGeuFYrdhf9S.jpg",
+                "The Girl I Like Forgot Her Glasses": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/160188-przLdIsscRsD.jpg",
+                "Now That We Draw": null,
+                "You and I Are Polar Opposites": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/184951-Rx1mZZfKa9IU.jpg",
+                "The Guy She Was Interested In Wasn't a Guy At All": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/186822-Yc29pXPlbirt.jpg",
+                "Devil's Crest": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/203275-4qPKsW5SXLzC.jpg",
                 'Attack on Titan': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg',
                 'Sword Art Online': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/11757-TlEEV9weG4Ag.jpg',
                 'Blue Box Season 2': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/189123-aGJ7pIDUo2Xs.jpg'
@@ -3728,15 +3850,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 'DemVAMPS': 'https://img.4gamers.com.tw/news-image/54cfd4e0-5cbb-4470-a0a0-4e7f162813c1.jpg'
             };
             const directBannerLookup = lookup(directBanners), promotionalBannerLookup = lookup(promotionalBanners);
-            const originalHeroBanner86 = heroBanner;
             const v86BannerJobs = new Map();
             function localBannerURLs(info) {
                 const key=normalise(info.key);
                 if(key==='86: eighty-six')return [embedded86Banner];
                 const source=detailRecord(info), aniId=detailAniLookup.get(key);
                 const primaryKey=aniId?'anilist:'+aniId:source.id?source.provider+':'+source.id:'title:'+key;
-                return [...new Set([heroReady.get(key),directBannerLookup.get(key),promotionalBannerLookup.get(key),
-                    maintenanceRecord(info)?.bannerImage,source.id?getStorage('arto-hero-banner-v1:'+source.provider+':'+source.id):'',
+                return [...new Set([heroReady.get(key),promotionalBannerLookup.get(key),directBannerLookup.get(key),
+                    maintenanceRecord(info)?.bannerImage,key==='blue box season 2'?'https://s4.anilist.co/file/anilistcdn/media/anime/banner/189123-TSz1rlMLc0yX.jpg':'',source.id?getStorage('arto-hero-banner-v1:'+source.provider+':'+source.id):'',
                     getStorage('arto-hero-banner-v1:'+primaryKey)].map(validURL).filter(Boolean))];
             }
             function localPosterURLs(info,first='') {
@@ -3753,11 +3874,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         if(loaded) {heroReady.set(key,loaded);return loaded;}
                     }
                     heroReady.delete(key);
-                    // A missing landscape URL is the only reason to ask AniList.
+                    if(directBannerLookup.has(key)&&!directBannerLookup.get(key))return '';
+                    // A missing or failed landscape URL is the only reason to ask AniList.
                     // Existing poster fallback remains available while it resolves.
-                    const record=await maintainRelease(info);
+                    const record=maintenanceRecord(info)||await maintainRelease(info);
                     loaded=await preloadLandscapeBanner(record?.bannerImage,priority);
-                    if (!loaded && !record) loaded=await preloadLandscapeBanner(await originalHeroBanner86(info),priority);
                     if (loaded) heroReady.set(key, loaded);
                     return loaded;
                 })().catch(() => '');
@@ -3765,7 +3886,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 job.then(() => v86BannerJobs.delete(key));
                 return job;
             }
-            heroBanner = function(info) {return v86Banner(info);};
 
             const originalOpen86 = openAnimeDetails;
             let v86CinemaVersion = 0;
@@ -3969,7 +4089,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     let item=null; try {item=JSON.parse(getStorage(MAINTENANCE_STORE+key)||'null');} catch {}
                     maintenanceCache.set(key,item);
                 }
-                return maintenanceCache.get(key)?.data || null;
+                const data=maintenanceCache.get(key)?.data || null;
+                const id=detailAniLookup.get(key);
+                return id&&data&&Number(data.id)!==Number(id)?null:data;
             }
             function maintainedPoster(key) {
                 const url=validURL(maintenanceRecord({key})?.coverImage?.extraLarge || maintenanceRecord({key})?.coverImage?.large);
@@ -3985,9 +4107,16 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (live.status && !/finished/i.test(base?.status||'')) result.status=live.status;
                 return result;
             }
+            function storeMaintenanceRecord(info,data) {
+                const key=normalise(info.key),item={time:Date.now(),data};
+                maintenanceCache.set(key,item);putStorage(MAINTENANCE_STORE+key,JSON.stringify(item));warmURLList=null;
+                const identity=releaseIdentity(info);
+                if(identity&&data.status){const release={time:item.time,data:{status:data.status,startDate:data.startDate}};releaseMemory.set(identity,release);putStorage(RELEASE_STORE+identity,JSON.stringify(release));}
+                return data;
+            }
             async function maintainRelease(info) {
                 const key=normalise(info.key), cached=maintenanceRecord(info), saved=maintenanceCache.get(key);
-                if (saved && Date.now()-saved.time<MAINTENANCE_TTL) return cached;
+                if (cached && saved && Date.now()-saved.time<MAINTENANCE_TTL) return cached;
                 if (maintenanceJobs.has(key)) return maintenanceJobs.get(key);
                 if ((maintenanceFailures.get(key)||0)>Date.now()) return cached;
                 const source=detailRecord(info), exact=!!source.id;
@@ -3997,15 +4126,12 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const data=result?.data?.Media;
                     const valid=data && (exact?Number(data[field])===Number(source.id):[data.title?.english,data.title?.romaji,...(data.synonyms||[])].some(t=>t&&[info.key,info.query].some(k=>normalise(k)===normalise(t))));
                     if (!valid) {maintenanceFailures.set(key,Date.now()+3600000);return cached;}
-                    const item={time:Date.now(),data};maintenanceCache.set(key,item);putStorage(MAINTENANCE_STORE+key,JSON.stringify(item));warmURLList=null;
-                    const identity=releaseIdentity(info);
-                    if(identity && data.status){const release={time:item.time,data:{status:data.status,startDate:data.startDate}};releaseMemory.set(identity,release);putStorage(RELEASE_STORE+identity,JSON.stringify(release));}
-                    return data;
+                    return storeMaintenanceRecord(info,data);
                 }).catch(()=>{maintenanceFailures.set(key,Date.now()+300000);return cached;}).finally(()=>maintenanceJobs.delete(key));
                 maintenanceJobs.set(key,job);return job;
             }
-            // V9.6.1: no catalogue-wide API crawl. Only missing resources and
-            // the existing deferred upcoming-release refresh need remote data.
+            // V9.6.2: all known season URLs are predefined; no catalogue-wide API crawl.
+            // Missing or changed resources may still use the existing on-demand fallback.
             function franchiseKey(title) {
                 const raw=normalise(title), alias=normalise(aliasLookup.get(raw)||title);
                 if (/^sword art online(?:$|\s|:)/.test(alias)) return 'sword art online';
@@ -4047,12 +4173,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if(currentDetail!==entry||button.getAttribute('aria-pressed')==='true')return;
                 const info=seasonArtworkInfo(entry,block);
                 for(const control of $('detailSeasonFacts').querySelectorAll('button.detail-season-fact'))control.setAttribute('aria-pressed',String(control===button));
+                const poster=$('detailPoster');
+                const previous=poster.hidden?'':validURL(poster.currentSrc||poster.src);
                 resetDetailPoster((block.artTitle||entry.title)+' '+block.label+' cover');
-                const version=displayDetailBanner(info,entry,$('detailPoster'));
-                void resolveDetailPoster(info,entry,version);
+                const version=displayDetailBanner(info,entry,poster);
+                void resolveDetailPoster(info,entry,version,'',previous);
                 warmSeasonArtwork(entry,version);
             }
-            async function resolveDetailPoster(info,entry,version,first='') {
+            async function resolveDetailPoster(info,entry,version,first='',previous='') {
                 const poster=$('detailPoster'),frame=$('detailPosterFrame');
                 const active=()=>currentDetail===entry&&version===v86CinemaVersion&&$('animeDialog').open;
                 const show=async url=>{
@@ -4070,8 +4198,16 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
                 if(!active())return;
                 // Only a genuinely missing preset/cached image requires catalogue retrieval.
-                const data=await maintainRelease(info),url=validURL(data?.coverImage?.extraLarge||data?.coverImage?.large);
+                const data=maintenanceRecord(info)||await maintainRelease(info),url=validURL(data?.coverImage?.extraLarge||data?.coverImage?.large);
                 if(active()&&url.startsWith('https://s4.anilist.co/')&&await show(url))return;
+                if(!active())return;
+                // Keep the layout usable when season art is genuinely unavailable.
+                // Explicitly label the fallback so it cannot be mistaken for the selected release.
+                const fallback=previous||localPosterURLs(entry.info,entry.initialPosterURL)[0];
+                if(fallback&&await show(fallback)){
+                    frame.dataset.artState='fallback';poster.alt=entry.title+' — previous/series artwork';
+                    $('detailCinema')._bannerPosterListener?.();return;
+                }
                 if(active())frame.dataset.artState='unavailable';
             }
             function warmSeasonArtwork(entry,version) {
@@ -4108,9 +4244,32 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     item.append(summary,node('p',review.text));host.append(item);
                 }
             }
+            function relatedReleaseIdentity(title,season) {
+                const raw=normalise(title);
+                // Keep individual SAO arcs and movies distinct even if they share a parent poster.
+                const canonical=franchiseKey(title)==='sword art online'&&raw!=='sword art online'
+                    ? raw : normalise(aliasLookup.get(raw)||title);
+                const tags=v88SeasonTags(season).map(normalise).sort();
+                return canonical+'|'+tags.join('|');
+            }
+            function relatedCollectionRows(entry) {
+                const family=franchiseKey(entry.title), seen=new Set(), unique=[];
+                for(const r of library()) {
+                    if(franchiseKey(r[1])!==family)continue;
+                    const identity=relatedReleaseIdentity(r[1],r[3]);
+                    if(seen.has(identity))continue;
+                    seen.add(identity);unique.push(r);
+                }
+                const own=relatedReleaseIdentity(entry.title,entry.season);
+                // A one-row favourite is only a different presentation of that same row.
+                // A consolidated multi-row franchise may still link to its individual releases.
+                if(entry.favouriteDetails&&unique.length<=1)return [];
+                if(!entry.season&&unique.length===1&&normalise(aliasLookup.get(normalise(unique[0][1]))||unique[0][1])===normalise(aliasLookup.get(normalise(entry.title))||entry.title))return [];
+                return unique.filter(r=>relatedReleaseIdentity(r[1],r[3])!==own);
+            }
             function renderRelatedEntries(entry,card,trigger) {
                 const host=$('relatedEntryList');host.replaceChildren();
-                const matches=library().filter(r=>franchiseKey(r[1])===franchiseKey(entry.title)&& !(normalise(r[1])===normalise(entry.title)&&normalise(r[3])===normalise(entry.season)));
+                const matches=relatedCollectionRows(entry);
                 $('relatedEntries').hidden=!matches.length;
                 for(const r of matches){
                     const info=resolveArtwork(r[1],r[3],r[14]),button=node('button','','related-entry');button.type='button';
