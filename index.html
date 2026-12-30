@@ -342,9 +342,6 @@
                 padding: 24px;
             }
 
-            .detail-layout:has(.detail-cover[hidden]) {
-                grid-template-columns: 1fr;
-            }
 
             .detail-cover {
                 width: 100%;
@@ -881,7 +878,6 @@ body[data-view=list] #grid .watch-priority-meter {max-width:150px}
 .detail-cinema.has-banner::before {inset:0;filter:none;opacity:1;background-image:var(--cinema-banner);background-position:center 35%}
 .detail-cinema::after {content:'';position:absolute;inset:0;background:linear-gradient(0deg,#111d2b 0%,#111d2b22 65%,#080f1933);z-index:-1}
 #animeDialog .detail-layout {position:relative;margin-top:-75px;grid-template-columns:minmax(0,185px) minmax(0,1fr);gap:28px;padding:0 32px 32px;align-items:start}
-#animeDialog .detail-layout:has(.detail-cover[hidden]) {grid-template-columns:1fr}
 #animeDialog .detail-cover {border:0;border-radius:8px;box-shadow:0 10px 30px #0008;width:100%}
 #animeDialog #detailTitle {font-weight:500;font-size:clamp(24px,4vw,38px);letter-spacing:-.035em;margin:0 0 12px}
 #animeDialog #detailMeta {color:#b9c8d6}
@@ -1052,8 +1048,28 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             #detailSeasonFacts[hidden] {display:none;}
             .detail-season-fact {background:#0e1722;border:1px solid #30475a;border-radius:8px;padding:10px;color:#a8c5da;font-size:12px;line-height:1.6;}
             .detail-season-fact h3 {color:var(--accent,#75d9ed);font-size:14px;margin:0 0 4px;}
-            .season-art-button {margin-top:8px;padding:5px 8px;font-size:11px;background:#203646;border:1px solid #30475a;color:#75d9ed;border-radius:5px;cursor:pointer;}
-            .season-art-button[aria-pressed="true"] {border-color:#75d9ed;background:#304f60;}
+            button.detail-season-fact {display:block;width:100%;text-align:left;font:inherit;font-size:12px;line-height:1.6;cursor:pointer;min-width:0;}
+            button.detail-season-fact:hover,button.detail-season-fact:focus-visible {border-color:#75d9ed;}
+            button.detail-season-fact[aria-pressed="true"] {border-color:#75d9ed;background:#1a2b3b;}
+            button.detail-season-fact .season-fact-heading {display:block;color:var(--accent,#75d9ed);font-size:14px;font-weight:650;margin:0 0 4px;}
+            button.detail-season-fact .season-fact-line {display:block;}
+            button.detail-season-fact[aria-pressed="true"] .season-fact-heading::after {content:'✓';float:right;color:#75d9ed;}
+            #detailPosterFrame {position:relative;width:100%;aspect-ratio:2/3;min-width:0;overflow:hidden;border-radius:8px;background:#192d3d;}
+            #animeDialog #detailPoster {width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;border:0;box-shadow:none;}
+            #animeDialog #detailPoster[hidden] {display:none;}
+            #detailPosterFrame[data-art-state="loading"]::after {content:'Loading poster…';}
+            #detailPosterFrame[data-art-state="unavailable"]::after {content:'Artwork unavailable';}
+            #detailPosterFrame[data-art-state="loading"]::after,#detailPosterFrame[data-art-state="unavailable"]::after {position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:6px;font-size:11px;color:#a8c5da;}
+            #detailCinema[data-art-state="loading"] .artwork-state {display:grid;position:absolute;inset:0;place-content:center;font-size:12px;color:#a8c5da;}
+            #detailCinema .artwork-state {display:none;}
+            #detailCinema[data-art-state="unavailable"] .artwork-state {display:grid;position:absolute;inset:0;place-content:center;font-size:12px;color:#a8c5da;}
+            #detailRating[data-rating-band],.review-rating[data-rating-band] {color:var(--review-rating-ink);}
+            [data-rating-band=perfect] {--review-rating-ink:#F3CF82;}
+            [data-rating-band=outstanding] {--review-rating-ink:#86C8AE;}
+            [data-rating-band=excellent] {--review-rating-ink:#75D9ED;}
+            [data-rating-band=good] {--review-rating-ink:#93B6E5;}
+            [data-rating-band=average] {--review-rating-ink:#B4C6D6;}
+            [data-rating-band=low] {--review-rating-ink:#FF8CA5;}
             #relatedEntries {margin-top:12px;}
             #relatedEntryList {display:grid;gap:6px;}
             .related-entry {display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:#0e1722;color:#c1d7e6;border:1px solid #30475a;border-radius:7px;padding:8px;cursor:pointer;}
@@ -1061,8 +1077,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .related-entry-text {flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere;}
             .related-entry-text small {color:#a8c5da;}
             .individual-review {margin-top:8px;padding:8px;border:1px solid #30475a;border-radius:6px;}
-            .individual-review p {white-space:pre-line;}
-            #individualReviews[hidden],#relatedEntries[hidden],#v3detailspoiler[hidden] {display:none;}
+            .individual-review p,#detailReview {white-space:pre-line;}
+            .individual-review summary {display:flex;align-items:center;gap:8px;list-style:none;}
+            .individual-review summary::-webkit-details-marker {display:none;}
+            .individual-review summary::before {content:'▸';flex:none;}
+            .individual-review[open] summary::before {content:'▾';}
+            .individual-review-title {flex:1;min-width:0;overflow-wrap:anywhere;}
+            .review-rating {margin-left:auto;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;}
+            #individualReviews[hidden],#relatedEntries[hidden],#detailReview[hidden] {display:none;}
 
             /* V9.4 — catalogue and statistics presentation */
             .meta-chip.release-upcoming {background:#2D243D;color:#B9A4F1;border:1px solid #594674;}
@@ -1152,9 +1174,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 </div>
                 <button type="button" id="closeDetails" autofocus aria-label="Close anime details">✕ Close</button>
             </div>
-            <div class="detail-cinema" id="detailCinema" aria-hidden="true"></div>
+            <div class="detail-cinema" id="detailCinema"><span class="artwork-state" role="status"></span></div>
             <div class="detail-layout">
-                <img class="detail-cover" id="detailPoster" alt="" hidden>
+                <div id="detailPosterFrame" data-art-state="loading"><img class="detail-cover" id="detailPoster" alt="" hidden></div>
                 <div class="detail-info">
                     <h2 id="detailTitle"></h2>
                     <div id="detailMeta" hidden></div>
@@ -1180,7 +1202,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     </section>
                     <section id="detailReviewSection" class="detail-section" hidden>
                         <h3 id="detailReviewHeading">Arto's review</h3>
-                        <details id="v3detailspoiler" class="v3-spoiler"><summary>Reveal review</summary><p id="detailReview"></p></details>
+                        <p id="detailReview"></p>
                         <div id="individualReviews" hidden></div>
                     </section>
                     <section id="relatedEntries" class="detail-section" hidden><h3>Related entries</h3><div id="relatedEntryList"></div></section>
@@ -1976,9 +1998,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function knownPosterURLs() {
                 const urls = new Set();
                 const add = (title, season = '', override = '') => {
-                    const info = resolveArtwork(title, season, override);
-                    const url = info.custom || info.direct || cached(info.key);
-                    if (url) urls.add(url);
+                    const info=resolveArtwork(title,season,override);
+                    const addInfo=release=>{
+                        const poster=localPosterURLs(release)[0],banner=localBannerURLs(release)[0];
+                        if(poster)urls.add(poster);
+                        if(banner)urls.add(banner);
+                    };
+                    addInfo(info);
+                    for(const block of catalogueSeasonBlocks({title,season,info})) addInfo(seasonArtworkInfo({title,season,info},block));
                 };
 
                 // Favourites, completed list and friends first, then watchlist.
@@ -1992,6 +2019,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
                 for (const r of a.filter(r => !isDone(r))) add(r[1], r[3], r[14]);
                 for (const url of directBannerLookup.values()) urls.add(url);
+                for (const url of promotionalBannerLookup.values()) urls.add(url);
                 return urls;
             }
 
@@ -2017,19 +2045,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (warmInFlight.size >= WARM_CONCURRENCY) break;
                     if (warmedURLs.has(url) || warmAttempted.has(url) || (failedImageURLs.get(url)||0)>Date.now()) continue;
                     warmAttempted.add(url);
-                    const img = new Image();
-                    img.fetchPriority = 'low';
-                    img.decoding = 'async';
-                    img.referrerPolicy = 'no-referrer';
-                    warmInFlight.set(url, img);
-                    const done = success => {
-                        if (success) warmedURLs.add(url);
-                        warmInFlight.delete(url);
-                        scheduleWarmup();
-                    };
-                    img.onload = () => done(true);
-                    img.onerror = () => done(false);
-                    img.src = url;
+                    const job=preloadHeroImage(url,'low');warmInFlight.set(url,job);
+                    job.then(result=>{if(result)warmedURLs.add(url);}).finally(()=>{warmInFlight.delete(url);scheduleWarmup();});
                 }
             }
 
@@ -2505,17 +2522,19 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 host.replaceChildren();
                 for (const block of blocks) {
                     const {label,data,note}=block;
-                    const panel = node('section','','detail-season-fact');
-                    panel.append(node('h3',label));
+                    const selectable = blocks.length > 1;
+                    const panel = node(selectable ? 'button' : 'section','','detail-season-fact');
+                    if (selectable) {
+                        panel.type='button';
+                        panel.setAttribute('aria-label','Show '+label+' artwork');
+                        panel.setAttribute('aria-pressed',String(seasonArtworkIdentity(entry,block)===normalise(entry.info.key) && !host.querySelector('[aria-pressed="true"]')));
+                        panel.onclick=()=>selectSeasonArtwork(entry,block,panel);
+                    }
+                    panel.append(node(selectable?'span':'h3',label,selectable?'season-fact-heading':''));
                     if (data) {
                         const release = [data.format,catalogueYear(data),data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
-                        for (const line of [release,data.status,data.studios?.join(', '),note || data.scope]) if (line) panel.append(node('div',line));
-                    } else panel.append(node('div','Catalogue information not yet confirmed.'));
-                    if (blocks.length>1) {
-                        const select=node('button','Show artwork','season-art-button'); select.type='button';
-                        select.setAttribute('aria-label','Show artwork for '+label); select.setAttribute('aria-pressed','false');
-                        select.onclick=()=>selectSeasonArtwork(entry,block,select); panel.append(select);
-                    }
+                        for (const line of [release,data.status,data.studios?.join(', '),note || data.scope]) if (line) panel.append(node(selectable?'span':'div',line,selectable?'season-fact-line':''));
+                    } else panel.append(node(selectable?'span':'div','Catalogue information not yet confirmed.',selectable?'season-fact-line':''));
                     host.append(panel);
                 }
                 host.hidden = !blocks.length;
@@ -2544,7 +2563,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         }
                     }
                 }
-                return instantSynopsisLookup.get(normalise(entry.info.key)) || '';
+                return instantSynopsisLookup.get(normalise(entry.info.key)) || instantSynopsisLookup.get(normalise(entry.title)) || '';
             }
 
             // ===========================================================
@@ -2752,6 +2771,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 $('detailTitle').textContent = entry.title;
                 detailText('detailMeta', entry.meta);
                 detailText('detailRating', entry.rate ? "Arto's rating · " + entry.rate : '');
+                const personalScore=score(String(entry.rate||'').replace(/^★\s*/,''));
+                if(personalScore!==null) $('detailRating').dataset.ratingBand=ratingBand(personalScore);
+                else delete $('detailRating').dataset.ratingBand;
                 $('detailSeasonFacts').replaceChildren();
                 $('detailSeasonFacts').hidden = true;
                 detailText('detailRelease', '');
@@ -2764,7 +2786,6 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 $('detailReviewHeading').textContent = entry.recommendation ? 'Friend recommendation' : "Arto's review";
                 $('detailReview').textContent = entry.review || '';
                 $('detailReviewSection').hidden = !entry.review;
-                $('v3detailspoiler').open = false;
                 const poster = $('detailPoster');
                 const cardImage = card.querySelector('img');
                 const url = validURL(cardImage?.currentSrc || cardImage?.src)
@@ -2774,22 +2795,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 cinema.classList.remove('has-banner');
                 cinema.style.removeProperty('--cinema-banner');
 
-                poster.hidden = true;
-                poster.removeAttribute('src');
-                poster.alt = entry.title + ' cover';
-                poster.referrerPolicy = 'no-referrer';
-                poster.onerror = () => {
-                    const fallback = !entry.info.custom && entry.info.parentDirect;
-                    if (fallback && poster.getAttribute('src') !== fallback) {
-                        poster.src = fallback;
-                        return;
-                    }
-                    poster.hidden = true;
-                };
-                if (url) {
-                    poster.src = url;
-                    poster.hidden = false;
-                }
+                resetDetailPoster(entry.title+' cover');
+                // Reuse the displayed card URL, including existing custom artwork.
+                entry.initialPosterURL=url;
                 if (!dialog.open) dialog.showModal();
                 document.body.classList.add('details-open');
                 dialog.scrollTop = 0;
@@ -2983,22 +2991,34 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             let heroProgress = null, heroCleanup = null, heroIndex = 0;
             const heroBanners = new Map(), heroReady = new Map(), heroImages = new Map(), bannerMisses = new Map(), heroImageSizes = new Map();
+            const decodingArtwork = new Map(), decodedArtwork = new Map();
+            const DECODED_ARTWORK_LIMIT = 32;
+            function rememberDecodedArtwork(url,img) {
+                decodedArtwork.delete(url);decodedArtwork.set(url,img);
+                while(decodedArtwork.size>DECODED_ARTWORK_LIMIT) decodedArtwork.delete(decodedArtwork.keys().next().value);
+            }
             function preloadHeroImage(url, priority = 'auto') {
                 if (!url || (failedImageURLs.get(url)||0)>Date.now()) return Promise.resolve('');
+                if (decodedArtwork.has(url)) {const img=decodedArtwork.get(url);rememberDecodedArtwork(url,img);return Promise.resolve(url);}
+                if (priority==='high' && decodingArtwork.has(url)) decodingArtwork.get(url).fetchPriority='high';
                 if (!heroImages.has(url)) {
                     const job = new Promise(resolve => {
-                        const img = new Image(); img.fetchPriority = priority;
+                        const img = new Image(); img.fetchPriority = priority;img.decoding='async';
+                        decodingArtwork.set(url,img);
                         img.referrerPolicy = 'no-referrer';
                         let done = false;
                         const finish = result => {
                             if (done) return;
                             done = true; clearTimeout(timer); img.onload = img.onerror = null;
+                            decodingArtwork.delete(url);
                             if (!result) failedImageURLs.set(url, Date.now()+60000);
+                            else rememberDecodedArtwork(url,img);
                             resolve(result);
                         };
                         const timer = setTimeout(() => finish(''), 12000);
-                        img.onload = () => {
+                        img.onload = async () => {
                             if (img.naturalWidth && img.naturalHeight) heroImageSizes.set(url, [img.naturalWidth, img.naturalHeight]);
+                            if (img.naturalWidth && img.naturalHeight && img.decode) {try {await img.decode();} catch {}}
                             finish(img.naturalWidth && img.naturalHeight ? url : '');
                         };
                         img.onerror = () => finish(''); img.src = url;
@@ -3422,7 +3442,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     $('extra').textContent = 'Loading anime list…';
                     return;
                 }
-                scheduleMetadataMaintenance();
+
                 if (v3Render()) return;
                 if (page === 'Home')
                     summary(a);
@@ -3710,31 +3730,34 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             const directBannerLookup = lookup(directBanners), promotionalBannerLookup = lookup(promotionalBanners);
             const originalHeroBanner86 = heroBanner;
             const v86BannerJobs = new Map();
+            function localBannerURLs(info) {
+                const key=normalise(info.key);
+                if(key==='86: eighty-six')return [embedded86Banner];
+                const source=detailRecord(info), aniId=detailAniLookup.get(key);
+                const primaryKey=aniId?'anilist:'+aniId:source.id?source.provider+':'+source.id:'title:'+key;
+                return [...new Set([heroReady.get(key),directBannerLookup.get(key),promotionalBannerLookup.get(key),
+                    maintenanceRecord(info)?.bannerImage,source.id?getStorage('arto-hero-banner-v1:'+source.provider+':'+source.id):'',
+                    getStorage('arto-hero-banner-v1:'+primaryKey)].map(validURL).filter(Boolean))];
+            }
+            function localPosterURLs(info,first='') {
+                return [...new Set([first,info.custom,info.direct,maintainedPoster(info.key),cached(info.key),info.parentDirect].map(validURL).filter(Boolean))];
+            }
             function v86Banner(info, priority = 'auto') {
                 const key = normalise(info.key);
                 if (key === '86: eighty-six') return preloadHeroImage(embedded86Banner, priority);
                 if (v86BannerJobs.has(key)) return v86BannerJobs.get(key);
                 const job = (async () => {
-                    const ready = heroReady.get(key);
-                    if (ready && await preloadLandscapeBanner(ready,priority)) return ready;
+                    let loaded='';
+                    for (const url of localBannerURLs(info)) {
+                        loaded=await preloadLandscapeBanner(url,priority);
+                        if(loaded) {heroReady.set(key,loaded);return loaded;}
+                    }
                     heroReady.delete(key);
-                    const direct = directBannerLookup.get(key);
-                    if (direct) {
-                        const loaded = await preloadLandscapeBanner(direct, priority);
-                        if (loaded) {heroReady.set(key, loaded);return loaded;}
-                    }
-                    let loaded = await preloadLandscapeBanner(promotionalBannerLookup.get(key), priority);
-                    if (!loaded) loaded = await preloadLandscapeBanner(maintenanceRecord(info)?.bannerImage,priority);
-                    if (!loaded) {
-                        const source = detailRecord(info);
-                        const saved = source.id ? validURL(getStorage('arto-hero-banner-v1:'+source.provider+':'+source.id)) : '';
-                        loaded = await preloadLandscapeBanner(saved,priority);
-                    }
-                    if (!loaded) {
-                        const record = await maintainRelease(info);
-                        loaded = await preloadLandscapeBanner(record?.bannerImage,priority);
-                    }
-                    if (!loaded) loaded = await preloadLandscapeBanner(await originalHeroBanner86(info),priority);
+                    // A missing landscape URL is the only reason to ask AniList.
+                    // Existing poster fallback remains available while it resolves.
+                    const record=await maintainRelease(info);
+                    loaded=await preloadLandscapeBanner(record?.bannerImage,priority);
+                    if (!loaded && !record) loaded=await preloadLandscapeBanner(await originalHeroBanner86(info),priority);
                     if (loaded) heroReady.set(key, loaded);
                     return loaded;
                 })().catch(() => '');
@@ -3747,37 +3770,47 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             const originalOpen86 = openAnimeDetails;
             let v86CinemaVersion = 0;
             function displayDetailBanner(info, entry, poster) {
-                const version = ++v86CinemaVersion, cinema = $('detailCinema');
-                if (cinema._bannerPosterListener) poster.removeEventListener('load',cinema._bannerPosterListener);
+                const version=++v86CinemaVersion,cinema=$('detailCinema');
+                if(cinema._bannerPosterListener)poster.removeEventListener('load',cinema._bannerPosterListener);
                 cinema.classList.remove('has-banner','v86-poster');
-                cinema.style.removeProperty('--cinema-banner');
-                cinema.style.removeProperty('--detail-image');
-                const active = () => version===v86CinemaVersion && currentDetail===entry && $('animeDialog').open;
-                const show = url => {
-                    if (!active() || !url) return;
+                cinema.style.removeProperty('--cinema-banner');cinema.style.removeProperty('--detail-image');
+                setBannerState('loading');
+                const active=()=>version===v86CinemaVersion&&currentDetail===entry&&$('animeDialog').open;
+                const show=url=>{
+                    if(!active()||!url)return;
                     cinema.style.setProperty('--cinema-banner','url('+JSON.stringify(url)+')');
-                    cinema.classList.remove('v86-poster'); cinema.classList.add('has-banner');
+                    cinema.classList.remove('v86-poster');cinema.classList.add('has-banner');setBannerState('ready');
                 };
-                const fallback = () => {
-                    if (!active() || cinema.classList.contains('has-banner') || poster.hidden || !poster.naturalWidth) return;
+                const fallback=()=>{
+                    if(!active()||cinema.classList.contains('has-banner')||poster.hidden||!poster.naturalWidth)return;
                     cinema.style.setProperty('--detail-image','url('+JSON.stringify(poster.currentSrc||poster.src)+')');
-                    cinema.classList.add('v86-poster');
+                    cinema.classList.add('v86-poster');setBannerState('ready');
                 };
-                cinema._bannerPosterListener=fallback; poster.addEventListener('load',fallback);
-                if (poster.complete) fallback();
-                const key=normalise(info.key), ready=key==='86: eighty-six'?embedded86Banner:heroReady.get(key);
-                if (ready) show(ready);
-                else v86Banner(info,'high').then(url=>{if(url)show(url);else fallback();});
+                cinema._bannerPosterListener=fallback;poster.addEventListener('load',fallback);
+                const key=normalise(info.key),ready=key==='86: eighty-six'?embedded86Banner:heroReady.get(key);
+                if(ready && (decodedArtwork.has(ready)||heroImageSizes.has(ready))) show(ready);
+                else {
+                    if(poster.complete)fallback();
+                    v86Banner(info,'high').then(url=>{
+                        if(!active())return;
+                        if(url)show(url);else {fallback();if(!cinema.classList.contains('v86-poster'))setBannerState('unavailable');}
+                    });
+                }
+                return version;
+            }
+            function setBannerState(state) {
+                const cinema=$('detailCinema');cinema.dataset.artState=state;
+                cinema.querySelector('.artwork-state').textContent=state==='loading'?'Loading banner…':state==='unavailable'?'Artwork unavailable':'';
             }
             openAnimeDetails = function(entry, card, trigger) {
                 ++v86CinemaVersion;
                 originalOpen86(entry,card,trigger);
                 const opened=currentDetail;
-                displayDetailBanner(opened.info,opened,$('detailPoster'));
+                const version=displayDetailBanner(opened.info,opened,$('detailPoster'));
+                void resolveDetailPoster(opened.info,opened,version,opened.initialPosterURL);
                 renderRelatedEntries(opened,card,trigger);
                 renderIndividualReviews(opened);
-                if (!$('detailPoster').getAttribute('src')) resolveDetailPoster(opened.info,opened,v86CinemaVersion);
-                scheduleMetadataMaintenance();
+                warmSeasonArtwork(opened,version);
             };
 
             // V8.7 — reuse rendered favourite cards; no additional artwork requests.
@@ -3964,42 +3997,15 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const data=result?.data?.Media;
                     const valid=data && (exact?Number(data[field])===Number(source.id):[data.title?.english,data.title?.romaji,...(data.synonyms||[])].some(t=>t&&[info.key,info.query].some(k=>normalise(k)===normalise(t))));
                     if (!valid) {maintenanceFailures.set(key,Date.now()+3600000);return cached;}
-                    const item={time:Date.now(),data};maintenanceCache.set(key,item);putStorage(MAINTENANCE_STORE+key,JSON.stringify(item));
+                    const item={time:Date.now(),data};maintenanceCache.set(key,item);putStorage(MAINTENANCE_STORE+key,JSON.stringify(item));warmURLList=null;
                     const identity=releaseIdentity(info);
                     if(identity && data.status){const release={time:item.time,data:{status:data.status,startDate:data.startDate}};releaseMemory.set(identity,release);putStorage(RELEASE_STORE+identity,JSON.stringify(release));}
                     return data;
                 }).catch(()=>{maintenanceFailures.set(key,Date.now()+300000);return cached;}).finally(()=>maintenanceJobs.delete(key));
                 maintenanceJobs.set(key,job);return job;
             }
-            let maintenanceScheduled=false, maintenanceSource=null, maintenanceQueue=[];
-            function scheduleMetadataMaintenance() {
-                if (maintenanceScheduled || !hasData || document.hidden || navigator.connection?.saveData) return;
-                if (maintenanceSource!==rows) {
-                    maintenanceSource=rows;
-                    const all=new Map();
-                    const add=(title,season='',override='')=>{
-                        const info=resolveArtwork(title,season,override);all.set(normalise(info.key),info);
-                        for(const block of catalogueSeasonBlocks({title,season,info})) {
-                            if(/^Season \d+$/.test(block.label)){const release=resolveArtwork(title,block.label);all.set(normalise(release.key),release);}
-                        }
-                    };
-                    for(const r of rows) if(r[11]) add(r[11].replace(/^Honourable Mention:\s*/i,''),'',r[16]);
-                    for(const r of library()) add(r[1],r[3],r[14]);
-                    for(const r of rows) if(r[8]) add(r[8],'',r[15]);
-                    maintenanceQueue=[...all.values()].filter(info=>{maintenanceRecord(info);const item=maintenanceCache.get(normalise(info.key));return !item||Date.now()-item.time>MAINTENANCE_TTL;});
-                }
-                if(!maintenanceQueue.length)return;
-                maintenanceScheduled=true;
-                const work=async()=>{
-                    maintenanceScheduled=false;
-                    if(document.hidden||$('animeDialog').open||busy||navigator.connection?.saveData)return;
-                    const info=maintenanceQueue.shift();if(!info)return;
-                    await maintainRelease(info);
-                    // One low-priority release at a time; yield to visible artwork.
-                    if(maintenanceQueue.length) setTimeout(scheduleMetadataMaintenance,1800);
-                };
-                if('requestIdleCallback' in window)requestIdleCallback(work,{timeout:8000});else setTimeout(work,3500);
-            }
+            // V9.6.1: no catalogue-wide API crawl. Only missing resources and
+            // the existing deferred upcoming-release refresh need remote data.
             function franchiseKey(title) {
                 const raw=normalise(title), alias=normalise(aliasLookup.get(raw)||title);
                 if (/^sword art online(?:$|\s|:)/.test(alias)) return 'sword art online';
@@ -4026,34 +4032,81 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function homeFranchiseCard(r) {
                 card(r[1],'Franchise collection',r[5]?'★ '+r[5]:'','',true,'','',[r[2],'',r[4]],'',r.franchiseRows);
             }
-            function selectSeasonArtwork(entry,block,button) {
-                if(currentDetail!==entry)return;
-                const title=block.artTitle||entry.title, season=block.artSeason||(/^Season \d+/.test(block.label)?block.label:entry.season);
-                const info=resolveArtwork(title,season);
-                for(const control of $('detailSeasonFacts').querySelectorAll('.season-art-button')) control.setAttribute('aria-pressed',String(control===button));
-                const poster=$('detailPoster');poster.onerror=null;poster.hidden=true;poster.removeAttribute('src');poster.alt=title+' '+season+' cover';
-                displayDetailBanner(info,entry,poster);
-                resolveDetailPoster(info,entry,v86CinemaVersion);
+            function seasonArtworkInfo(entry,block) {
+                const title=block.artTitle||entry.title;
+                const season=block.artSeason||(/^Season \d+/.test(block.label)?block.label:entry.season);
+                return resolveArtwork(title,season);
             }
-            async function resolveDetailPoster(info,entry,version) {
-                const poster=$('detailPoster'), active=()=>currentDetail===entry&&version===v86CinemaVersion&&$('animeDialog').open;
-                const candidates=[info.custom,info.direct,maintainedPoster(info.key),cached(info.key),info.parentDirect];
-                for (const url of new Set(candidates.filter(Boolean))) {
+            function seasonArtworkIdentity(entry,block) {return normalise(seasonArtworkInfo(entry,block).key);}
+            function resetDetailPoster(alt) {
+                const poster=$('detailPoster');poster.onload=null;poster.onerror=null;
+                poster.hidden=true;poster.removeAttribute('src');poster.alt=alt;poster.referrerPolicy='no-referrer';
+                $('detailPosterFrame').dataset.artState='loading';
+            }
+            function selectSeasonArtwork(entry,block,button) {
+                if(currentDetail!==entry||button.getAttribute('aria-pressed')==='true')return;
+                const info=seasonArtworkInfo(entry,block);
+                for(const control of $('detailSeasonFacts').querySelectorAll('button.detail-season-fact'))control.setAttribute('aria-pressed',String(control===button));
+                resetDetailPoster((block.artTitle||entry.title)+' '+block.label+' cover');
+                const version=displayDetailBanner(info,entry,$('detailPoster'));
+                void resolveDetailPoster(info,entry,version);
+                warmSeasonArtwork(entry,version);
+            }
+            async function resolveDetailPoster(info,entry,version,first='') {
+                const poster=$('detailPoster'),frame=$('detailPosterFrame');
+                const active=()=>currentDetail===entry&&version===v86CinemaVersion&&$('animeDialog').open;
+                const show=async url=>{
+                    if(!active())return false;
+                    const ready=await preloadHeroImage(url,'high');
+                    if(!active()||!ready)return false;
+                    poster.src=ready;poster.hidden=false;frame.dataset.artState='ready';
+                    // Cached and decoded artwork can be shown without a minimum spinner duration.
+                    if(poster.complete&&poster.naturalWidth) $('detailCinema')._bannerPosterListener?.();
+                    return true;
+                };
+                for(const url of localPosterURLs(info,first)) {
                     if(!active())return;
-                    if(await preloadHeroImage(url,'high')) {if(active()){poster.src=url;poster.hidden=false;}return;}
+                    if(await show(url))return;
                 }
+                if(!active())return;
+                // Only a genuinely missing preset/cached image requires catalogue retrieval.
                 const data=await maintainRelease(info),url=validURL(data?.coverImage?.extraLarge||data?.coverImage?.large);
-                if(active()&&url.startsWith('https://s4.anilist.co/')&&await preloadHeroImage(url,'high')&&active()){poster.src=url;poster.hidden=false;}
+                if(active()&&url.startsWith('https://s4.anilist.co/')&&await show(url))return;
+                if(active())frame.dataset.artState='unavailable';
+            }
+            function warmSeasonArtwork(entry,version) {
+                if(navigator.connection?.saveData)return;
+                const urls=new Set();
+                for(const block of catalogueSeasonBlocks(entry)) {
+                    const info=seasonArtworkInfo(entry,block);
+                    const poster=localPosterURLs(info)[0],banner=localBannerURLs(info)[0];
+                    if(poster)urls.add(poster);if(banner)urls.add(banner);
+                }
+                const queue=[...urls].filter(url=>!decodedArtwork.has(url)&&!heroImages.has(url));
+                // Two background images at a time, with the selected release retaining priority.
+                const work=async()=>{
+                    while(queue.length&&currentDetail===entry&&version===v86CinemaVersion&&$('animeDialog').open) {
+                        const url=queue.shift();await preloadHeroImage(url,'low');
+                    }
+                };
+                const start=()=>{void work();void work();};
+                if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:800});else setTimeout(start,0);
             }
             function renderIndividualReviews(entry) {
-                const host=$('individualReviews'), original=$('v3detailspoiler');host.replaceChildren();
-                const reviews=entry.individualReviews||[];host.hidden=!reviews.length;original.hidden=!!reviews.length;
-                if(!reviews.length)return;
+                const host=$('individualReviews'),original=$('detailReview');host.replaceChildren();
+                const reviews=entry.individualReviews||[];
+                const expandable=page==='Home'&&normalise(entry.title)==='sword art online'&&/^(?:TOP \d+|HONOURABLE MENTION)$/.test(entry.meta||'')&&reviews.length>0;
+                original.hidden=expandable;host.hidden=!expandable;
+                $('detailReviewSection').hidden=!String(entry.review||'').trim()&&!expandable;
+                if(!expandable)return;
                 for(const review of reviews){
-                    const item=node('details','','v3-spoiler individual-review'),summary=node('summary',review.label+(review.rating!=null?' · ★ '+review.rating:''));
+                    const item=node('details','','v3-spoiler individual-review'),summary=node('summary');
+                    summary.append(node('span',review.label,'individual-review-title'));
+                    if(review.rating!=null) {
+                        const rating=node('span','★ '+review.rating,'review-rating');rating.dataset.ratingBand=ratingBand(review.rating);summary.append(rating);
+                    }
                     item.append(summary,node('p',review.text));host.append(item);
                 }
-                $('detailReviewSection').hidden=false;
             }
             function renderRelatedEntries(entry,card,trigger) {
                 const host=$('relatedEntryList');host.replaceChildren();
@@ -4063,13 +4116,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const info=resolveArtwork(r[1],r[3],r[14]),button=node('button','','related-entry');button.type='button';
                     const url=info.custom||info.direct||cached(info.key);
                     if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();button.append(img);}
-                    const text=node('span','','related-entry-text');text.append(node('strong',r[1]),node('small',[r[3],r[4],r[5]?'★ '+r[5]:''].filter(Boolean).join(' · ')));button.append(text,node('span','›'));
+                    const text=node('span','','related-entry-text');text.append(node('strong',r[1]),node('small',[r[3],r[4]].filter(Boolean).join(' · ')));button.append(text);
+                    const value=score(r[5]);if(value!==null){const rating=node('span','★ '+r[5],'review-rating');rating.dataset.ratingBand=ratingBand(value);button.append(rating);}
+                    button.append(node('span','›'));
                     button.onclick=()=>openAnimeDetails({title:r[1],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],season:r[3],parts:[r[2],r[3],r[4]],info},card,trigger);
                     host.append(button);
                 }
             }
-            document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleMetadataMaintenance();});
-            $('animeDialog').addEventListener('close',scheduleMetadataMaintenance);
+
 
             refreshCatalogueLayout();
             restoreSheet();
