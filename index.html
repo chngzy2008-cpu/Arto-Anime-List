@@ -1141,6 +1141,27 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .franchise-rating-track span {display:block;height:100%;background:var(--review-rating-ink,#75d9ed);border-radius:8px;}
             .sync-notice {position:fixed;right:18px;bottom:18px;z-index:1000;width:min(340px,calc(100vw - 36px));box-sizing:border-box;background:#121e2b;border:1px solid #365467;border-radius:10px;padding:16px;color:#c1d7e6;box-shadow:0 8px 24px #0007;}
             .sync-notice strong {color:#8bd4e5;}.sync-notice p {font-size:13px;margin:8px 0;}.sync-notice button {margin-top:6px;}
+
+            /* V9.8.4 — versioned website update notice. */
+            #updateNotice {position:fixed;inset:0;width:calc(100% - 32px);max-width:560px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:clamp(16px,4vw,24px);overflow:auto;overscroll-behavior:contain;border:1px solid #365467;border-radius:16px;background:#121e2b;color:#e1f5ff;box-shadow:0 16px 48px #0008;}
+            #updateNotice::backdrop {background:#080d14e0;}
+            html.update-notice-open {overflow:hidden;}
+            #updateNotice h2 {font-size:24px;margin:8px 0 4px;line-height:1.25;}
+            #updateNotice .update-version {color:#75d9ed;font-size:13px;font-weight:700;margin:0 0 12px;}
+            #updateNotice .update-group {border-top:1px solid #30475a;padding:12px 0;}
+            #updateNotice .update-group h3 {font-size:15px;margin:0 0 10px;color:var(--update-color);}
+            #updateNotice .update-group p {font-size:14px;line-height:1.5;color:#b4c6d6;margin:5px 0;overflow-wrap:anywhere;}
+            #updateNotice .update-art-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0;}
+            #updateNotice .update-art {min-width:0;}
+            #updateNotice .update-art img {display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#1a2b3b;border-radius:6px;}
+            #updateNotice .update-art span {display:block;font-size:12px;line-height:1.35;overflow-wrap:anywhere;margin-top:6px;}
+            #updateNotice .update-jumps {display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+            #updateNotice button {width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;}
+            #updateNotice .update-jump {background:#203646;color:#75d9ed;border:1px solid #365467;}
+            #updateContinue {background:#75d9ed;color:#0b121b;font-weight:700;margin-top:4px;}
+            #updateNotice button:focus-visible {outline:2px solid #e1f5ff;outline-offset:2px;}
+            .card.update-highlight {outline:2px solid #75d9ed;outline-offset:-2px;}
+            @media(max-width:480px) {#updateNotice .update-art-grid {grid-template-columns:repeat(2,minmax(0,1fr));} #updateNotice h2 {font-size:21px;} }
         </style>
     </head>
 
@@ -2385,6 +2406,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         filters();
                         render();
                         v3OpenLink();
+                        refreshUpdateJumps();
                     }
                 };
                 script.onerror = () => finish('Unable to connect to Google Sheets.');
@@ -4779,6 +4801,111 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
 
 
+
+            // V9.8.4 — update this manifest for every published version.
+            // Only completed changes belong here. Empty groups are omitted automatically.
+            const websiteVersion = '9.8.4';
+            const releaseNotes = [
+                {kind:'added', heading:'New anime additions', from:'Introduced in V9.8.3', anime:[
+                    'Kaguya-sama: Love is War', 'DARLING in the FRANXX', 'Rascal Does Not Dream', 'Fate'
+                ], jump:{anime:true}},
+                {kind:'added', heading:'Website update notifications', text:['Version-specific release notes now appear when you visit a new version. Jump to relevant changes where available.']},
+                {kind:'improved', heading:'Improvements from V9.8.3', text:['Added individual release artwork, synopses, catalogue information and franchise watch orders for the four new anime.']}
+            ];
+            const updateColors = {added:'#86c8ae',improved:'#75d9ed',fixed:'#f3cf82',removed:'#ff8ca5',optimised:'#b9a4f1'};
+            const updateAckKey = 'arto-update-ack';
+            let updateAcknowledged = getStorage(updateAckKey) === websiteVersion;
+            let updateShown = false;
+            function updateDestinations(note) {
+                if(note.jump?.anime) {
+                    const wanted = new Set((note.anime||[]).map(normalise)), groups = new Map();
+                    for(const r of library()) {
+                        if(!wanted.has(normalise(r[1]))) continue;
+                        const destination = isDone(r) ? 'Animes Done Watching' : 'Watchlist';
+                        if(!groups.has(destination)) groups.set(destination,new Set());
+                        groups.get(destination).add(normalise(r[1]));
+                    }
+                    return [...groups].map(([page,titles])=>({page,titles:[...titles]}));
+                }
+                return pages.includes(note.jump?.page) ? [{page:note.jump.page,heading:note.jump.heading||''}] : [];
+            }
+            function acknowledgeUpdate() {
+                updateAcknowledged = true;
+                putStorage(updateAckKey,websiteVersion);
+                $('updateNotice').close();
+            }
+            function jumpToUpdate(note, preferredPage) {
+                const destinations = updateDestinations(note);
+                const destination = destinations.find(d=>d.page===preferredPage)||destinations[0];
+                if(!destination) return;
+                acknowledgeUpdate();
+                const titles = new Set(destination.titles||[]);
+                if(destination.page==='Watchlist') {
+                    for(const r of library()) if(!isDone(r)&&titles.has(normalise(r[1]))) collapsedWatchPriority.delete(watchPriorityGroup(r[4]));
+                }
+                const nav = [...$('nav').querySelectorAll('button[data-page]')].find(b=>b.dataset.page===destination.page);
+                if(nav) nav.click();
+                const cards = [...$('grid').querySelectorAll('.card')].filter(c=>titles.has(normalise(c._v3entry?.title))&&!c.hidden);
+                const heading = destination.heading && [...document.querySelectorAll('#extra h3, #grid h2, #heading')].find(h=>normalise(h.textContent)===normalise(destination.heading));
+                const target = cards[0]||heading||$('heading');
+                cards.forEach(c=>c.classList.add('update-highlight'));
+                // Normal navigation still starts at the top. Only an explicit jump scrolls.
+                requestAnimationFrame(()=>target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+                if(cards.length) setTimeout(()=>cards.forEach(c=>c.classList.remove('update-highlight')),4500);
+            }
+            function refreshUpdateJumps() {
+                const host = $('updateContent');
+                if(!host) return;
+                for(const section of host.querySelectorAll('[data-update-index]')) {
+                    const note = releaseNotes[Number(section.dataset.updateIndex)], jumps = section.querySelector('.update-jumps');
+                    jumps.replaceChildren();
+                    for(const destination of updateDestinations(note)) {
+                        const button = node('button','Jump to '+destination.page+' ↗','update-jump');
+                        button.type='button';button.onclick=()=>jumpToUpdate(note,destination.page);jumps.append(button);
+                    }
+                    jumps.hidden = !jumps.childElementCount;
+                }
+            }
+            function showWebsiteUpdate() {
+                const dialog = $('updateNotice');
+                if(!dialog||updateAcknowledged||updateShown||document.querySelector('dialog[open]')) return;
+                const host = $('updateContent');
+                $('updateVersion').textContent = 'Version '+websiteVersion;
+                host.replaceChildren();
+                releaseNotes.forEach((note,index)=>{
+                    if(!(note.anime?.length||note.text?.length)) return;
+                    const section = node('section','','update-group');section.dataset.updateIndex=String(index);
+                    section.style.setProperty('--update-color',updateColors[note.kind]||'#75d9ed');
+                    section.append(node('h3',note.heading));
+                    if(note.from) section.append(node('p',note.from));
+                    if(note.anime?.length) {
+                        const grid = node('div','','update-art-grid');
+                        for(const title of note.anime) {
+                            const item = node('div','','update-art'), url = directLookup.get(normalise(title));
+                            if(url) {
+                                const img = node('img');img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.src=url;
+                                img.onerror=()=>{img.removeAttribute('src');};item.append(img);
+                            }
+                            item.append(node('span',title));grid.append(item);
+                        }
+                        section.append(grid);
+                    }
+                    for(const text of note.text||[]) section.append(node('p',text));
+                    section.append(node('div','','update-jumps'));host.append(section);
+                });
+                refreshUpdateJumps();
+                dialog.showModal();updateShown=true;
+                document.documentElement.classList.add('update-notice-open');
+            }
+            function initialiseWebsiteUpdate() {
+                const dialog = $('updateNotice');
+                dialog.addEventListener('cancel',event=>event.preventDefault());
+                dialog.addEventListener('close',()=>document.documentElement.classList.remove('update-notice-open'));
+                $('updateContinue').addEventListener('click',acknowledgeUpdate);
+                for(const id of ['mobileWarning','animeDialog']) $(id).addEventListener('close',showWebsiteUpdate);
+                showWebsiteUpdate();
+            }
+
             refreshCatalogueLayout();
             restoreSheet();
             filters();
@@ -4792,6 +4919,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             setInterval(()=>{if(navigator.onLine!==false)load();}, SYNC_INTERVAL);
         </script>
     
+        <dialog id="updateNotice" aria-labelledby="updateTitle" aria-describedby="updateVersion">
+            <div class="eyebrow">◈ ARTO / WEBSITE UPDATE</div>
+            <h2 id="updateTitle">What's New</h2>
+            <p id="updateVersion" class="update-version"></p>
+            <div id="updateContent"></div>
+            <button type="button" id="updateContinue" autofocus>Continue to website</button>
+        </dialog>
         <dialog id="mobileWarning" aria-labelledby="mobileWarningTitle" aria-describedby="mobileWarningText">
             <div class="warning-content">
                 <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
@@ -4809,7 +4943,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             let acknowledged = false;
             try { acknowledged = sessionStorage.getItem(key) === '1'; } catch (_) {}
             function showWarning() {
-                if (!mobile.matches || acknowledged || warning.open) return;
+                if (!mobile.matches || acknowledged || warning.open || document.querySelector('dialog[open]')) return;
                 warning.showModal();
                 document.documentElement.classList.add('mobile-warning-open');
             }
@@ -4824,8 +4958,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (!mobile.matches && warning.open) warning.close();
                 else showWarning();
             });
+            document.getElementById('updateNotice').addEventListener('close', showWarning);
+            document.getElementById('animeDialog').addEventListener('close', showWarning);
             showWarning();
         })();
+        initialiseWebsiteUpdate();
         </script>
     </body>
 </html>
