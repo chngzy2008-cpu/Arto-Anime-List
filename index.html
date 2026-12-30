@@ -1052,6 +1052,18 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             #detailSeasonFacts[hidden] {display:none;}
             .detail-season-fact {background:#0e1722;border:1px solid #30475a;border-radius:8px;padding:10px;color:#a8c5da;font-size:12px;line-height:1.6;}
             .detail-season-fact h3 {color:var(--accent,#75d9ed);font-size:14px;margin:0 0 4px;}
+            .season-art-button {margin-top:8px;padding:5px 8px;font-size:11px;background:#203646;border:1px solid #30475a;color:#75d9ed;border-radius:5px;cursor:pointer;}
+            .season-art-button[aria-pressed="true"] {border-color:#75d9ed;background:#304f60;}
+            #relatedEntries {margin-top:12px;}
+            #relatedEntryList {display:grid;gap:6px;}
+            .related-entry {display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:#0e1722;color:#c1d7e6;border:1px solid #30475a;border-radius:7px;padding:8px;cursor:pointer;}
+            .related-entry img {width:42px;aspect-ratio:2/3;object-fit:cover;border-radius:4px;}
+            .related-entry-text {flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere;}
+            .related-entry-text small {color:#a8c5da;}
+            .individual-review {margin-top:8px;padding:8px;border:1px solid #30475a;border-radius:6px;}
+            .individual-review p {white-space:pre-line;}
+            #individualReviews[hidden],#relatedEntries[hidden],#v3detailspoiler[hidden] {display:none;}
+
             /* V9.4 — catalogue and statistics presentation */
             .meta-chip.release-upcoming {background:#2D243D;color:#B9A4F1;border:1px solid #594674;}
             .meta-chip.release-airing {background:#143542;color:#75D9ED;border:1px solid #2C6475;}
@@ -1168,8 +1180,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     </section>
                     <section id="detailReviewSection" class="detail-section" hidden>
                         <h3 id="detailReviewHeading">Arto's review</h3>
-                        <details id="v3detailspoiler" class="v3-spoiler" open><summary>Reveal review</summary><p id="detailReview"></p></details>
+                        <details id="v3detailspoiler" class="v3-spoiler"><summary>Reveal review</summary><p id="detailReview"></p></details>
+                        <div id="individualReviews" hidden></div>
                     </section>
+                    <section id="relatedEntries" class="detail-section" hidden><h3>Related entries</h3><div id="relatedEntryList"></div></section>
                     </div>
                 </div>
             </div>
@@ -1485,7 +1499,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     key,
                     query: searchLookup.get(normalise(key)) || key,
                     custom,
-                    direct: (aliasLookup.has(normalise(raw)) && directLookup.get(normalise(raw))) || directLookup.get(normalise(key)) || '',
+                    direct: (aliasLookup.has(normalise(raw)) && directLookup.get(normalise(raw))) || directLookup.get(normalise(key)) || maintainedPoster(key) || '',
                     parentDirect: directLookup.get(normalise(key)) || ''
                 };
             }
@@ -1576,6 +1590,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             };
             const detailMalLookup = lookup(detailMalIds);
             const detailAniIds = {
+                'Attack on Titan Season 2': 20958,
+                'Attack on Titan Season 3': 99147,
+                'Attack on Titan Season 4': 110277,
+                'Oshi no Ko Season 2': 166531,
+                'The Dangers in my Heart Season 2': 166216,
                 'Oshi no Ko Season 4': 209827,
                 'Rising of Shield Hero Season 5': 199185,
                 'DemVAMPS': 218039,
@@ -1859,29 +1878,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             async function lookupMissing(info) {
                 try {
-                    const aniId = detailAniLookup.get(normalise(info.key));
-                    if (aniId) {
-                        const data = await requestJSON('anilist', 'https://graphql.anilist.co', {
-                            method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
-                            body:JSON.stringify({query:'query($id:Int!){Media(id:$id,type:ANIME){coverImage{large extraLarge} status startDate{year month day}}}',variables:{id:aniId}})
-                        });
-                        const media = data?.data?.Media;
-                        const url = validURL(media?.coverImage?.large || media?.coverImage?.extraLarge);
-                        if (media?.status) {
-                            const item = {time:Date.now(), data:{status:media.status,startDate:media.startDate}};
-                            releaseMemory.set('anilist:'+aniId,item);
-                            putStorage(RELEASE_STORE+'anilist:'+aniId,JSON.stringify(item));
-                        }
-                        return {url: url.startsWith('https://s4.anilist.co/') ? url : ''};
-                    }
-                    const data = await requestJSON('jikan', jikanSearchURL(info));
-                    const record = chooseExactRecord(Array.isArray(data?.data) ? data.data : [], info);
-                    // Artwork search results are not cached as full catalogue details.
-                    return {
-                        url: validURL(record?.images?.webp?.image_url || record?.images?.jpg?.image_url || record?.images?.jpg?.large_image_url)
-                    };
-                } catch (error) {
-                    if (error instanceof LookupLimited) return { limited: true };
+                    const data=await maintainRelease(info);
+                    const url=validURL(data?.coverImage?.extraLarge||data?.coverImage?.large);
+                    return {url:url.startsWith('https://s4.anilist.co/')?url:''};
+                } catch(error) {
+                    if(error instanceof LookupLimited)return {limited:true};
                     throw error;
                 }
             }
@@ -2400,7 +2401,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 "Sword Art Online Mother's Rosario Arc":{season:2,first:18,last:24},
                 'Sword Art Online Project Alicization Arc':{season:3,first:1,last:47}
             });
-            function cataloguePreset(info) { return instantCatalogueLookup.get(normalise(info.key)); }
+            function cataloguePreset(info) { const base=instantCatalogueLookup.get(normalise(info.key)); return maintainedFacts(info,base); }
 
 
             // V9.3.2 — season presets; missing dates are deliberately omitted.
@@ -2486,7 +2487,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (/\barc\b/i.test(title)) return [{label:'Parent release',data:base,note:'Release information, not an individual arc episode total.'}];
                     return [{label:season && season !== '-' && !/^-/.test(season) ? season : /^(tv|ona)$/i.test(base.format || '') ? 'Season 1' : 'Release information',data:known[1] || base,note:base.scope}];
                 }
-                return numbers.map(n=>({label:'Season '+n,data:known[n] || cataloguePreset(resolveArtwork(title,'Season '+n)) || null}));
+                return numbers.map(n=>({label:'Season '+n,data:maintainedFacts(resolveArtwork(title,'Season '+n),known[n] || instantCatalogueLookup.get(normalise(resolveArtwork(title,'Season '+n).key))) || null}));
             }
             function catalogueYear(data) {
                 const years = String(data.year || '').match(/\b\d{4}\b/g) || [];
@@ -2502,13 +2503,19 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 let blocks = catalogueSeasonBlocks(entry);
                 if (!blocks.length && fallback) blocks = [{label:normalise(fallback.format)==='movie'?'Movie':entry.season && entry.season!=='-'?entry.season:'Release information',data:fallback}];
                 host.replaceChildren();
-                for (const {label,data,note} of blocks) {
+                for (const block of blocks) {
+                    const {label,data,note}=block;
                     const panel = node('section','','detail-season-fact');
                     panel.append(node('h3',label));
                     if (data) {
                         const release = [data.format,catalogueYear(data),data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
                         for (const line of [release,data.status,data.studios?.join(', '),note || data.scope]) if (line) panel.append(node('div',line));
                     } else panel.append(node('div','Catalogue information not yet confirmed.'));
+                    if (blocks.length>1) {
+                        const select=node('button','Show artwork','season-art-button'); select.type='button';
+                        select.setAttribute('aria-label','Show artwork for '+label); select.setAttribute('aria-pressed','false');
+                        select.onclick=()=>selectSeasonArtwork(entry,block,select); panel.append(select);
+                    }
                     host.append(panel);
                 }
                 host.hidden = !blocks.length;
@@ -2567,7 +2574,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             function detailRecord(info) {
                 const malId = detailMalLookup.get(normalise(info.key));
-                if (malId) {
+                if (malId && !detailAniLookup.has(normalise(info.key))) {
                     return {
                         provider: 'jikan', id: malId,
                         url: 'https://myanimelist.net/anime/' + malId,
@@ -2757,7 +2764,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 $('detailReviewHeading').textContent = entry.recommendation ? 'Friend recommendation' : "Arto's review";
                 $('detailReview').textContent = entry.review || '';
                 $('detailReviewSection').hidden = !entry.review;
-                $('v3detailspoiler').open = true;
+                $('v3detailspoiler').open = false;
                 const poster = $('detailPoster');
                 const cardImage = card.querySelector('img');
                 const url = validURL(cardImage?.currentSrc || cardImage?.src)
@@ -2810,7 +2817,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 scheduleWarmup();
             });
 
-            function card(title, meta, rate, review, art = true, season = '', override = '', parts = null, context = '') {
+            function card(title, meta, rate, review, art = true, season = '', override = '', parts = null, context = '', franchiseRows = null) {
                 const watchPriority = art && page === 'Watchlist' && !context && parts ? watchPriorityLevel(parts[2]) : null;
                 const c = node('article', '', 'card'), index = cardIndex++;
                 let poster;
@@ -2850,7 +2857,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (art) {
                     c.classList.add('clickable');
                     const entry = {
-                        title, meta, rate, review, season, parts,
+                        title, meta, rate, review, season, parts, franchiseRows,
                         recommendation: (context || page) === 'Recommendations by Friends',
                         info: resolveArtwork(title, season, override)
                     };
@@ -3053,7 +3060,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
             function renderHero() {
                 stopHero();
-                const favourites = rows.filter(r=>r[11]);
+                const favourites = homeFavouriteRows();
                 if (!favourites.length) return;
                 const hero = $('hero'); hero.hidden = false;
                 heroIndex = 0;
@@ -3415,13 +3422,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     $('extra').textContent = 'Loading anime list…';
                     return;
                 }
+                scheduleMetadataMaintenance();
                 if (v3Render()) return;
                 if (page === 'Home')
                     summary(a);
                 if (page === 'Home') {
                     renderHero();
                     let rank = 0;
-                    rows.filter(r => r[11]).forEach(r => {
+                    homeFavouriteRows().forEach(r => {
                         const hon = /^Honourable Mention/i.test(r[11]);
                         card(r[11].replace(/^Honourable Mention:\s*/i, ''), hon ? 'HONOURABLE MENTION' : 'TOP ' + (++rank), '', '', true, '', r[16]);
                     });
@@ -3503,7 +3511,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function v3Strip(title,items,parent=$('extra'),color=''){
                 const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(['Highest rated','Upcoming Releases'].includes(title)) strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
-                for(const r of items){libraryCard(r);strip.append($('grid').lastElementChild);}
+                for(const r of items){if(page==='Home' && r.franchiseRows) homeFranchiseCard(r); else libraryCard(r);strip.append($('grid').lastElementChild);}
             }
             // V9.5 — local release overview, with a single deferred ID-based AniList refresh.
             const RELEASE_STORE='arto-upcoming-v95:', RELEASE_TTL=24*60*60*1000;
@@ -3574,8 +3582,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }).catch(()=>{}).finally(()=>targets.forEach(t=>releaseInFlight.delete(t.key)));
             }
             function v3Home(){
-                const a=library();v3Strip('Currently watching',a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r)), $('extra'));
-                v3Strip('Highest rated',a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));
+                const a=library();v3Strip('Currently watching',homeFranchiseGroups(a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r))), $('extra'));
+                v3Strip('Highest rated',homeFranchiseGroups(a.filter(r=>score(r[5])!==null)).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));
                 const host=node('div','','upcoming-home'),items=upcomingEntries(a);$('extra').append(host);renderUpcoming(host,items);
                 const refresh=()=>{if(host.isConnected&&page==='Home')refreshUpcoming(host,items);};
                 if('requestIdleCallback' in window)requestIdleCallback(refresh,{timeout:5000});else setTimeout(refresh,1500);
@@ -3605,6 +3613,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const blocks = catalogueSeasonBlocks(entry);
                 if (blocks.length) {
                     renderCatalogueSeasonBlocks(entry);
+                    // Fill genuinely missing catalogue facts without delaying the modal.
+                    if (blocks.some(b=>!b.data)) {
+                        const missing=blocks.filter(b=>!b.data);
+                        for (const block of missing) {
+                            const info=resolveArtwork(block.artTitle||entry.title,block.artSeason||block.label);
+                            maintainRelease(info).then(data=>{if(data&&currentDetail===entry&&$('animeDialog').open&&!$('detailSeasonFacts').querySelector('[aria-pressed="true"]'))renderCatalogueSeasonBlocks(entry);});
+                        }
+                    }
                     // A missing season must never display another season's episode count.
                     // Existing local presets (including explicit unknown fields) stay instant.
                     return;
@@ -3700,15 +3716,25 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (v86BannerJobs.has(key)) return v86BannerJobs.get(key);
                 const job = (async () => {
                     const ready = heroReady.get(key);
-                    if (ready) return ready;
+                    if (ready && await preloadLandscapeBanner(ready,priority)) return ready;
+                    heroReady.delete(key);
                     const direct = directBannerLookup.get(key);
                     if (direct) {
                         const loaded = await preloadLandscapeBanner(direct, priority);
                         if (loaded) {heroReady.set(key, loaded);return loaded;}
                     }
-                    const url = await originalHeroBanner86(info);
-                    let loaded = await preloadLandscapeBanner(url, priority);
-                    if (!loaded) loaded = await preloadLandscapeBanner(promotionalBannerLookup.get(key), priority);
+                    let loaded = await preloadLandscapeBanner(promotionalBannerLookup.get(key), priority);
+                    if (!loaded) loaded = await preloadLandscapeBanner(maintenanceRecord(info)?.bannerImage,priority);
+                    if (!loaded) {
+                        const source = detailRecord(info);
+                        const saved = source.id ? validURL(getStorage('arto-hero-banner-v1:'+source.provider+':'+source.id)) : '';
+                        loaded = await preloadLandscapeBanner(saved,priority);
+                    }
+                    if (!loaded) {
+                        const record = await maintainRelease(info);
+                        loaded = await preloadLandscapeBanner(record?.bannerImage,priority);
+                    }
+                    if (!loaded) loaded = await preloadLandscapeBanner(await originalHeroBanner86(info),priority);
                     if (loaded) heroReady.set(key, loaded);
                     return loaded;
                 })().catch(() => '');
@@ -3720,41 +3746,38 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             const originalOpen86 = openAnimeDetails;
             let v86CinemaVersion = 0;
-            openAnimeDetails = function(entry, card, trigger) {
-                const version = ++v86CinemaVersion;
-                const cinema = $('detailCinema');
-                if (cinema._bannerPosterListener) { $('detailPoster').removeEventListener('load',cinema._bannerPosterListener); cinema._bannerPosterListener=null; }
-                cinema.classList.remove('v86-poster');
+            function displayDetailBanner(info, entry, poster) {
+                const version = ++v86CinemaVersion, cinema = $('detailCinema');
+                if (cinema._bannerPosterListener) poster.removeEventListener('load',cinema._bannerPosterListener);
+                cinema.classList.remove('has-banner','v86-poster');
+                cinema.style.removeProperty('--cinema-banner');
                 cinema.style.removeProperty('--detail-image');
-                originalOpen86(entry, card, trigger);
-                const openedDetail = currentDetail;
-                const active = () => version === v86CinemaVersion && currentDetail === openedDetail && $('animeDialog').open;
+                const active = () => version===v86CinemaVersion && currentDetail===entry && $('animeDialog').open;
                 const show = url => {
                     if (!active() || !url) return;
                     cinema.style.setProperty('--cinema-banner','url('+JSON.stringify(url)+')');
-                    cinema.classList.remove('v86-poster');
-                    cinema.classList.add('has-banner');
+                    cinema.classList.remove('v86-poster'); cinema.classList.add('has-banner');
                 };
-                // Do not display an untested stale cached banner while resolving.
-                cinema.classList.remove('has-banner');
-                cinema.style.removeProperty('--cinema-banner');
-                const key = normalise(entry.info.key);
-                const ready = key === '86: eighty-six' ? embedded86Banner : heroReady.get(key);
-                if (ready) {show(ready);return;}
-                const poster = $('detailPoster');
                 const fallback = () => {
                     if (!active() || cinema.classList.contains('has-banner') || poster.hidden || !poster.naturalWidth) return;
-                    cinema.style.setProperty('--detail-image','url('+JSON.stringify(poster.currentSrc || poster.src)+')');
+                    cinema.style.setProperty('--detail-image','url('+JSON.stringify(poster.currentSrc||poster.src)+')');
                     cinema.classList.add('v86-poster');
                 };
+                cinema._bannerPosterListener=fallback; poster.addEventListener('load',fallback);
                 if (poster.complete) fallback();
-                poster.addEventListener('load', fallback);
-                cinema._bannerPosterListener = fallback;
-                v86Banner(entry.info, 'high').then(url => {
-                    if (!active()) return;
-                    if (url) {show(url);return;}
-                    fallback();
-                });
+                const key=normalise(info.key), ready=key==='86: eighty-six'?embedded86Banner:heroReady.get(key);
+                if (ready) show(ready);
+                else v86Banner(info,'high').then(url=>{if(url)show(url);else fallback();});
+            }
+            openAnimeDetails = function(entry, card, trigger) {
+                ++v86CinemaVersion;
+                originalOpen86(entry,card,trigger);
+                const opened=currentDetail;
+                displayDetailBanner(opened.info,opened,$('detailPoster'));
+                renderRelatedEntries(opened,card,trigger);
+                renderIndividualReviews(opened);
+                if (!$('detailPoster').getAttribute('src')) resolveDetailPoster(opened.info,opened,v86CinemaVersion);
+                scheduleMetadataMaintenance();
             };
 
             // V8.7 — reuse rendered favourite cards; no additional artwork requests.
@@ -3827,10 +3850,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 return [...ranges,...new Set(labels.filter(label=>!/^Season \d+$/.test(label)))].join(', ');
             }
             function consolidateFavouriteDetails(entry) {
-                if (!/^(?:TOP \d+|HONOURABLE MENTION)$/.test(entry.meta || '')) return entry;
+                if (!entry.franchiseRows && !/^(?:TOP \d+|HONOURABLE MENTION)$/.test(entry.meta || '')) return entry;
                 const title = normalise(entry.title);
                 const saoArcs = {'sword art online aincrad arc':1,'sword art online fairy dance arc':1,'sword art online phantom bullet arc':2,'sword art online calibur arc':2,"sword art online mother's rosario arc":2,'sword art online project alicization arc':3};
-                const matches = library().filter(r=>normalise(r[1])===title || (title==='sword art online' && Object.hasOwn(saoArcs,normalise(r[1]))));
+                const matches = entry.franchiseRows || library().filter(r=>franchiseKey(r[1])===franchiseKey(entry.title));
                 if (!matches.length) return entry;
                 const genres = new Set(), labels = new Set(), statuses = new Map(), releases = new Map(), blocks = new Map(), reviews = [], ratings = [];
                 const addGroup = (groups, status, scope) => {
@@ -3848,7 +3871,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     for (const label of scope) if (label!=='Release information' && label!=='Parent release') labels.add(label);
                     const status = String(r[4]||'').trim();
                     if (/^(done|on-going|dropped)$/i.test(status)) addGroup(statuses,status,scope);
-                    for (const block of selected) {
+                    for (const item of selected) {
+                        const block = normalise(item.label)==='movie' && normalise(r[1])!==title ? {...item,label:r[1],artTitle:r[1],artSeason:season} : {...item,artTitle:arc?entry.title:r[1],artSeason: /^Season \d+/.test(item.label)?item.label:season};
                         if (!blocks.has(block.label) || !blocks.get(block.label).data) blocks.set(block.label,block);
                         const official = normalise(block.data?.status || '');
                         const release = /^(airing|releasing|currently airing)$/.test(official) ? 'Airing' : /^(not yet released|not yet aired|not yet airing|upcoming|not_yet_released)$/.test(official) ? 'Upcoming' : '';
@@ -3860,13 +3884,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     }
                     const rating = score(r[5]);
                     if (rating!==null) ratings.push(rating);
-                    if (String(r[6]||'').trim()) reviews.push({label:arc?r[1]:favouriteSeasonScope(scope)||r[1],text:r[6]});
+                    if (String(r[6]||'').trim()) reviews.push({label:arc||normalise(r[1])!==title?r[1]:favouriteSeasonScope(scope)||r[1],text:r[6],rating});
                 }
                 const order = (a,b) => (Number(a.match(/^Season (\d+)$/)?.[1])||Infinity)-(Number(b.match(/^Season (\d+)$/)?.[1])||Infinity);
                 const allDone = matches.every(isDone);
                 const rate = ratings.length ? '★ '+Number((ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(2)) : '';
                 const review = reviews.map(r=>reviews.length>1?r.label+'\n'+r.text:r.text).join('\n\n');
-                return {...entry,rate,review,favouriteDetails:{genres:[...genres],labels:[...labels].sort(order),statuses,releases,allDone,blocks:[...blocks.values()].sort((a,b)=>order(a.label,b.label))}};
+                return {...entry,rate,review,individualReviews:reviews,favouriteDetails:{genres:[...genres],labels:[...labels].sort(order),statuses,releases,allDone,blocks:[...blocks.values()].sort((a,b)=>order(a.label,b.label))}};
             }
             function renderDetailTags(entry) {
                 if (entry.favouriteDetails) {
@@ -3883,7 +3907,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         const suffix = favouriteSeasonScope([...scope]);
                         tags.append(node('span',release+(suffix?' ('+suffix+')':''),'meta-chip release-'+release.toLowerCase()));
                     }
-                    tags.append(node('span',entry.meta,'meta-chip'));
+                    if (/^(?:TOP \d+|HONOURABLE MENTION)$/.test(entry.meta||'')) tags.append(node('span',entry.meta,'meta-chip'));
                     tags.hidden = false;
                     $('detailMeta').replaceChildren(tags);
                     $('detailMeta').hidden = false;
@@ -3899,6 +3923,153 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (!entry.rate && common(5)) detailText('detailRating', "Arto's rating · ★ " + common(5));
             }
 
+
+            // ===========================================================
+            // V9.6 — local franchise views, season artwork and maintenance.
+            // Predefined records remain the first paint source.
+            // ===========================================================
+            const MAINTENANCE_STORE='arto-catalogue-v96:', MAINTENANCE_TTL=24*60*60*1000;
+            const maintenanceCache=new Map(), maintenanceJobs=new Map(), maintenanceFailures=new Map();
+            function maintenanceRecord(info) {
+                const key=normalise(info.key);
+                if (!maintenanceCache.has(key)) {
+                    let item=null; try {item=JSON.parse(getStorage(MAINTENANCE_STORE+key)||'null');} catch {}
+                    maintenanceCache.set(key,item);
+                }
+                return maintenanceCache.get(key)?.data || null;
+            }
+            function maintainedPoster(key) {
+                const url=validURL(maintenanceRecord({key})?.coverImage?.extraLarge || maintenanceRecord({key})?.coverImage?.large);
+                return /^https:\/\/s4\.anilist\.co\//i.test(url)?url:'';
+            }
+            function maintainedFacts(info, base) {
+                const media=maintenanceRecord(info);
+                if (!media) return base;
+                const live={format:prettyEnum(media.format),year:media.startDate?.year||media.seasonYear,episodes:media.episodes,status:prettyEnum(media.status),studios:media.studios?.nodes?.map(s=>s.name),start:calendarDate(media.startDate),end:calendarDate(media.endDate)};
+                // Never replace combined-season totals with a single AniList cour.
+                const result={...live,...base};
+                for (const [key,value] of Object.entries(live)) if ((result[key] == null || result[key]==='' || Array.isArray(result[key])&&!result[key].length) && value!=null) result[key]=value;
+                if (live.status && !/finished/i.test(base?.status||'')) result.status=live.status;
+                return result;
+            }
+            async function maintainRelease(info) {
+                const key=normalise(info.key), cached=maintenanceRecord(info), saved=maintenanceCache.get(key);
+                if (saved && Date.now()-saved.time<MAINTENANCE_TTL) return cached;
+                if (maintenanceJobs.has(key)) return maintenanceJobs.get(key);
+                if ((maintenanceFailures.get(key)||0)>Date.now()) return cached;
+                const source=detailRecord(info), exact=!!source.id;
+                const field=source.provider==='anilist'?'id':'idMal';
+                const query=exact?`query($id:Int!){Media(${field}:$id,type:ANIME){id idMal title{english romaji} synonyms coverImage{large extraLarge} bannerImage format episodes duration seasonYear status startDate{year month day} endDate{year month day} studios(isMain:true){nodes{name}}}}`:`query($title:String!){Media(search:$title,type:ANIME){id idMal title{english romaji} synonyms coverImage{large extraLarge} bannerImage format episodes duration seasonYear status startDate{year month day} endDate{year month day} studios(isMain:true){nodes{name}}}}`;
+                const job=requestJSON('anilist','https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:exact?{id:Number(source.id)}:{title:info.query||info.key}})}).then(result=>{
+                    const data=result?.data?.Media;
+                    const valid=data && (exact?Number(data[field])===Number(source.id):[data.title?.english,data.title?.romaji,...(data.synonyms||[])].some(t=>t&&[info.key,info.query].some(k=>normalise(k)===normalise(t))));
+                    if (!valid) {maintenanceFailures.set(key,Date.now()+3600000);return cached;}
+                    const item={time:Date.now(),data};maintenanceCache.set(key,item);putStorage(MAINTENANCE_STORE+key,JSON.stringify(item));
+                    const identity=releaseIdentity(info);
+                    if(identity && data.status){const release={time:item.time,data:{status:data.status,startDate:data.startDate}};releaseMemory.set(identity,release);putStorage(RELEASE_STORE+identity,JSON.stringify(release));}
+                    return data;
+                }).catch(()=>{maintenanceFailures.set(key,Date.now()+300000);return cached;}).finally(()=>maintenanceJobs.delete(key));
+                maintenanceJobs.set(key,job);return job;
+            }
+            let maintenanceScheduled=false, maintenanceSource=null, maintenanceQueue=[];
+            function scheduleMetadataMaintenance() {
+                if (maintenanceScheduled || !hasData || document.hidden || navigator.connection?.saveData) return;
+                if (maintenanceSource!==rows) {
+                    maintenanceSource=rows;
+                    const all=new Map();
+                    const add=(title,season='',override='')=>{
+                        const info=resolveArtwork(title,season,override);all.set(normalise(info.key),info);
+                        for(const block of catalogueSeasonBlocks({title,season,info})) {
+                            if(/^Season \d+$/.test(block.label)){const release=resolveArtwork(title,block.label);all.set(normalise(release.key),release);}
+                        }
+                    };
+                    for(const r of rows) if(r[11]) add(r[11].replace(/^Honourable Mention:\s*/i,''),'',r[16]);
+                    for(const r of library()) add(r[1],r[3],r[14]);
+                    for(const r of rows) if(r[8]) add(r[8],'',r[15]);
+                    maintenanceQueue=[...all.values()].filter(info=>{maintenanceRecord(info);const item=maintenanceCache.get(normalise(info.key));return !item||Date.now()-item.time>MAINTENANCE_TTL;});
+                }
+                if(!maintenanceQueue.length)return;
+                maintenanceScheduled=true;
+                const work=async()=>{
+                    maintenanceScheduled=false;
+                    if(document.hidden||$('animeDialog').open||busy||navigator.connection?.saveData)return;
+                    const info=maintenanceQueue.shift();if(!info)return;
+                    await maintainRelease(info);
+                    // One low-priority release at a time; yield to visible artwork.
+                    if(maintenanceQueue.length) setTimeout(scheduleMetadataMaintenance,1800);
+                };
+                if('requestIdleCallback' in window)requestIdleCallback(work,{timeout:8000});else setTimeout(work,3500);
+            }
+            function franchiseKey(title) {
+                const raw=normalise(title), alias=normalise(aliasLookup.get(raw)||title);
+                if (/^sword art online(?:$|\s|:)/.test(alias)) return 'sword art online';
+                return alias.replace(/\s+season\s+\d+$/i,'');
+            }
+            function homeFavouriteRows() {
+                const seen=new Set();return rows.filter(r=>{
+                    if(!r[11])return false;const key=franchiseKey(r[11].replace(/^Honourable Mention:\s*/i,''));
+                    if(seen.has(key))return false;seen.add(key);return true;
+                });
+            }
+            function homeFranchiseGroups(items) {
+                const groups=new Map();
+                for(const r of items){const key=franchiseKey(r[1]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+                return [...groups].map(([key,matches])=>{
+                    const family=library().filter(r=>franchiseKey(r[1])===key);
+                    if(family.length<2)return matches[0];
+                    const row=matches[0].slice(), ratings=family.map(r=>score(r[5])).filter(n=>n!==null);
+                    row[1]=key==='sword art online'?'Sword Art Online':aliasLookup.get(normalise(row[1]))||row[1];
+                    row[3]='';row[5]=ratings.length?String(Number((ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(2))):'';
+                    row[6]='';row[14]='';row.franchiseRows=family;return row;
+                });
+            }
+            function homeFranchiseCard(r) {
+                card(r[1],'Franchise collection',r[5]?'★ '+r[5]:'','',true,'','',[r[2],'',r[4]],'',r.franchiseRows);
+            }
+            function selectSeasonArtwork(entry,block,button) {
+                if(currentDetail!==entry)return;
+                const title=block.artTitle||entry.title, season=block.artSeason||(/^Season \d+/.test(block.label)?block.label:entry.season);
+                const info=resolveArtwork(title,season);
+                for(const control of $('detailSeasonFacts').querySelectorAll('.season-art-button')) control.setAttribute('aria-pressed',String(control===button));
+                const poster=$('detailPoster');poster.onerror=null;poster.hidden=true;poster.removeAttribute('src');poster.alt=title+' '+season+' cover';
+                displayDetailBanner(info,entry,poster);
+                resolveDetailPoster(info,entry,v86CinemaVersion);
+            }
+            async function resolveDetailPoster(info,entry,version) {
+                const poster=$('detailPoster'), active=()=>currentDetail===entry&&version===v86CinemaVersion&&$('animeDialog').open;
+                const candidates=[info.custom,info.direct,maintainedPoster(info.key),cached(info.key),info.parentDirect];
+                for (const url of new Set(candidates.filter(Boolean))) {
+                    if(!active())return;
+                    if(await preloadHeroImage(url,'high')) {if(active()){poster.src=url;poster.hidden=false;}return;}
+                }
+                const data=await maintainRelease(info),url=validURL(data?.coverImage?.extraLarge||data?.coverImage?.large);
+                if(active()&&url.startsWith('https://s4.anilist.co/')&&await preloadHeroImage(url,'high')&&active()){poster.src=url;poster.hidden=false;}
+            }
+            function renderIndividualReviews(entry) {
+                const host=$('individualReviews'), original=$('v3detailspoiler');host.replaceChildren();
+                const reviews=entry.individualReviews||[];host.hidden=!reviews.length;original.hidden=!!reviews.length;
+                if(!reviews.length)return;
+                for(const review of reviews){
+                    const item=node('details','','v3-spoiler individual-review'),summary=node('summary',review.label+(review.rating!=null?' · ★ '+review.rating:''));
+                    item.append(summary,node('p',review.text));host.append(item);
+                }
+                $('detailReviewSection').hidden=false;
+            }
+            function renderRelatedEntries(entry,card,trigger) {
+                const host=$('relatedEntryList');host.replaceChildren();
+                const matches=library().filter(r=>franchiseKey(r[1])===franchiseKey(entry.title)&& !(normalise(r[1])===normalise(entry.title)&&normalise(r[3])===normalise(entry.season)));
+                $('relatedEntries').hidden=!matches.length;
+                for(const r of matches){
+                    const info=resolveArtwork(r[1],r[3],r[14]),button=node('button','','related-entry');button.type='button';
+                    const url=info.custom||info.direct||cached(info.key);
+                    if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();button.append(img);}
+                    const text=node('span','','related-entry-text');text.append(node('strong',r[1]),node('small',[r[3],r[4],r[5]?'★ '+r[5]:''].filter(Boolean).join(' · ')));button.append(text,node('span','›'));
+                    button.onclick=()=>openAnimeDetails({title:r[1],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],season:r[3],parts:[r[2],r[3],r[4]],info},card,trigger);
+                    host.append(button);
+                }
+            }
+            document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleMetadataMaintenance();});
+            $('animeDialog').addEventListener('close',scheduleMetadataMaintenance);
 
             refreshCatalogueLayout();
             restoreSheet();
