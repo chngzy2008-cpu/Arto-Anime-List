@@ -2794,7 +2794,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     panel.append(node(selectable?'span':'h3',label,selectable?'season-fact-heading':''));
                     if (data) {
                         const release = [data.format,catalogueYear(data),data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
-                        for (const line of [release,data.studios?.join(', '),note || data.scope]) if (line) panel.append(node(selectable?'span':'div',line,selectable?'season-fact-line':''));
+                        const studios = (data.studios || []).filter(name=>String(name || '').trim());
+                        const studioLine = (studios.length > 1 ? 'Studios: ' : 'Studio: ') + (studios.join(', ') || 'TBA');
+                        for (const line of [release,studioLine,note || data.scope]) if (line) panel.append(node(selectable?'span':'div',line,selectable?'season-fact-line':''));
                         panel.append(node(selectable?'span':'div','Release status: '+(data.status || 'Not confirmed'),'season-fact-line'));
                     } else panel.append(node(selectable?'span':'div','Catalogue information not yet confirmed.',selectable?'season-fact-line':''));
                     const progress = watchingStatuses[index];
