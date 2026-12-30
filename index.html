@@ -1040,16 +1040,17 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 #detailPosition {font-size:12px;color:var(--muted);white-space:nowrap;}
 #detailCatalogueScope {font-size:11px;color:var(--muted);margin:4px 0;}
             /* V9.3.2 — individual catalogue season blocks */
-            #detailSeasonFacts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:8px;margin:10px 0;}
+            #detailSeasonFacts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;justify-items:stretch;gap:8px;margin:10px 0;}
             #detailSeasonFacts > :only-child {grid-column:1/-1;}
             @media(max-width:600px){#detailSeasonFacts {grid-template-columns:minmax(0,1fr);}}
             #detailSeasonFacts[hidden] {display:none;}
             .detail-season-fact {box-sizing:border-box;width:100%;min-width:0;height:100%;overflow-wrap:anywhere;background:#0e1722;border:1px solid #30475a;border-radius:8px;padding:10px;color:#a8c5da;font-size:12px;line-height:1.6;}
             .detail-season-fact h3 {color:var(--accent,#75d9ed);font-size:14px;margin:0 0 4px;}
-            button.detail-season-fact {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:inherit;font-size:12px;line-height:1.6;cursor:pointer;margin:0;appearance:none;}
-            button.detail-season-fact:hover,button.detail-season-fact:focus-visible {border-color:#75d9ed;box-shadow:none;color:#a8c5da;}
+            button.detail-season-fact {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:inherit;font-size:12px;line-height:1.6;cursor:pointer;margin:0;appearance:none;transition:none;}
+            button.detail-season-fact:hover {border-color:#30475a;box-shadow:none;color:#a8c5da;}
+            button.detail-season-fact:focus-visible {border-color:#30475a;box-shadow:none;color:#a8c5da;outline:2px solid #75d9ed;outline-offset:-3px;}
             button.detail-season-fact:not(:disabled):active {transform:none;}
-            button.detail-season-fact[aria-pressed="true"] {border-color:#75d9ed;background:#1a2b3b;}
+            button.detail-season-fact[aria-pressed="true"] {border-color:#30475a;background:#0e1722;box-shadow:inset 0 0 0 1px #75d9ed;}
             button.detail-season-fact .season-fact-heading {display:block;position:relative;padding-right:18px;color:var(--accent,#75d9ed);font-size:14px;font-weight:650;margin:0 0 4px;}
             button.detail-season-fact .season-fact-line {display:block;}
             button.detail-season-fact[aria-pressed="true"] .season-fact-heading::after {content:'✓';position:absolute;right:0;top:0;color:#75d9ed;}
