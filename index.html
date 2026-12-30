@@ -1053,6 +1053,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             button.detail-season-fact[aria-pressed="true"] {border-color:#30475a;background:#0e1722;box-shadow:inset 0 0 0 1px #75d9ed;}
             button.detail-season-fact .season-fact-heading {display:block;position:relative;padding-right:18px;color:var(--accent,#75d9ed);font-size:14px;font-weight:650;margin:0 0 4px;}
             button.detail-season-fact .season-fact-line {display:block;}
+            .detail-season-fact .season-watch-status {display:block;font-weight:600;color:#a8c5da;}
+            .detail-season-fact .season-watch-status[data-status="watched"] {color:#86c8ae;}
+            .detail-season-fact .season-watch-status[data-status="watching"] {color:#75d9ed;}
+            .detail-season-fact .season-watch-status[data-status="not-watched"] {color:#f3cf82;}
+            .detail-season-fact .season-watch-status[data-status="dropped"] {color:#a78bfa;}
             button.detail-season-fact[aria-pressed="true"] .season-fact-heading::after {content:'✓';position:absolute;right:0;top:0;color:#75d9ed;}
             #detailPosterFrame {position:relative;width:100%;aspect-ratio:2/3;min-width:0;overflow:hidden;border-radius:8px;background:#192d3d;}
             #animeDialog #detailPoster {width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;border:0;box-shadow:none;}
@@ -2726,12 +2731,57 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const sorted = [...new Set(years)].sort();
                 return sorted.length ? sorted[0] + (sorted.length > 1 ? ' – ' + sorted[sorted.length-1] : '') : 'TBA';
             }
+            // Personal progress is derived from the collection, not the official release status.
+            function seasonWatchStatus(value) {
+                const status = normalise(value);
+                if (status === 'done') return 'watched';
+                if (status === 'on-going') return 'watching';
+                if (status === 'dropped') return 'dropped';
+                if (/^(next|very high|high|medium|low|very low)$/.test(status)) return 'not-watched';
+                return '';
+            }
+            function catalogueWatchingStatuses(entry, blocks) {
+                const title = normalise(entry.title), family = franchiseKey(entry.title);
+                const combined = !!entry.favouriteDetails || !!entry.franchiseRows;
+                const sao = combined && family === 'sword art online' && title === family;
+                const sameTitle = (a,b) => normalise(a) === normalise(b) ||
+                    (family !== 'sword art online' && franchiseKey(a) === franchiseKey(b));
+                const matches = (entry.franchiseRows || library()).filter(r=>
+                    combined ? franchiseKey(r[1]) === family : sameTitle(r[1],entry.title));
+                const scopes = matches.map(r=>{
+                    const season = String(r[3] || '').trim();
+                    const arc = sao && /arc$/i.test(r[1]);
+                    const name = arc ? entry.title : r[1];
+                    const info = resolveArtwork(name,season,r[14]);
+                    const releases = catalogueSeasonBlocks({title:name,season,info});
+                    const labels = releases.length ? releases.map(b=>b.label) : v88SeasonTags(season);
+                    return {name,original:r[1],season,labels,status:seasonWatchStatus(r[4])};
+                }).filter(r=>r.status);
+                return blocks.map(block=>{
+                    const name = block.artTitle || entry.title;
+                    const label = normalise(block.artSeason || block.label);
+                    const movie = normalise(block.data?.format) === 'movie' || label.startsWith('movie');
+                    const seasonNumber = label.match(/^season\s+(\d+)/)?.[1];
+                    const matched = scopes.filter(r=>{
+                        if (!sameTitle(r.name,name)) return false;
+                        if (movie) return r.labels.some(l=>normalise(l)==='movie') || /movie/i.test(r.season);
+                        if (seasonNumber) return r.labels.some(l=>normalise(l).match(/^season\s+(\d+)/)?.[1]===seasonNumber);
+                        return r.labels.some(l=>normalise(l)===normalise(block.label)) ||
+                            (!r.labels.length && blocks.length===1);
+                    });
+                    const statuses = [...new Set(matched.map(r=>r.status))];
+                    if (statuses.length === 1) return statuses[0];
+                    if (statuses.length > 1) return 'mixed';
+                    return '';
+                });
+            }
             function renderCatalogueSeasonBlocks(entry, fallback) {
                 const host = $('detailSeasonFacts');
                 let blocks = catalogueSeasonBlocks(entry);
                 if (!blocks.length && fallback) blocks = [{label:normalise(fallback.format)==='movie'?'Movie':entry.season && entry.season!=='-'?entry.season:'Release information',data:fallback}];
                 host.replaceChildren();
-                for (const block of blocks) {
+                const watchingStatuses = catalogueWatchingStatuses(entry,blocks);
+                for (const [index,block] of blocks.entries()) {
                     const {label,data,note}=block;
                     const selectable = blocks.length > 1;
                     const panel = node(selectable ? 'button' : 'section','','detail-season-fact');
@@ -2744,8 +2794,15 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     panel.append(node(selectable?'span':'h3',label,selectable?'season-fact-heading':''));
                     if (data) {
                         const release = [data.format,catalogueYear(data),data.episodeLabel || (data.episodes && normalise(data.format)!=='movie' ? data.episodes+(data.episodes===1?' episode':' episodes'):'')].filter(Boolean).join(' · ');
-                        for (const line of [release,data.status,data.studios?.join(', '),note || data.scope]) if (line) panel.append(node(selectable?'span':'div',line,selectable?'season-fact-line':''));
+                        for (const line of [release,data.studios?.join(', '),note || data.scope]) if (line) panel.append(node(selectable?'span':'div',line,selectable?'season-fact-line':''));
+                        panel.append(node(selectable?'span':'div','Release status: '+(data.status || 'Not confirmed'),'season-fact-line'));
                     } else panel.append(node(selectable?'span':'div','Catalogue information not yet confirmed.',selectable?'season-fact-line':''));
+                    const progress = watchingStatuses[index];
+                    if (progress) {
+                        const status = node(selectable?'span':'div',{'watched':'Watched','watching':'Watching','not-watched':'Not watched','dropped':'Dropped','mixed':'Mixed watching progress'}[progress],'season-watch-status');
+                        status.dataset.status = progress;
+                        panel.append(status);
+                    }
                     host.append(panel);
                 }
                 host.hidden = !blocks.length;
