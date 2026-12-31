@@ -63,7 +63,6 @@
             .controls,
             .stats {
                 display: flex;
-                gap: px;
                 flex-wrap: wrap;
             }
 
@@ -580,23 +579,23 @@
                 .card:hover { transform: none; }
             }
         
-/* V3 optional presentation modes; original image sizing stays intact. */
-.v3-tools {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
-.v3-tools select {min-width:0;flex:0 1 auto;max-width:100%}
-.v3-panel {background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:16px;margin:16px 0;min-width:0}
-.v3-panel h3 {margin:0 0 12px;color:var(--cyan)}
-.v3-strip {display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x proximity;align-items:stretch}
-.v3-strip>.card {flex:0 0 190px;scroll-snap-align:start;min-width:0}
-.v3-tier {border-left:5px solid var(--tier-color);}
-.v3-tier .v3-strip>.card {flex-basis:160px}
-.v3-spoiler summary {cursor:pointer;color:var(--cyan);font-size:13px}
+/* Optional presentation modes; original image sizing stays intact. */
+.view-tools {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.view-tools select {min-width:0;flex:0 1 auto;max-width:100%}
+.feature-panel {background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:16px;margin:16px 0;min-width:0}
+.feature-panel h3 {margin:0 0 12px;color:var(--cyan)}
+.feature-strip {display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x proximity;align-items:stretch}
+.feature-strip>.card {flex:0 0 190px;scroll-snap-align:start;min-width:0}
+.tier-layout {border-left:5px solid var(--tier-color);}
+.tier-layout .feature-strip>.card {flex-basis:160px}
+.spoiler-panel summary {cursor:pointer;color:var(--cyan);font-size:13px}
 body[data-view="posters"] #grid .card.clickable .body>:not(h3):not(.details-trigger) {display:none}
 body[data-view="list"] #grid {display:flex;flex-direction:column}
 body[data-view="list"] #grid>.card {display:flex;flex-direction:row;align-items:flex-start}
 body[data-view="list"] #grid>.card>img,body[data-view="list"] #grid>.card>.poster {width:90px;height:auto;flex:0 0 90px}
 body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
-.v3-retry {display:block;margin:8px auto;padding:6px;font-size:12px}
-@media(max-width:600px){.v3-strip>.card{flex-basis:145px}.v3-tier .v3-strip>.card{flex-basis:125px}.v3-panel{padding:12px}.v3-tools button{font-size:12px}}
+.feature-retry {display:block;margin:8px auto;padding:6px;font-size:12px}
+@media(max-width:600px){.feature-strip>.card{flex-basis:145px}.tier-layout .feature-strip>.card{flex-basis:125px}.feature-panel{padding:12px}.view-tools button{font-size:12px}}
 
 /* Enhanced details: isolated from the main catalogue. */
 .card img { aspect-ratio: 2 / 3; object-fit: fill; }
@@ -627,20 +626,20 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
     }
 
     .nav-shell { animation-delay: 120ms; }
-    #status, .page-top, .v3-tools, #controls, #count, footer {
+    #status, .page-top, .view-tools, #controls, #count, footer {
         animation: arto-rise .55s var(--motion-ease) both;
     }
     .page-top { animation-delay: 100ms; }
-    .v3-tools, #controls { animation-delay: 150ms; }
-    #grid > .card, .v3-strip > .card, .stat, .hero-panel,
-    .dash-panel, .v3-panel {
+    .view-tools, #controls { animation-delay: 150ms; }
+    #grid > .card, .feature-strip > .card, .stat, .hero-panel,
+    .dash-panel, .feature-panel {
         animation: arto-rise .48s var(--motion-ease) both;
         animation-delay: 0ms;
     }
-    :is(#grid, .v3-strip, .stats, .dashboard) > :nth-child(2) { animation-delay: 35ms; }
-    :is(#grid, .v3-strip, .stats, .dashboard) > :nth-child(3) { animation-delay: 70ms; }
-    :is(#grid, .v3-strip, .stats, .dashboard) > :nth-child(4) { animation-delay: 105ms; }
-    :is(#grid, .v3-strip) > :nth-child(n+5):nth-child(-n+12) { animation-delay: 140ms; }
+    :is(#grid, .feature-strip, .stats, .dashboard) > :nth-child(2) { animation-delay: 35ms; }
+    :is(#grid, .feature-strip, .stats, .dashboard) > :nth-child(3) { animation-delay: 70ms; }
+    :is(#grid, .feature-strip, .stats, .dashboard) > :nth-child(4) { animation-delay: 105ms; }
+    :is(#grid, .feature-strip) > :nth-child(n+5):nth-child(-n+12) { animation-delay: 140ms; }
     /* Avoid stacking the old container animation over the new card motion. */
     .grid.page-enter { animation: none; }
     .hero-panel.page-enter { animation: arto-rise .48s var(--motion-ease) both; }
@@ -700,7 +699,7 @@ body[data-view="list"] #grid>.card>.body {flex:1;min-width:0}
 body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
 
 /* Tier List only: wrap cards into responsive rows, including Unranked. */
-#extra .v3-strip.tier-wrap {
+#extra .feature-strip.tier-wrap {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
     overflow: visible;
@@ -709,7 +708,7 @@ body[data-view="posters"] #grid .game-card .body > :not(h3) { display: none; }
 }
 #extra .tier-wrap > .card { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
-    #extra .v3-strip.tier-wrap {
+    #extra .feature-strip.tier-wrap {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 125px), 1fr));
         gap: 10px;
     }
@@ -809,12 +808,12 @@ body[data-theme4=crimson]{--accent:#ff9ba7;--base:#17090f;--panel:#301522;--glow
 body[data-theme4=violet]{--accent:#c7b5ff;--base:#100c20;--panel:#211a38;--glow:#392b61}
 body{--cyan:var(--accent);--surface:var(--panel);background:radial-gradient(ellipse at top right,var(--glow),var(--base) 65%);background-attachment:fixed}
 header{padding-block:34px} .brand h1{font-weight:400;letter-spacing:-.055em} .nav-shell{background:color-mix(in srgb,var(--base) 90%,transparent)}
-.card,.stat,.dash-panel,.v3-panel,#animeDialog,.controls{background:var(--panel);border-color:color-mix(in srgb,var(--accent) 22%,var(--panel));border-radius:16px}
+.card,.stat,.dash-panel,.feature-panel,#animeDialog,.controls{background:var(--panel);border-color:color-mix(in srgb,var(--accent) 22%,var(--panel));border-radius:16px}
 .card img{object-fit:cover} .tag,.eyebrow,.brand small,.card .details-trigger{color:var(--accent)}
 #animeDialog{width:min(1000px,96vw);max-height:90dvh} #animeDialog::before{height:380px;opacity:.45;filter:blur(3px)} .detail-layout{padding:32px;gap:30px;grid-template-columns:minmax(0,240px) minmax(0,1fr)}
 #detailRelease,#detailFacts,#detailStudio,#detailDates,#detailGenres{display:revert!important} [hidden]{display:none!important} #animeDialog [hidden]{display:none!important}
-.v4-group{grid-column:1/-1;border:1px solid var(--edge);border-radius:14px;padding:12px;background:var(--panel)} .v4-group summary{cursor:pointer;font-weight:700;padding:8px;color:var(--accent)} .v4-group .grid{margin-top:8px} .v4-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .v4-tools select{min-width:0;max-width:100%} .v3-tools input[type=checkbox]{min-width:0;width:auto;flex:none} .v4-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .v4-compare img{width:min(100%,180px);border-radius:10px} .v4-compare select{width:100%} .v4-release{padding:12px;border-bottom:1px solid var(--edge)}
-@media(max-width:760px){.detail-layout{grid-template-columns:1fr;padding:18px}.v4-compare{grid-template-columns:1fr} #nav{justify-content:flex-start} .v3-tools{font-size:12px}}
+.comparison-group{grid-column:1/-1;border:1px solid var(--edge);border-radius:14px;padding:12px;background:var(--panel)} .comparison-group summary{cursor:pointer;font-weight:700;padding:8px;color:var(--accent)} .comparison-group .grid{margin-top:8px} .comparison-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .comparison-tools select{min-width:0;max-width:100%} .view-tools input[type=checkbox]{min-width:0;width:auto;flex:none} .comparison-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} .comparison-panel img{width:min(100%,180px);border-radius:10px} .comparison-panel select{width:100%} .release-panel{padding:12px;border-bottom:1px solid var(--edge)}
+@media(max-width:760px){.detail-layout{grid-template-columns:1fr;padding:18px}.comparison-panel{grid-template-columns:1fr} #nav{justify-content:flex-start} .view-tools{font-size:12px}}
 .anime-entry-count { flex: 0 0 100%; font-size: 13px; color: var(--muted); padding: 4px 0; }
 
 /* ARTO — poster gallery and cinematic details */
@@ -826,7 +825,7 @@ body { --accent:#8bd8ed; --base:#080f19; --panel:#111d2b; --glow:#14283b; --edge
 .catalogue-layout {display:flex;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:9px;background:#101c29;overflow-x:auto;max-width:100%}
 .catalogue-layout button {white-space:nowrap;border:0;background:transparent;color:var(--muted);padding:8px 12px;font-size:12px;box-shadow:none}
 .catalogue-layout button[aria-pressed=true] {background:#283b4c;color:#e8edf4}
-.v3-tools {margin:0;gap:8px}
+.view-tools {margin:0;gap:8px}
 .controls {background:transparent;border:0;padding:0;gap:10px;margin:16px 0}
 .controls input,.controls select {background:#111d2b;border-color:#29394a;border-radius:7px}
 .grid {gap:26px 20px;--poster-min:220px;align-items:stretch}
@@ -886,8 +885,8 @@ body[data-view=list] #grid .watch-priority-meter {max-width:150px}
 @media(max-width:600px){.catalogue-layout button{padding:7px 8px}.page-actions{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.card .body h3{font-size:14px}.card .meta-chip{font-size:11px}body[data-view=list] #grid>.card{gap:12px}#animeDialog .detail-layout{grid-template-columns:minmax(0,92px) minmax(0,1fr);padding:0 16px 22px;gap:14px;margin-top:-40px}#animeDialog .detail-cover{margin:0}#animeDialog #detailTitle{font-size:23px}#animeDialog #detailOverview{margin-left:-106px;margin-top:32px}#animeDialog .detail-layout:has(.detail-cover[hidden]) #detailOverview{margin-left:0}}
 
 /* Restore original tier accents and refine catalogue surfaces. */
-.v3-panel.v3-tier {border-left:5px solid var(--tier-color);}
-.v3-panel.v3-tier > h3 {color:var(--tier-color);}
+.feature-panel.tier-layout {border-left:5px solid var(--tier-color);}
+.feature-panel.tier-layout > h3 {color:var(--tier-color);}
 .metric-track {background:#091a29;box-shadow:inset 0 0 0 1px #050e17;}
 .card {padding:7px;border-radius:12px;overflow:hidden;}
 .card .body {padding:10px 4px 5px;}
@@ -899,13 +898,13 @@ body[data-view=list] #grid>.card {border-radius:12px;}
 body[data-view=list] #grid .watch-priority-label {position:static;}
 @media(max-width:600px){.card{padding:5px}.card .rating.poster-score{top:11px;right:11px}#grid .watch-priority-label{top:10px;right:10px}}
 
-.v3-tools:has(#v3view){display:none!important}
+.view-tools:has(#v3view){display:none!important}
 
 /* Tier List: use the existing catalogue layout preferences. */
-body #extra .v3-strip.tier-wrap {--tier-poster-min:220px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tier-poster-min)),1fr));gap:26px 20px;}
-body[data-density=compact] #extra .v3-strip.tier-wrap {--tier-poster-min:165px;gap:18px 14px;}
+body #extra .feature-strip.tier-wrap {--tier-poster-min:220px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tier-poster-min)),1fr));gap:26px 20px;}
+body[data-density=compact] #extra .feature-strip.tier-wrap {--tier-poster-min:165px;gap:18px 14px;}
 
-body[data-view=list] #extra .v3-strip.tier-wrap {display:flex;flex-direction:column;gap:8px;}
+body[data-view=list] #extra .feature-strip.tier-wrap {display:flex;flex-direction:column;gap:8px;}
 body[data-view=list] #extra .tier-wrap>.card {flex:0 0 auto;flex-direction:row;align-items:flex-start;padding:14px 10px;gap:20px;transform:none;}
 body[data-view=list] #extra .tier-wrap>.card>img,body[data-view=list] #extra .tier-wrap>.card>.poster {width:88px;height:auto;flex:0 0 88px;}
 body[data-view=list] #extra .tier-wrap>.card>.body {flex:1;min-width:0;padding:3px 0;gap:7px;}
@@ -913,19 +912,19 @@ body[data-view=list] #extra .tier-wrap .card .body h3 {font-size:17px;}
 body[data-view=list] #extra .tier-wrap .card .rating.poster-score {position:static;order:-1;align-self:flex-start;background:transparent;padding:0;max-width:100%;}
 body[data-view=list] #extra .tier-wrap .card.clickable .review-block {display:block;}
 body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.details-trigger) {display:none;}
-@media(max-width:600px){body #extra .v3-strip.tier-wrap {--tier-poster-min:145px;gap:20px 12px;}body[data-density=compact] #extra .v3-strip.tier-wrap {--tier-poster-min:105px;}body[data-view=list] #extra .tier-wrap>.card {gap:12px;}}
+@media(max-width:600px){body #extra .feature-strip.tier-wrap {--tier-poster-min:145px;gap:20px 12px;}body[data-density=compact] #extra .feature-strip.tier-wrap {--tier-poster-min:105px;}body[data-view=list] #extra .tier-wrap>.card {gap:12px;}}
 
 /* Highest rated: wrap cards instead of horizontal scrolling. */
-#extra .v3-strip.highest-rated-wrap {flex-wrap:wrap;overflow:visible;scroll-snap-type:none;}
+#extra .feature-strip.highest-rated-wrap {flex-wrap:wrap;overflow:visible;scroll-snap-type:none;}
 #extra .highest-rated-wrap > .card {max-width:100%;}
 
 /* Clickable tier headings and 86-specific banner framing. */
-#extra .v3-panel > h3:has(.tier-heading-toggle) { margin-bottom: 12px; }
+#extra .feature-panel > h3:has(.tier-heading-toggle) { margin-bottom: 12px; }
 #extra .tier-heading-toggle { display:flex; align-items:center; justify-content:space-between; width:100%; padding:4px 0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; box-shadow:none; }
 #extra .tier-heading-toggle:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
 #extra .tier-chevron { width:10px; height:10px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(225deg); margin:4px 8px; flex:none; }
 #extra .tier-heading-toggle[aria-expanded="false"] .tier-chevron { transform:rotate(45deg); }
-#extra .v3-strip.tier-wrap[hidden] { display:none !important; }
+#extra .feature-strip.tier-wrap[hidden] { display:none !important; }
 @media(min-width:761px) {
  #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::before { background-size:auto 100%; background-position:right center; background-repeat:no-repeat; background-color:#102638; }
 }
@@ -944,7 +943,7 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
 }
 
 
-/* V8.6 — additive catalogue and banner presentation. */
+/* Additive catalogue and banner presentation. */
 #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::before,
 #hero .hero-stage > .hero-panel.hero-86.hero-fallback::before {inset:0;background-size:cover;background-position:center center;filter:none;opacity:1;}
 #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::after,
@@ -953,56 +952,56 @@ body[data-view=posters] #extra .tier-wrap .card.clickable .body>:not(h3):not(.de
     #hero .hero-stage > .hero-panel.hero-86:not(.hero-fallback)::after,
     #hero .hero-stage > .hero-panel.hero-86.hero-fallback::after {background:linear-gradient(0deg,#07121ff5 8%,#07121f99 48%,transparent 90%);}
 }
-#extra .v86-home-panel {background:#0E1722;border-color:#30475A;}
-#extra .v86-home-panel > h3 {color:#75D9ED;}
-#extra .v86-home-panel .v3-strip > .card {background:#1A2B3B;border-color:#30475A;}
+#extra .home-panel {background:#0E1722;border-color:#30475A;}
+#extra .home-panel > h3 {color:#75D9ED;}
+#extra .home-panel .feature-strip > .card {background:#1A2B3B;border-color:#30475A;}
 .detail-cinema:not(.has-banner)::before {inset:0;filter:none;opacity:1;background-image:none;background-color:transparent;}
 .detail-cinema:not(.has-banner) {background:linear-gradient(125deg,#294754,#172638 55%,#111d2b);}
-.detail-cinema.v86-poster:not(.has-banner)::before {background-image:var(--detail-image);background-size:cover;background-position:center 30%;background-repeat:no-repeat;}
+.detail-cinema.home-poster:not(.has-banner)::before {background-image:var(--detail-image);background-size:cover;background-position:center 30%;background-repeat:no-repeat;}
 
-/* V8.7 — centred favourites podium; the remaining cards use the existing grid. */
-#grid > .v87-podium {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,216px) minmax(0,236px) minmax(0,216px);gap:14px;align-items:end;justify-content:center;width:min(100%,720px);margin:0 auto 12px;min-width:0;}
-#grid .v87-podium > .card {min-width:0;align-self:end;border:1px solid var(--podium-color);overflow:hidden;}
-#grid .v87-podium > .v87-rank-1 {grid-column:2;grid-row:1;--podium-color:#DAB66E;--podium-step:44px;background:#18232F;}
-#grid .v87-podium > .v87-rank-2 {grid-column:1;grid-row:1;--podium-color:#9CAFC3;--podium-step:26px;}
-#grid .v87-podium > .v87-rank-3 {grid-column:3;grid-row:1;--podium-color:#B98A67;--podium-step:16px;}
-#grid .v87-podium .v87-podium-rank {color:var(--podium-color);font-size:clamp(16px,2vw,26px);font-weight:700;text-align:center;padding:6px 0 10px;line-height:1.2;}
-#grid .v87-podium .body {min-height:86px;text-align:center;align-items:center;overflow-wrap:anywhere;}
-#grid .v87-podium .body .details-trigger {align-self:center;text-align:center;}
-#grid .v87-podium .body > .tag {display:none;}
-#grid .v87-podium .v87-podium-step {display:flex;align-items:center;justify-content:center;min-height:var(--podium-step);background:var(--podium-color);color:#0B121B;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.05em;margin-top:5px;}
-#grid .v87-podium > .card:hover {border-color:var(--podium-color);}
+/* Centred favourites podium; the remaining cards use the existing grid. */
+#grid > .favourites-podium {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,216px) minmax(0,236px) minmax(0,216px);gap:14px;align-items:end;justify-content:center;width:min(100%,720px);margin:0 auto 12px;min-width:0;}
+#grid .favourites-podium > .card {min-width:0;align-self:end;border:1px solid var(--podium-color);overflow:hidden;}
+#grid .favourites-podium > .podium-rank-1 {grid-column:2;grid-row:1;--podium-color:#DAB66E;--podium-step:44px;background:#18232F;}
+#grid .favourites-podium > .podium-rank-2 {grid-column:1;grid-row:1;--podium-color:#9CAFC3;--podium-step:26px;}
+#grid .favourites-podium > .podium-rank-3 {grid-column:3;grid-row:1;--podium-color:#B98A67;--podium-step:16px;}
+#grid .favourites-podium .favourites-podium-rank {color:var(--podium-color);font-size:clamp(16px,2vw,26px);font-weight:700;text-align:center;padding:6px 0 10px;line-height:1.2;}
+#grid .favourites-podium .body {min-height:86px;text-align:center;align-items:center;overflow-wrap:anywhere;}
+#grid .favourites-podium .body .details-trigger {align-self:center;text-align:center;}
+#grid .favourites-podium .body > .tag {display:none;}
+#grid .favourites-podium .favourites-podium-step {display:flex;align-items:center;justify-content:center;min-height:var(--podium-step);background:var(--podium-color);color:#0B121B;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.05em;margin-top:5px;}
+#grid .favourites-podium > .card:hover {border-color:var(--podium-color);}
 @media(max-width:760px){
-    #grid > .v87-podium {gap:8px;margin-bottom:6px;}
-    #grid .v87-podium .body {min-height:74px;padding:8px 1px 4px;}
-    #grid .v87-podium .body h3 {font-size:clamp(10px,2.4vw,14px);}
-    #grid .v87-podium .body .details-trigger {font-size:clamp(9px,2.2vw,12px);}
-    #grid .v87-podium .v87-podium-step {font-size:clamp(8px,2vw,11px);letter-spacing:0;}
+    #grid > .favourites-podium {gap:8px;margin-bottom:6px;}
+    #grid .favourites-podium .body {min-height:74px;padding:8px 1px 4px;}
+    #grid .favourites-podium .body h3 {font-size:clamp(10px,2.4vw,14px);}
+    #grid .favourites-podium .body .details-trigger {font-size:clamp(9px,2.2vw,12px);}
+    #grid .favourites-podium .favourites-podium-step {font-size:clamp(8px,2vw,11px);letter-spacing:0;}
 }
 
-/* V8.8 — uniform catalogue metadata tags. */
-.card .meta-parts.v88-meta {gap:4px;flex-wrap:wrap;align-items:center;}
-.v88-meta .meta-chip {display:inline-block;border:1px solid var(--chip-edge,#365467);background:var(--chip-bg,#203646);color:var(--chip-ink,#B4D4E5);padding:3px 5px;border-radius:5px;font-size:11px;font-weight:500;line-height:1.35;max-width:100%;overflow-wrap:anywhere;}
-.v88-meta .meta-chip::before {content:none;}
-.v88-meta .season-chip {--chip-bg:#1B2B3B;--chip-ink:#C1D7E6;--chip-edge:#30475A;}
-.v88-meta .status-done {--chip-bg:#17332D;--chip-ink:#86C8AE;--chip-edge:#365E50;}
-.v88-meta .status-ongoing {--chip-bg:#143542;--chip-ink:#75D9ED;--chip-edge:#2C6475;}
-.v88-meta .status-next {--chip-bg:#382F20;--chip-ink:#F3CF82;--chip-edge:#77603A;}
-.v88-meta .status-very-high {--chip-bg:#38212D;--chip-ink:#FF8CA5;--chip-edge:#794453;}
-.v88-meta .status-high {--chip-bg:#38291F;--chip-ink:#FFB477;--chip-edge:#795338;}
-.v88-meta .status-medium {--chip-bg:#34331F;--chip-ink:#DDD38A;--chip-edge:#69623A;}
-.v88-meta .status-low {--chip-bg:#202D3D;--chip-ink:#93B6E5;--chip-edge:#3B5474;}
-.v88-meta .status-very-low {--chip-bg:#292D35;--chip-ink:#9CA6B5;--chip-edge:#444C58;}
-.v88-meta .status-dropped {--chip-bg:#2D243D;--chip-ink:#A78BFA;--chip-edge:#594674;}
-.v88-meta .status-upcoming {--chip-bg:#30273F;--chip-ink:#B9A0ED;--chip-edge:#57476E;}
-.v88-meta .status-other {--chip-bg:#1B2B3B;--chip-ink:#B4C6D6;--chip-edge:#30475A;}
-body[data-view=posters] .card.clickable .body > .v88-meta {display:none;}
-body[data-view=list] #extra .v86-home-panel .v3-strip {display:flex;flex-direction:column;gap:8px;}
-body[data-view=list] #extra .v86-home-panel .v3-strip > .card {flex:0 0 auto;flex-direction:row;align-items:flex-start;padding:14px 10px;gap:20px;transform:none;}
-body[data-view=list] #extra .v86-home-panel .v3-strip > .card > img,body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .poster {width:88px;height:auto;flex:0 0 88px;}
-body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .body {flex:1;min-width:0;}
+/* Uniform catalogue metadata tags. */
+.card .meta-parts.anime-meta {gap:4px;flex-wrap:wrap;align-items:center;}
+.anime-meta .meta-chip {display:inline-block;border:1px solid var(--chip-edge,#365467);background:var(--chip-bg,#203646);color:var(--chip-ink,#B4D4E5);padding:3px 5px;border-radius:5px;font-size:11px;font-weight:500;line-height:1.35;max-width:100%;overflow-wrap:anywhere;}
+.anime-meta .meta-chip::before {content:none;}
+.anime-meta .season-chip {--chip-bg:#1B2B3B;--chip-ink:#C1D7E6;--chip-edge:#30475A;}
+.anime-meta .status-done {--chip-bg:#17332D;--chip-ink:#86C8AE;--chip-edge:#365E50;}
+.anime-meta .status-ongoing {--chip-bg:#143542;--chip-ink:#75D9ED;--chip-edge:#2C6475;}
+.anime-meta .status-next {--chip-bg:#382F20;--chip-ink:#F3CF82;--chip-edge:#77603A;}
+.anime-meta .status-very-high {--chip-bg:#38212D;--chip-ink:#FF8CA5;--chip-edge:#794453;}
+.anime-meta .status-high {--chip-bg:#38291F;--chip-ink:#FFB477;--chip-edge:#795338;}
+.anime-meta .status-medium {--chip-bg:#34331F;--chip-ink:#DDD38A;--chip-edge:#69623A;}
+.anime-meta .status-low {--chip-bg:#202D3D;--chip-ink:#93B6E5;--chip-edge:#3B5474;}
+.anime-meta .status-very-low {--chip-bg:#292D35;--chip-ink:#9CA6B5;--chip-edge:#444C58;}
+.anime-meta .status-dropped {--chip-bg:#2D243D;--chip-ink:#A78BFA;--chip-edge:#594674;}
+.anime-meta .status-upcoming {--chip-bg:#30273F;--chip-ink:#B9A0ED;--chip-edge:#57476E;}
+.anime-meta .status-other {--chip-bg:#1B2B3B;--chip-ink:#B4C6D6;--chip-edge:#30475A;}
+body[data-view=posters] .card.clickable .body > .anime-meta {display:none;}
+body[data-view=list] #extra .home-panel .feature-strip {display:flex;flex-direction:column;gap:8px;}
+body[data-view=list] #extra .home-panel .feature-strip > .card {flex:0 0 auto;flex-direction:row;align-items:flex-start;padding:14px 10px;gap:20px;transform:none;}
+body[data-view=list] #extra .home-panel .feature-strip > .card > img,body[data-view=list] #extra .home-panel .feature-strip > .card > .poster {width:88px;height:auto;flex:0 0 88px;}
+body[data-view=list] #extra .home-panel .feature-strip > .card > .body {flex:1;min-width:0;}
 
-/* V9 — existing navy palette, local collection information. */
+/* Existing navy palette, local collection information. */
 #animeDialog .detail-info > #detailRating {font-size:24px;font-weight:650;margin:10px 0;}
 #animeDialog .detail-layout {margin-top:-48px;}
 #animeDialog .detail-info {min-width:0;}
@@ -1010,7 +1009,7 @@ body[data-view=list] #extra .v86-home-panel .v3-strip > .card > .body {flex:1;mi
 #animeDialog #detailSynopsis {white-space:pre-line;line-height:1.65;}
 #animeDialog #detailReview {white-space:pre-line;}
 #animeDialog #detailReviewSection {background:#1A2B3B;border:1px solid #30475A;border-radius:8px;padding:16px;}
-#animeDialog .v88-meta {display:flex;flex-wrap:wrap;gap:5px;}
+#animeDialog .anime-meta {display:flex;flex-wrap:wrap;gap:5px;}
 .watch-priority-count {background:color-mix(in srgb,var(--watch-priority-color) 13%,#121E2B);color:var(--watch-priority-color);border:1px solid color-mix(in srgb,var(--watch-priority-color) 32%,#30475A);border-radius:5px;padding:3px 8px;margin-left:0;}
 .watch-priority-chevron {margin-left:auto;}
 body[data-view=posters] :is(#grid,#extra) .card.clickable .body {position:absolute;inset:auto 7px 7px;z-index:3;padding:24px 9px 9px;background:linear-gradient(0deg,#080f19fa 0%,#080f19ed 70%,transparent);border-radius:0 0 6px 6px;opacity:0;pointer-events:none;transition:opacity .18s ease;}
@@ -1018,11 +1017,11 @@ body[data-view=posters] :is(#grid,#extra) .card.clickable:is(:hover,:focus-withi
 body[data-view=posters] :is(#grid,#extra) .card.clickable .body > :not(h3):not(.rating):not(.details-trigger) {display:none!important;}
 
 body[data-view=posters] :is(#grid,#extra) .card.clickable .body > h3 {color:#E4EBF3;}
-body[data-view=posters] #grid .v87-podium .card .body {bottom:50px;min-height:0;}
+body[data-view=posters] #grid .favourites-podium .card .body {bottom:50px;min-height:0;}
 @media(hover:none) {body[data-view=posters] :is(#grid,#extra) .card.clickable .body {opacity:1;pointer-events:auto;}}
 @media(prefers-reduced-motion:reduce) {body[data-view=posters] :is(#grid,#extra) .card.clickable .body {transition:none;}}
 
-/* V9.3 — rating palette, stable loading states and detail navigation. */
+/* Rating palette, stable loading states and detail navigation. */
 .card .rating[data-rating-band=perfect] {--rating-bg:#382F20;--rating-ink:#F3CF82;--rating-edge:#77603A;}
 .card .rating[data-rating-band=outstanding] {--rating-bg:#17332D;--rating-ink:#86C8AE;--rating-edge:#365E50;}
 .card .rating[data-rating-band=excellent] {--rating-bg:#143542;--rating-ink:#75D9ED;--rating-edge:#2C6475;}
@@ -1039,7 +1038,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 .detail-navigation button:disabled {opacity:.35;cursor:default;}
 #detailPosition {font-size:12px;color:var(--muted);white-space:nowrap;}
 #detailCatalogueScope {font-size:11px;color:var(--muted);margin:4px 0;}
-            /* V9.3.2 — individual catalogue season blocks */
+            /* Individual catalogue season blocks */
             #detailSeasonFacts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;justify-items:stretch;gap:8px;margin:10px 0;}
             #detailSeasonFacts > :only-child {grid-column:1/-1;}
             @media(max-width:600px){#detailSeasonFacts {grid-template-columns:minmax(0,1fr);}}
@@ -1094,7 +1093,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .review-rating {margin-left:auto;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;}
             #individualReviews[hidden],#relatedEntries[hidden],#detailReview[hidden] {display:none;}
 
-            /* V9.4 — catalogue and statistics presentation */
+            /* Catalogue and statistics presentation */
             .meta-chip.release-upcoming {background:#2D243D;color:#B9A4F1;border:1px solid #594674;}
             .meta-chip.release-airing {background:#143542;color:#75D9ED;border:1px solid #2C6475;}
             .collection-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:14px;}
@@ -1121,14 +1120,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .ratings-column-bar[data-band=average] {background:#9CA6B5;}
             .ratings-column-bar[data-band=low] {background:#FF8CA5;}
 
-            /* V9.5 — slide-owned progress and local viewing statistics. */
+            /* Slide-owned progress and local viewing statistics. */
             #hero .hero-progress-track {position:absolute;z-index:2;bottom:0;left:0;right:0;height:4px;background:#30475A;pointer-events:none;overflow:hidden;}
             #hero .hero-progress-fill {width:100%;height:100%;background:#75D9ED;transform:scaleX(0);transform-origin:left center;}
             #extra .upcoming-release {color:#A8C5DA;font-size:12px;margin:5px 0;}
             .viewing-overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0;}
             .viewing-total {font-size:clamp(25px,4vw,38px);color:#75D9ED;display:block;margin:8px 0;}
             .viewing-note {color:var(--muted,#A8C5DA);font-size:12px;line-height:1.6;}
-            /* V9.8 — favourite ranks, local collection history and sync notices. */
+            /* Favourite ranks, local collection history and sync notices. */
             .card .favourite-rank-overlay {position:absolute;top:14px;left:14px;z-index:4;background:#080f19ed;color:#8bd4e5;border:1px solid #365467;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600;line-height:1.3;pointer-events:none;}
             body:not([data-view=list]) .card .favourite-rank-label {display:none;}
             body[data-view=list] .card .favourite-rank-overlay {display:none;}
@@ -1142,7 +1141,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             .sync-notice {position:fixed;right:18px;bottom:18px;z-index:1000;width:min(340px,calc(100vw - 36px));box-sizing:border-box;background:#121e2b;border:1px solid #365467;border-radius:10px;padding:16px;color:#c1d7e6;box-shadow:0 8px 24px #0007;}
             .sync-notice strong {color:#8bd4e5;}.sync-notice p {font-size:13px;margin:8px 0;}.sync-notice button {margin-top:6px;}
 
-            /* V9.8.4 — versioned website update notice. */
+            /* Versioned website update notice. */
             #updateNotice {position:fixed;inset:0;width:calc(100% - 32px);max-width:560px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:clamp(16px,4vw,24px);overflow:auto;overscroll-behavior:contain;border:1px solid #365467;border-radius:16px;background:#121e2b;color:#e1f5ff;box-shadow:0 16px 48px #0008;}
             #updateNotice::backdrop {background:#080d14e0;}
             html.update-notice-open {overflow:hidden;}
@@ -1184,7 +1183,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     <div class="catalogue-layout" id="catalogueLayout" role="group" aria-label="Catalogue layout"><button type="button" data-layout="compact" aria-pressed="false">Standard</button><button type="button" data-layout="list" aria-pressed="false">List</button><button type="button" data-layout="posters" aria-pressed="false">Poster</button></div>
                 </div>
             </div>
-            <div class="v3-tools" aria-label="Display settings">
+            <div class="view-tools" aria-label="Display settings">
 <label for="v3view">View</label><select id="v3view"><option value="cards">Standard</option><option value="posters">Poster</option><option value="list">List</option></select>
 </div><div id="stats" class="stats"></div>
             <div id="hero" hidden></div>
@@ -1262,7 +1261,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // ===========================================================
             const ID = '10fDap3XoO8Hnq4b0c_UryWwvPbZdYTtMLPtCfO-x564';
             const SHEET_CACHE = 'arto-sheet-v1:' + ID;
-            // V9.8 — read-only collection snapshot, updated 31 December 2026.
+            // Read-only collection snapshot, updated 31 December 2026.
             const SNAPSHOT_TIME = 1798652722715;
             const collectionSnapshot = [
                 ["1","MF Ghost","Sports","All Seasons(3)","Done","6","Its just for racing, and too much fan service for a racing anime","","Fullmetal Alchemist: Brotherhood","Action","Crow","Attack on Titan","Attack on Titan 3","Perfect for aot fan, only if you are aot fan, not worth the price, but worth the passion"],
@@ -1411,7 +1410,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             const ANI = path => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/' + path;
 
             const directPosters = {
-                // V9.8.3 — predefined releases for the four new collection entries.
+                // Predefined releases for the four new collection entries.
                 "Kaguya-sama: Love is War": ANI('large/bx101921-ufrjLzhSz7L1.jpg'),
                 "Kaguya-sama: Love is War Season 2": ANI('large/bx112641-zoGC8d6FaPXU.jpg'),
                 "Kaguya-sama: Love is War Season 3": ANI('large/bx125367-1yuq9NFcQuLI.png'),
@@ -1436,7 +1435,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 "Rascal Does Not Dream": ANI('large/bx101291-wfEdgPqtfU0l.jpg'),
                 "Fate": ANI('large/bx356-mTpMvtillumS.png'),
 
-                // V9.6.2 — exact AniList sequel covers, captured in the development-time metadata snapshot.
+                // Exact AniList sequel covers, captured in the development-time metadata snapshot.
                 "Cyberpunk: Edgerunners Season 2": ANI('large/bx195539-4LdfmKIHzuxr.png'),
                 "Rising of Shield Hero Season 3": ANI('large/bx111322-2jQMDQva4YD7.png'),
                 "Rising of Shield Hero Season 4": ANI('large/bx173780-O7v1YfXg61JT.png'),
@@ -1787,7 +1786,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             };
             const detailMalLookup = lookup(detailMalIds);
             const detailAniIds = {
-                // V9.8.3 — predefined releases for the four new collection entries.
+                // Predefined releases for the four new collection entries.
                 "Kaguya-sama: Love is War": 101921,
                 "Kaguya-sama: Love is War Season 2": 112641,
                 "Kaguya-sama: Love is War Season 3": 125367,
@@ -1812,7 +1811,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 "Rascal Does Not Dream": 101291,
                 "Fate": 356,
 
-                // V9.6.2 — exact sequel records, not guessed title searches.
+                // Exact sequel records, not guessed title searches.
                 'Cyberpunk: Edgerunners Season 2': 195539,
                 'Rising of Shield Hero Season 3': 111322,
                 'Rising of Shield Hero Season 4': 173780,
@@ -1886,7 +1885,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (el?.isConnected) {
                     el.classList.remove('is-loading');
                     el.textContent = text;
-                    const retry=node('button','Retry artwork','v3-retry'); retry.type='button'; retry.onclick=e=>{e.stopPropagation(); failed.clear(); failedImageURLs.clear(); const host=el.closest('.card'); if(host){const trigger=host.querySelector('.details-trigger'); const entry=host._v3entry; if(entry){el.textContent='◈ ARTWORK';cover(entry.title,el,entry.season,entry.override,0);return;}} load(true);};el.append(retry);
+                    const retry=node('button','Retry artwork','feature-retry'); retry.type='button'; retry.onclick=e=>{e.stopPropagation(); failed.clear(); failedImageURLs.clear(); const host=el.closest('.card'); if(host){const trigger=host.querySelector('.details-trigger'); const entry=host._catalogueEntry; if(entry){el.textContent='◈ ARTWORK';cover(entry.title,el,entry.season,entry.override,0);return;}} load(true);};el.append(retry);
                 }
             }
 
@@ -2279,7 +2278,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // Optional P = recommendation poster URL; Q = favourite poster URL.
             // ===========================================================
 
-            // V9.8 — local history and collection change tracking.
+            // Local history and collection change tracking.
             const RECENT_ADDED = 'arto-recent-added-v98:'+ID, RECENT_VIEWED = 'arto-recent-viewed-v98:'+ID;
             const recentLimit = 6;
             function readRecent(key) {
@@ -2405,7 +2404,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (changed) {
                         filters();
                         render();
-                        v3OpenLink();
+                        openDeepLink();
                         refreshUpdateJumps();
                     }
                 };
@@ -2467,7 +2466,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             // https://www.primevideo.com/detail/0TZ1D55TB7Z1BXMNJ105YAGT8O/
             // ===========================================================
             const instantSynopses = {
-                // V9.8.3 — predefined releases for the four new collection entries.
+                // Predefined releases for the four new collection entries.
                 "Kaguya-sama: Love is War": "At an elite academy, student council president Miyuki Shirogane and vice president Kaguya Shinomiya turn their mutual attraction into a battle of wits, each determined to make the other confess first.",
                 "Kaguya-sama: Love is War Season 2": "As the student council faces a new school term, Kaguya and Miyuki continue their romantic mind games. New responsibilities and friendships make their feelings increasingly difficult to hide.",
                 "Kaguya-sama: Love is War Season 3": "The approaching cultural festival pushes Kaguya and Miyuki to reconsider their elaborate strategies. Their friends face romantic complications of their own as the rivalry approaches a turning point.",
@@ -2617,12 +2616,12 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             };
             const instantSynopsisLookup = lookup(instantSynopses);
 
-            // V9.3.1 — local catalogue facts for all current collection release keys.
+            // Local catalogue facts for all current collection release keys.
             // Combined seasons and arcs show the matched release, not a guessed total.
             // Snapshot: 2026-12-29. Missing or unconfirmed fields are omitted.
             // Recent catalogue fields checked against AniList; dates use Japanese releases.
             const instantCatalogueFacts = {
-                // V9.8.3 — predefined releases for the four new collection entries.
+                // Predefined releases for the four new collection entries.
                 "Kaguya-sama: Love is War": {"format":"TV","year":2019,"episodes":12,"duration":24,"status":"Finished","studios":["A-1 Pictures"]},
                 "Kaguya-sama: Love is War Season 2": {"format":"TV","year":2020,"episodes":12,"duration":25,"status":"Finished","studios":["A-1 Pictures"]},
                 "Kaguya-sama: Love is War Season 3": {"format":"TV","year":2022,"episodes":13,"duration":24,"status":"Finished","studios":["A-1 Pictures"]},
@@ -2647,7 +2646,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 "Rascal Does Not Dream": {"format":"TV","year":2018,"episodes":13,"duration":25,"status":"Finished","studios":["CloverWorks"]},
                 "Fate": {"format":"TV","year":2006,"episodes":24,"duration":24,"status":"Finished","studios":["Studio DEEN"]},
 
-                // V9.3.3 — recommendation release presets (AniList).
+                // Recommendation release presets (AniList).
                 "Fullmetal Alchemist: Brotherhood": {format:"TV",year:2009,episodes:64,status:'Finished',studios:["bones"]},
                 "Made in Abyss": {format:"TV",year:2017,episodes:13,status:'Finished',studios:["Kinema Citrus"]},
                 "Parasyte: The Maxim": {format:"TV",year:2014,episodes:24,status:'Finished',studios:["MADHOUSE"]},
@@ -2740,7 +2739,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 'Devil\'s Crest': {format:'ONA',year:2026,status:'Airing',studios:['Production I.G'],start:'2026-11-06'},
             };
             const instantCatalogueLookup = lookup(instantCatalogueFacts);
-            // V9.5 — approximate feature runtimes and episode lengths in minutes.
+            // Approximate feature runtimes and episode lengths in minutes.
             // Unknown episodic runtimes use a labelled 24-minute estimate, not a claim of exact duration.
             const instantMovieMinutes = lookup({
                 'Suzume':122, 'Your Name.':106, 'A Silent Voice':130,
@@ -2763,7 +2762,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function cataloguePreset(info) { const base=instantCatalogueLookup.get(normalise(info.key)); return maintainedFacts(info,base); }
 
 
-            // V9.3.2 — season presets; missing dates are deliberately omitted.
+            // Season presets; missing dates are deliberately omitted.
             const instantSeasonFacts = {
                 "Hell's Paradise": {2:{format:'TV',year:2026,episodes:12,status:'Finished',studios:['MAPPA']}},
                 'Bungo Stray Dogs': {
@@ -2805,7 +2804,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
             };
             const instantSeasonLookup = lookup(instantSeasonFacts);
-            // V9.3.3 — one catalogue layout for every anime details entry point.
+            // One catalogue layout for every anime details entry point.
             function catalogueSeasonNumbers(season, known) {
                 season = season.replace(/\s*\((?:Not Out Yet|Airing)\)\s*$/i, '').trim();
                 const all = season.match(/^All Seasons?\s*\(\s*(\d+)\s*\)$/i);
@@ -2820,7 +2819,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
                 return [...new Set(numbers)].sort((a,b)=>a-b);
             }
-            // V9.8.3 — named installments, kept separate from numbered season scopes.
+            // Named installments, kept separate from numbered season scopes.
             const namedFranchiseReleases = lookup({"Kaguya-sama: Love is War":[["Kaguya-sama: Love is War","Season 1","Season 1",false],["Kaguya-sama: Love is War Season 2","Season 2","Season 2",false],["Kaguya-sama: Love is War Season 3","Season 3","Season 3",false],["Kaguya-sama: Love is War -The First Kiss That Never Ends-","TV special","Kaguya-sama: Love is War -The First Kiss That Never Ends-",false],["Kaguya-sama: Love Is War -Stairway to Adulthood-","Special","Kaguya-sama: Love Is War -Stairway to Adulthood-",true],["Kaguya-sama wa Kokurasetai: Kanketsu-hen","Movie","Kaguya-sama wa Kokurasetai: Kanketsu-hen",false]],"Rascal Does Not Dream":[["Rascal Does Not Dream of Bunny Girl Senpai","Season 1","Rascal Does Not Dream of Bunny Girl Senpai",false],["Rascal Does Not Dream of a Dreaming Girl","Movie","Rascal Does Not Dream of a Dreaming Girl",false],["Rascal Does Not Dream of a Sister Venturing Out","Movie","Rascal Does Not Dream of a Sister Venturing Out",false],["Rascal Does Not Dream of a Knapsack Kid","Movie","Rascal Does Not Dream of a Knapsack Kid",false],["Rascal Does Not Dream of Santa Claus","Season 2","Rascal Does Not Dream of Santa Claus",false],["Rascal Does Not Dream of a Dear Friend","Movie","Rascal Does Not Dream of a Dear Friend",false]],"Fate":[["Fate/stay night","Season 1","Fate/stay night",false],["Fate/Zero","Season 1","Fate/Zero",false],["Fate/Zero Season 2","Season 2","Fate/Zero",false],["Fate/stay night: Unlimited Blade Works","Season 1","Fate/stay night: Unlimited Blade Works",false],["Fate/stay night: Unlimited Blade Works Season 2","Season 2","Fate/stay night: Unlimited Blade Works",false],["Fate/stay night [Heaven's Feel] I. presage flower","Movie","Fate/stay night [Heaven's Feel] I. presage flower",false],["Fate/stay night [Heaven's Feel] II. lost butterfly","Movie","Fate/stay night [Heaven's Feel] II. lost butterfly",false],["Fate/stay night [Heaven's Feel] III. spring song","Movie","Fate/stay night [Heaven's Feel] III. spring song",false]]});
             function namedFranchiseBlocks(entry) {
                 const list=namedFranchiseReleases.get(normalise(entry.title));
@@ -2910,7 +2909,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const name = arc ? entry.title : r[1];
                     const info = resolveArtwork(name,season,r[14]);
                     const releases = catalogueSeasonBlocks({title:name,season,info});
-                    const labels = releases.length ? releases.map(b=>b.label) : v88SeasonTags(season);
+                    const labels = releases.length ? releases.map(b=>b.label) : seasonTags(season);
                     return {name,original:r[1],season,labels,status:seasonWatchStatus(r[4])};
                 }).filter(r=>r.status);
                 return blocks.map(block=>{
@@ -2970,7 +2969,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 return blocks.length > 0;
             }
 
-            // V9.4 — release indicators use the selected release, never personal priority.
+            // Release indicators use the selected release, never personal priority.
             function cardReleaseStatus(entry) {
                 const statuses = catalogueSeasonBlocks(entry).map(block => normalise(block.data?.status || ''));
                 if (statuses.some(status => /^(airing|releasing|currently airing)$/.test(status))) return 'Airing';
@@ -3305,8 +3304,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         recommendation: (context || page) === 'Recommendations by Friends',
                         info: resolveArtwork(title, season, override)
                     };
-                    c._v3entry={...entry,override};
-                    if (metadata.classList.contains('v88-meta') && art) {
+                    c._catalogueEntry={...entry,override};
+                    if (metadata.classList.contains('anime-meta') && art) {
                         const release = cardReleaseStatus(entry);
                         if (release) {
                             metadata.append(node('span',release,'meta-chip release-' + release.toLowerCase()));
@@ -3333,7 +3332,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 c.append(b);
                 $('grid').append(c);
                 if (poster)
-                    cover(title, poster, season, override, index, c._v3entry?.info);
+                    cover(title, poster, season, override, index, c._catalogueEntry?.info);
             }
 
             // Game artwork is independent of anime metadata and API lookups.
@@ -3407,10 +3406,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
             function metadataTags(parts) {
                 const [genre, format, status] = parts || [];
-                const wrap = node('div', '', 'meta-parts v88-meta');
+                const wrap = node('div', '', 'meta-parts anime-meta');
                 if (genre) wrap.append(node('span', genre, 'meta-chip'));
-                for (const label of v88SeasonTags(format)) wrap.append(node('span', label, 'meta-chip season-chip'));
-                if (status) wrap.append(node('span', status, 'meta-chip ' + v88StatusClass(status)));
+                for (const label of seasonTags(format)) wrap.append(node('span', label, 'meta-chip season-chip'));
+                if (status) wrap.append(node('span', status, 'meta-chip ' + metadataStatusClass(status)));
                 wrap.hidden = !wrap.childElementCount;
                 return wrap;
             }
@@ -3474,7 +3473,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function prepareHero(info, priority = 'auto') {
                 const key = normalise(info.key);
                 if (heroReady.has(key)) return Promise.resolve(heroReady.get(key));
-                return v86Banner(info, priority).then(ready => {
+                return renderBanner(info, priority).then(ready => {
                     if (ready) heroReady.set(key, ready);
                     return ready;
                 });
@@ -3591,7 +3590,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const p = node('section', '', 'dash-panel' + (wide ? ' wide' : '')); p.append(node('h3',title)); return p;
             }
 
-            // V9.5 — count unique completed episodes, not duplicate season/arc rows.
+            // Count unique completed episodes, not duplicate season/arc rows.
             function viewingTotals(a) {
                 const releases=new Map(), movies=new Map(), missing=new Set();
                 function add(key,first,last,minutes,expected,specialMinutes=0,specialCount=0) {
@@ -3852,7 +3851,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     return;
                 }
 
-                if (v3Render()) return;
+                if (renderFeatures()) return;
                 if (page === 'Home')
                     summary(a);
                 if (page === 'Home') {
@@ -3863,7 +3862,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         card(r[11].replace(/^Honourable Mention:\s*/i, ''), hon ? 'HONOURABLE MENTION' : 'TOP ' + (++rank), '', '', true, '', r[16]);
                     });
                     showCount($('grid').childElementCount, 'favourites');
-                    v3Home();
+                    renderHomeFeatures();
                     return;
                 }
                 if (page === 'Statistics') {
@@ -3935,14 +3934,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             document.body.dataset.density = 'compact';
             $('backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
             window.addEventListener('scroll', () => { $('backTop').hidden = window.scrollY < 420; }, { passive: true });
-            // V3: additive views; A:Q unchanged. Optional R:Y fields documented in README.
-            function v3Panel(title, parent=$('extra')){const p=node('section','','v3-panel');if(page==='Home'&&['Currently watching','Highest rated','Upcoming Releases','Recently added','Recently viewed'].includes(title))p.classList.add('v86-home-panel');p.append(node('h3',title));parent.append(p);return p;}
-            function v3Strip(title,items,parent=$('extra'),color=''){
-                const p=v3Panel(title,parent), strip=node('div','','v3-strip');if(['Highest rated','Upcoming Releases','Recently added','Recently viewed'].includes(title)) strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('v3-tier');p.style.setProperty('--tier-color',color);}
+            // Additive views; A:Q unchanged. Optional R:Y fields documented in README.
+            function featurePanel(title, parent=$('extra')){const p=node('section','','feature-panel');if(page==='Home'&&['Currently watching','Highest rated','Upcoming Releases','Recently added','Recently viewed'].includes(title))p.classList.add('home-panel');p.append(node('h3',title));parent.append(p);return p;}
+            function featureStrip(title,items,parent=$('extra'),color=''){
+                const p=featurePanel(title,parent), strip=node('div','','feature-strip');if(['Highest rated','Upcoming Releases','Recently added','Recently viewed'].includes(title)) strip.classList.add('highest-rated-wrap');if(page === 'Tier List') {strip.classList.add('tier-wrap');const heading=p.querySelector('h3');const toggle=node('button','','tier-heading-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','true');toggle.append(node('span',title),node('span','','tier-chevron'));heading.replaceChildren(toggle);toggle.onclick=()=>{strip.hidden=!strip.hidden;toggle.setAttribute('aria-expanded',String(!strip.hidden));};}p.append(strip);if(color){p.classList.add('tier-layout');p.style.setProperty('--tier-color',color);}
                 if(!items.length){strip.append(node('small','No entries yet.'));return;}
                 for(const r of items){if(page==='Home' && r.franchiseRows) homeFranchiseCard(r); else libraryCard(r);strip.append($('grid').lastElementChild);}
             }
-            // V9.5 — local release overview, with a single deferred ID-based AniList refresh.
+            // Local release overview, with a single deferred ID-based AniList refresh.
             const RELEASE_STORE='arto-upcoming-v95:', RELEASE_TTL=24*60*60*1000;
             const releaseMemory=new Map(), releaseInFlight=new Set();
             function releaseIdentity(info){const record=detailRecord(info);return record.id?record.provider+':'+record.id:'';}
@@ -3989,11 +3988,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function renderUpcoming(host,items){
                 if(!host.isConnected||page!=='Home')return;
                 host.replaceChildren();const visible=items.filter(x=>x.show);host.hidden=!visible.length;if(!visible.length)return;
-                const panel=v3Panel('Upcoming Releases',host),strip=node('div','','v3-strip highest-rated-wrap');panel.append(strip);
+                const panel=featurePanel('Upcoming Releases',host),strip=node('div','','feature-strip highest-rated-wrap');panel.append(strip);
                 panel.querySelector('h3').append(document.createTextNode(' · '+visible.length));
                 for(const item of visible){
                     const r=item.r;card(item.title,[r[2],item.season,r[4]].filter(Boolean).join(' · '),r[5]?'★ '+r[5]:'',r[6],true,item.season,r[14],[r[2],item.season,r[4]]);
-                    const c=$('grid').lastElementChild,body=c.querySelector('.body'),meta=c.querySelector('.v88-meta');
+                    const c=$('grid').lastElementChild,body=c.querySelector('.body'),meta=c.querySelector('.anime-meta');
                     if(meta){meta.querySelectorAll('.release-upcoming,.release-airing').forEach(el=>el.remove());meta.append(node('span','Upcoming','meta-chip release-upcoming'));meta.hidden=false;}
                     body.insertBefore(node('div','Release: '+item.dateLabel,'upcoming-release'),body.querySelector('.details-trigger'));strip.append(c);
                 }
@@ -4021,7 +4020,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 host.replaceChildren();
                 for(const [title,key] of [['Recently added',RECENT_ADDED],['Recently viewed',RECENT_VIEWED]]) {
                     const items=recentRows(key);if(!items.length)continue;
-                    v3Strip(title,items,host);
+                    featureStrip(title,items,host);
                     if(key===RECENT_VIEWED){const heading=host.lastElementChild.querySelector('h3'),clear=node('button','Clear history','recent-clear');clear.type='button';clear.onclick=()=>{putStorage(RECENT_VIEWED,'[]');renderRecentSections();};heading.append(clear);}
                 }
             }
@@ -4035,24 +4034,24 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 recentDirty=true;
             }
             let recentDirty=false;
-            function v3Home(){
-                const a=library();v3Strip('Currently watching',homeFranchiseGroups(a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r))), $('extra'));
-                v3Strip('Highest rated',homeFranchiseGroups(a.filter(r=>score(r[5])!==null)).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));
+            function renderHomeFeatures(){
+                const a=library();featureStrip('Currently watching',homeFranchiseGroups(a.filter(r=>/ongoing|on-going|watching/i.test(r[4])&&!isDone(r))), $('extra'));
+                featureStrip('Highest rated',homeFranchiseGroups(a.filter(r=>score(r[5])!==null)).sort((x,y)=>score(y[5])-score(x[5])).slice(0,12));
                 const host=node('div','','upcoming-home'),items=upcomingEntries(a);$('extra').append(host);renderUpcoming(host,items);
                 const recent=node('div');recent.id='recentHome';$('extra').append(recent);renderRecentSections();
                 const refresh=()=>{if(host.isConnected&&page==='Home')refreshUpcoming(host,items);};
                 if('requestIdleCallback' in window)requestIdleCallback(refresh,{timeout:5000});else setTimeout(refresh,1500);
             }
-            function v3Render(){const a=library();switch(page){case 'Tier List':{const rated=a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5]));for(const [name,min,max,color] of [['S · Masterpiece',10,11,'#ff8585'],['A · Excellent',9.5,10,'#ffbf80'],['B · Very Good',9,9.5,'#ffe38a'],['C · Good',8,9,'#d5e88a'],['D · Average',7,8,'#86d6a4'],['E · Below Average',5,7,'#8cb8ed'],['F · Terrible',0,5,'#b9a0ed']])v3Strip(name,rated.filter(r=>score(r[5])>=min&&score(r[5])<max),$('extra'),color);v3Strip('Unranked',a.filter(r=>score(r[5])===null));return true;}
+            function renderFeatures(){const a=library();switch(page){case 'Tier List':{const rated=a.filter(r=>score(r[5])!==null).sort((x,y)=>score(y[5])-score(x[5]));for(const [name,min,max,color] of [['S · Masterpiece',10,11,'#ff8585'],['A · Excellent',9.5,10,'#ffbf80'],['B · Very Good',9,9.5,'#ffe38a'],['C · Good',8,9,'#d5e88a'],['D · Average',7,8,'#86d6a4'],['E · Below Average',5,7,'#8cb8ed'],['F · Terrible',0,5,'#b9a0ed']])featureStrip(name,rated.filter(r=>score(r[5])>=min&&score(r[5])<max),$('extra'),color);featureStrip('Unranked',a.filter(r=>score(r[5])===null));return true;}
                 default:return false;}}
             for(const [id,key,attr] of [['v3view','arto-view-v3','view']]){const el=$(id);const saved=getStorage(key);if([...el.options].some(o=>o.value===saved))el.value=saved;document.body.dataset[attr]=el.value;el.onchange=()=>{document.body.dataset[attr]=el.value;putStorage(key,el.value);};}
-            let v3OpenedHash='';function v3OpenLink(){if(!hasData||!location.hash.startsWith('#anime=')||v3OpenedHash===location.hash)return;const q=new URLSearchParams(location.hash.slice(1)),r=library().find(r=>normalise(r[1])===normalise(q.get('anime'))&&normalise(r[3])===normalise(q.get('season')));if(!r)return;v3OpenedHash=location.hash;openAnimeDetails({title:r[1],season:r[3],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],parts:[r[2],r[3],r[4]],info:resolveArtwork(r[1],r[3],r[14]),recommendation:false},node('div'),null);}
-            window.addEventListener('hashchange',()=>{v3OpenedHash='';v3OpenLink();});
+            let openedHash='';function openDeepLink(){if(!hasData||!location.hash.startsWith('#anime=')||openedHash===location.hash)return;const q=new URLSearchParams(location.hash.slice(1)),r=library().find(r=>normalise(r[1])===normalise(q.get('anime'))&&normalise(r[3])===normalise(q.get('season')));if(!r)return;openedHash=location.hash;openAnimeDetails({title:r[1],season:r[3],meta:[r[2],r[3],r[4]].filter(Boolean).join(' · '),rate:r[5]?'★ '+r[5]:'',review:r[6],parts:[r[2],r[3],r[4]],info:resolveArtwork(r[1],r[3],r[14]),recommendation:false},node('div'),null);}
+            window.addEventListener('hashchange',()=>{openedHash='';openDeepLink();});
 
 
             function groupAnime(a){const m=new Map();for(const r of a){const k=normalise(r[1]);if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return m;}
             function uniqueAnimeCount(a){return groupAnime(a).size;}
-            function friendBoard(){const m=new Map();for(const r of rows.filter(r=>r[8]&&r[10])){const k=clean(r[10]);const v=m.get(k)||{n:0,ratings:[]};v.n++;const matches=library().filter(x=>normalise(x[1])===normalise(r[8])).map(x=>score(x[5])).filter(x=>x!==null);if(matches.length)v.ratings.push(matches.reduce((a,b)=>a+b,0)/matches.length);m.set(k,v);}const p=v3Panel('Friend recommendation leaderboard');for(const [k,v] of [...m].sort((a,b)=>b[1].n-a[1].n))p.append(node('p',k+' · '+v.n+' recommendations · '+(v.ratings.length?(v.ratings.reduce((a,b)=>a+b,0)/v.ratings.length).toFixed(2)+' mean Arto rating':'No matched ratings')));}
+            function friendBoard(){const m=new Map();for(const r of rows.filter(r=>r[8]&&r[10])){const k=clean(r[10]);const v=m.get(k)||{n:0,ratings:[]};v.n++;const matches=library().filter(x=>normalise(x[1])===normalise(r[8])).map(x=>score(x[5])).filter(x=>x!==null);if(matches.length)v.ratings.push(matches.reduce((a,b)=>a+b,0)/matches.length);m.set(k,v);}const p=featurePanel('Friend recommendation leaderboard');for(const [k,v] of [...m].sort((a,b)=>b[1].n-a[1].n))p.append(node('p',k+' · '+v.n+' recommendations · '+(v.ratings.length?(v.ratings.reduce((a,b)=>a+b,0)/v.ratings.length).toFixed(2)+' mean Arto rating':'No matched ratings')));}
             // Public details — use already cached metadata without blocking local content.
             function showCatalogueFacts(data, entry = currentDetail) {
                 if (!entry || !data || currentDetail !== entry) return;
@@ -4099,12 +4098,12 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             let detailNavigationCards = [], detailNavigationIndex = -1, detailNavigating = false;
             function updateDetailNavigation(entry, card) {
                 if (!detailNavigating) {
-                    const strip = card.closest?.('.v3-strip');
+                    const strip = card.closest?.('.feature-strip');
                     const host = strip || $('grid');
-                    detailNavigationCards = [...host.querySelectorAll('.card.clickable')].filter(c => c._v3entry && !c.hidden);
+                    detailNavigationCards = [...host.querySelectorAll('.card.clickable')].filter(c => c._catalogueEntry && !c.hidden);
                     detailNavigationIndex = detailNavigationCards.indexOf(card);
                     if (detailNavigationIndex < 0 && card.closest?.('#hero')) {
-                        detailNavigationIndex = detailNavigationCards.findIndex(c => c._v3entry.title === entry.title);
+                        detailNavigationIndex = detailNavigationCards.findIndex(c => c._catalogueEntry.title === entry.title);
                     }
                 }
                 $('detailNavigation').hidden = detailNavigationIndex < 0 || detailNavigationCards.length < 2;
@@ -4119,7 +4118,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (!card.isConnected) return;
                 detailNavigationIndex = index;
                 detailNavigating = true;
-                try { openAnimeDetails(card._v3entry, card, card.querySelector('.details-trigger')); }
+                try { openAnimeDetails(card._catalogueEntry, card, card.querySelector('.details-trigger')); }
                 finally { detailNavigating = false; }
             }
             $('detailPrevious').onclick = () => navigateDetails(-1);
@@ -4146,11 +4145,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             });
 
             // ===========================================================
-            // V8.6 — direct banner presets and existing artwork pipeline.
+            // Direct banner presets and existing artwork pipeline.
             // Only confirmed URL references belong here; no guessed paths.
             // ===========================================================
             const directBanners = {
-                // V9.8.3 — predefined releases for the four new collection entries.
+                // Predefined releases for the four new collection entries.
                 "Kaguya-sama: Love is War": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101921-GgvvFhlNhzlF.jpg",
                 "Kaguya-sama: Love is War Season 2": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/112641-mKZe0zng0ndV.jpg",
                 "Kaguya-sama: Love is War Season 3": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/125367-hGPJLSNfprO3.jpg",
@@ -4175,7 +4174,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 "Rascal Does Not Dream": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/n101291-fqIUvQ6apEtD.jpg",
                 "Fate": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/356-0VzS7BcObayT.jpg",
 
-                // V9.6.2 — local landscape URL catalogue. null = no dedicated AniList banner in snapshot.
+                // Local landscape URL catalogue. null = no dedicated AniList banner in snapshot.
                 "My Youth Romantic Comedy Is Wrong, as I Expected": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/14813-urImBxyWJUEw.jpg",
                 "Oshi no Ko": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/150672-ISwoA0eS722H.jpg",
                 "Cyberpunk: Edgerunners": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/120377-c15oLS8CA31s.jpg",
@@ -4300,7 +4299,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 'DemVAMPS': 'https://img.4gamers.com.tw/news-image/54cfd4e0-5cbb-4470-a0a0-4e7f162813c1.jpg'
             };
             const directBannerLookup = lookup(directBanners), promotionalBannerLookup = lookup(promotionalBanners);
-            const v86BannerJobs = new Map();
+            const bannerJobs = new Map();
             function localBannerURLs(info) {
                 const key=normalise(info.key);
                 if(key==='86: eighty-six')return [embedded86Banner];
@@ -4313,10 +4312,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             function localPosterURLs(info,first='') {
                 return [...new Set([first,info.custom,info.direct,maintainedPoster(info.key),cached(info.key),info.parentDirect].map(validURL).filter(Boolean))];
             }
-            function v86Banner(info, priority = 'auto') {
+            function renderBanner(info, priority = 'auto') {
                 const key = normalise(info.key);
                 if (key === '86: eighty-six') return preloadHeroImage(embedded86Banner, priority);
-                if (v86BannerJobs.has(key)) return v86BannerJobs.get(key);
+                if (bannerJobs.has(key)) return bannerJobs.get(key);
                 const job = (async () => {
                     let loaded='';
                     for (const url of localBannerURLs(info)) {
@@ -4332,38 +4331,38 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (loaded) heroReady.set(key, loaded);
                     return loaded;
                 })().catch(() => '');
-                v86BannerJobs.set(key, job);
-                job.then(() => v86BannerJobs.delete(key));
+                bannerJobs.set(key, job);
+                job.then(() => bannerJobs.delete(key));
                 return job;
             }
 
             const originalOpen86 = openAnimeDetails;
-            let v86CinemaVersion = 0;
+            let cinemaRenderToken = 0;
             function displayDetailBanner(info, entry, poster) {
-                const version=++v86CinemaVersion,cinema=$('detailCinema');
+                const version=++cinemaRenderToken,cinema=$('detailCinema');
                 if(cinema._bannerPosterListener)poster.removeEventListener('load',cinema._bannerPosterListener);
-                cinema.classList.remove('has-banner','v86-poster');
+                cinema.classList.remove('has-banner','home-poster');
                 cinema.style.removeProperty('--cinema-banner');cinema.style.removeProperty('--detail-image');
                 setBannerState('loading');
-                const active=()=>version===v86CinemaVersion&&currentDetail===entry&&$('animeDialog').open;
+                const active=()=>version===cinemaRenderToken&&currentDetail===entry&&$('animeDialog').open;
                 const show=url=>{
                     if(!active()||!url)return;
                     cinema.style.setProperty('--cinema-banner','url('+JSON.stringify(url)+')');
-                    cinema.classList.remove('v86-poster');cinema.classList.add('has-banner');setBannerState('ready');
+                    cinema.classList.remove('home-poster');cinema.classList.add('has-banner');setBannerState('ready');
                 };
                 const fallback=()=>{
                     if(!active()||cinema.classList.contains('has-banner')||poster.hidden||!poster.naturalWidth)return;
                     cinema.style.setProperty('--detail-image','url('+JSON.stringify(poster.currentSrc||poster.src)+')');
-                    cinema.classList.add('v86-poster');setBannerState('ready');
+                    cinema.classList.add('home-poster');setBannerState('ready');
                 };
                 cinema._bannerPosterListener=fallback;poster.addEventListener('load',fallback);
                 const key=normalise(info.key),ready=key==='86: eighty-six'?embedded86Banner:heroReady.get(key);
                 if(ready && (decodedArtwork.has(ready)||heroImageSizes.has(ready))) show(ready);
                 else {
                     if(poster.complete)fallback();
-                    v86Banner(info,'high').then(url=>{
+                    renderBanner(info,'high').then(url=>{
                         if(!active())return;
-                        if(url)show(url);else {fallback();if(!cinema.classList.contains('v86-poster'))setBannerState('unavailable');}
+                        if(url)show(url);else {fallback();if(!cinema.classList.contains('home-poster'))setBannerState('unavailable');}
                     });
                 }
                 return version;
@@ -4373,7 +4372,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 cinema.querySelector('.artwork-state').textContent=state==='loading'?'Loading banner…':state==='unavailable'?'Artwork unavailable':'';
             }
             openAnimeDetails = function(entry, card, trigger) {
-                ++v86CinemaVersion;
+                ++cinemaRenderToken;
                 originalOpen86(entry,card,trigger);
                 const opened=currentDetail;
                 const version=displayDetailBanner(opened.info,opened,$('detailPoster'));
@@ -4385,35 +4384,35 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 warmSeasonArtwork(opened,version);
             };
 
-            // V8.7 — reuse rendered favourite cards; no additional artwork requests.
-            function v87FavouritePodium() {
+            // Reuse rendered favourite cards; no additional artwork requests.
+            function renderFavouritePodium() {
                 const host = $('grid');
-                const existing = host.querySelector(':scope > .v87-podium');
+                const existing = host.querySelector(':scope > .favourites-podium');
                 const enabled = hasData && page === 'Home' && $('v3view').value !== 'list';
                 if (existing) {
                     if (enabled) return;
                     const cards = [...existing.children];
                     for (const c of cards) {
-                        c.querySelector('.v87-podium-rank')?.remove();
-                        c.querySelector('.v87-podium-step')?.remove();
-                        c.classList.remove('v87-rank-1','v87-rank-2','v87-rank-3');
+                        c.querySelector('.favourites-podium-rank')?.remove();
+                        c.querySelector('.favourites-podium-step')?.remove();
+                        c.classList.remove('podium-rank-1','podium-rank-2','podium-rank-3');
                         host.insertBefore(c, existing);
                     }
                     existing.remove();
                 }
                 if (!enabled) return;
                 const cards = [...host.children].filter(c => c.classList.contains('card'));
-                const ranked = [1,2,3].map(rank => cards.find(c => c._v3entry?.meta === 'TOP ' + rank));
+                const ranked = [1,2,3].map(rank => cards.find(c => c._catalogueEntry?.meta === 'TOP ' + rank));
                 if (!ranked.every(Boolean)) return;
-                const podium = node('div', '', 'v87-podium');
+                const podium = node('div', '', 'favourites-podium');
                 podium.setAttribute('role','group');
                 podium.setAttribute('aria-label','Top three favourite anime');
                 // Keep the DOM in rank order for keyboard navigation; CSS positions 2–1–3.
                 host.prepend(podium);
                 ranked.forEach((c, i) => {
-                    c.classList.add('v87-rank-' + (i + 1));
-                    const rank = node('div', '#' + (i + 1), 'v87-podium-rank');
-                    const step = node('div', ['FIRST','SECOND','THIRD'][i], 'v87-podium-step');
+                    c.classList.add('podium-rank-' + (i + 1));
+                    const rank = node('div', '#' + (i + 1), 'favourites-podium-rank');
+                    const step = node('div', ['FIRST','SECOND','THIRD'][i], 'favourites-podium-step');
                     step.setAttribute('aria-hidden','true');
                     c.prepend(rank); c.append(step);
                     podium.append(c);
@@ -4422,12 +4421,12 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             const originalRender87 = render;
             render = function() {
                 originalRender87();
-                v87FavouritePodium();
+                renderFavouritePodium();
             };
-            $('v3view').addEventListener('change', v87FavouritePodium);
+            $('v3view').addEventListener('change', renderFavouritePodium);
 
-            // V8.8 — extend the shared metadata renderer; sheet values stay untouched.
-            function v88SeasonTags(value) {
+            // Extend the shared metadata renderer; sheet values stay untouched.
+            function seasonTags(value) {
                 const text = String(value || '').replace(/\s*\((?:Not Out Yet|Airing)\)\s*$/i, '').trim();
                 if (!text || text === '-') return [];
                 const all = text.match(/^All Seasons?\s*\(\s*(\d+)\s*\)$/i);
@@ -4436,14 +4435,14 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 if (multiple) return multiple[1].split(/\s*&\s*/).map(n => 'Season ' + n);
                 return [text];
             }
-            function v88StatusClass(status) {
+            function metadataStatusClass(status) {
                 const level = watchPriorityLevel(status);
                 return level ? 'status-' + level.key : normalise(status) === 'dropped' ? 'status-dropped' : statusClass(status);
             }
             // ===========================================================
-            // V9 — local metadata and collection insights.
+            // Local metadata and collection insights.
             // ===========================================================
-            // V9.4.6 — consolidate favourite details from the already loaded collection.
+            // Consolidate favourite details from the already loaded collection.
             function favouriteSeasonScope(labels) {
                 const numbers = [...new Set(labels.filter(label => /^Season \d+$/.test(label)).map(label => Number(label.slice(7))))].sort((a,b)=>a-b);
                 const ranges = [];
@@ -4472,7 +4471,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const season = arc ? 'Season '+arc : String(r[3]||'').trim();
                     const source = {title:arc?entry.title:r[1],season,info:resolveArtwork(arc?entry.title:r[1],season,r[14])};
                     const selected = catalogueSeasonBlocks(source);
-                    const scope = selected.length ? selected.map(block=>block.label) : v88SeasonTags(season);
+                    const scope = selected.length ? selected.map(block=>block.label) : seasonTags(season);
                     for (const label of scope) if (label!=='Release information' && label!=='Parent release') labels.add(label);
                     const status = String(r[4]||'').trim();
                     if (/^(done|on-going|dropped)$/i.test(status)) addGroup(statuses,status,scope);
@@ -4506,7 +4505,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const scoped = statuses.size>1 || releases.size>0;
                     for (const [status,scope] of statuses) {
                         const suffix = (scoped && !(allDone && !releases.size)) ? favouriteSeasonScope([...scope]) : '';
-                        tags.append(node('span',status+(suffix?' ('+suffix+')':''),'meta-chip '+v88StatusClass(status)));
+                        tags.append(node('span',status+(suffix?' ('+suffix+')':''),'meta-chip '+metadataStatusClass(status)));
                     }
                     for (const [release,scope] of releases) {
                         const suffix = favouriteSeasonScope([...scope]);
@@ -4530,7 +4529,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
 
             // ===========================================================
-            // V9.6 — local franchise views, season artwork and maintenance.
+            // Local franchise views, season artwork and maintenance.
             // Predefined records remain the first paint source.
             // ===========================================================
             const MAINTENANCE_STORE='arto-catalogue-v96:', MAINTENANCE_TTL=24*60*60*1000;
@@ -4582,7 +4581,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }).catch(()=>{maintenanceFailures.set(key,Date.now()+300000);return cached;}).finally(()=>maintenanceJobs.delete(key));
                 maintenanceJobs.set(key,job);return job;
             }
-            // V9.6.2: all known season URLs are predefined; no catalogue-wide API crawl.
+            // All known season URLs are predefined; no catalogue-wide API crawl.
             // Missing or changed resources may still use the existing on-demand fallback.
             function franchiseKey(title) {
                 const raw=normalise(title), alias=normalise(aliasLookup.get(raw)||title);
@@ -4640,7 +4639,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
             async function resolveDetailPoster(info,entry,version,first='',previous='') {
                 const poster=$('detailPoster'),frame=$('detailPosterFrame');
-                const active=()=>currentDetail===entry&&version===v86CinemaVersion&&$('animeDialog').open;
+                const active=()=>currentDetail===entry&&version===cinemaRenderToken&&$('animeDialog').open;
                 const show=async url=>{
                     if(!active())return false;
                     const ready=await preloadHeroImage(url,'high');
@@ -4679,7 +4678,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const queue=[...urls].filter(url=>!decodedArtwork.has(url)&&!heroImages.has(url));
                 // Two background images at a time, with the selected release retaining priority.
                 const work=async()=>{
-                    while(queue.length&&currentDetail===entry&&version===v86CinemaVersion&&$('animeDialog').open) {
+                    while(queue.length&&currentDetail===entry&&version===cinemaRenderToken&&$('animeDialog').open) {
                         const url=queue.shift();await preloadHeroImage(url,'low');
                     }
                 };
@@ -4692,7 +4691,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const matches=entry.franchiseRows||library().filter(r=>franchiseKey(r[1])===franchiseKey(entry.title));
                 const rated=matches.map(r=>({title:r[1],season:r[3],value:score(r[5])})).filter(r=>r.value!==null);
                 if(rated.length<2)return;
-                const details=node('details','','v3-spoiler franchise-rating-breakdown');
+                const details=node('details','','spoiler-panel franchise-rating-breakdown');
                 const summary=node('summary','Rating breakdown · '+rated.length+' individual ratings');details.append(summary);
                 for(const r of rated){const row=node('div','','franchise-rating-row');row.append(node('span',r.title+(r.season?' · '+r.season:'')));const val=node('span','★ '+r.value,'review-rating');val.dataset.ratingBand=ratingBand(r.value);row.append(val);const track=node('div','','franchise-rating-track'),bar=node('span','','review-rating');bar.dataset.ratingBand=ratingBand(r.value);bar.style.width=(r.value*10)+'%';track.append(bar);details.append(row,track);}
                 details.append(node('small','Arithmetic mean of the rated collection entries; unrated entries excluded.'));
@@ -4706,7 +4705,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 $('detailReviewSection').hidden=!String(entry.review||'').trim()&&!expandable;
                 if(!expandable)return;
                 for(const review of reviews){
-                    const item=node('details','','v3-spoiler individual-review'),summary=node('summary');
+                    const item=node('details','','spoiler-panel individual-review'),summary=node('summary');
                     summary.append(node('span',review.label,'individual-review-title'));
                     if(review.rating!=null) {
                         const rating=node('span','★ '+review.rating,'review-rating');rating.dataset.ratingBand=ratingBand(review.rating);summary.append(rating);
@@ -4719,10 +4718,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 // Keep individual SAO arcs and movies distinct even if they share a parent poster.
                 const canonical=franchiseKey(title)==='sword art online'&&raw!=='sword art online'
                     ? raw : normalise(aliasLookup.get(raw)||title);
-                const tags=v88SeasonTags(season).map(normalise).sort();
+                const tags=seasonTags(season).map(normalise).sort();
                 return canonical+'|'+tags.join('|');
             }
-            // V9.7 — local release sequence; individual rows retain their own reviews and ratings.
+            // Local release sequence; individual rows retain their own reviews and ratings.
             const saoWatchOrder = lookup({
                 'Sword Art Online Aincrad Arc':1,'Sword Art Online Fairy Dance Arc':2,
                 'Sword Art Online Phantom Bullet Arc':3,'Sword Art Online Calibur Arc':4,
@@ -4802,15 +4801,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
 
 
 
-            // V9.8.4 — update this manifest for every published version.
+            // Update this manifest for every published version.
             // Only completed changes belong here. Empty groups are omitted automatically.
-            const websiteVersion = '9.8.4';
+            const websiteVersion = '10.0';
             const releaseNotes = [
-                {kind:'added', heading:'New anime additions', from:'Introduced in V9.8.3', anime:[
-                    'Kaguya-sama: Love is War', 'DARLING in the FRANXX', 'Rascal Does Not Dream', 'Fate'
-                ], jump:{anime:true}},
-                {kind:'added', heading:'Website update notifications', text:['Version-specific release notes now appear when you visit a new version. Jump to relevant changes where available.']},
-                {kind:'improved', heading:'Improvements from V9.8.3', text:['Added individual release artwork, synopses, catalogue information and franchise watch orders for the four new anime.']}
+                {kind:'improved', heading:'Improved', text:['Standardised internal component names and technical comments.','Consolidated repeated styling declarations while retaining the existing design.']},
+                {kind:'fixed', heading:'Fixed', text:['Removed an invalid CSS declaration.']},
+                {kind:'removed', heading:'Removed', text:['Removed redundant styling where safe. No website features were intentionally removed.']}
             ];
             const updateColors = {added:'#86c8ae',improved:'#75d9ed',fixed:'#f3cf82',removed:'#ff8ca5',optimised:'#b9a4f1'};
             const updateAckKey = 'arto-update-ack';
@@ -4845,7 +4842,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
                 const nav = [...$('nav').querySelectorAll('button[data-page]')].find(b=>b.dataset.page===destination.page);
                 if(nav) nav.click();
-                const cards = [...$('grid').querySelectorAll('.card')].filter(c=>titles.has(normalise(c._v3entry?.title))&&!c.hidden);
+                const cards = [...$('grid').querySelectorAll('.card')].filter(c=>titles.has(normalise(c._catalogueEntry?.title))&&!c.hidden);
                 const heading = destination.heading && [...document.querySelectorAll('#extra h3, #grid h2, #heading')].find(h=>normalise(h.textContent)===normalise(destination.heading));
                 const target = cards[0]||heading||$('heading');
                 cards.forEach(c=>c.classList.add('update-highlight'));
@@ -4911,7 +4908,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             filters();
             render();
             window.scrollTo({top: 0, behavior: 'auto'});
-            v3OpenLink();
+            openDeepLink();
             // Paint the local snapshot before starting the non-blocking sheet request.
             if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>setTimeout(load,0));else setTimeout(load,0);
             window.addEventListener('online',()=>load());
