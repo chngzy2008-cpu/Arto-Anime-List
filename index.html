@@ -1087,6 +1087,10 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             #updateNotice button:focus-visible {outline:2px solid #e1f5ff;outline-offset:2px;}
             .card.update-highlight {outline:2px solid #75d9ed;outline-offset:-2px;}
             @media(max-width:480px) {#updateNotice .update-art-grid {grid-template-columns:repeat(2,minmax(0,1fr));} #updateNotice h2 {font-size:21px;} }
+        #releaseFooter {display:block;text-align:right;margin:24px 0 8px;}
+            #releaseHistoryButton {background:transparent;border:0;color:#75D9ED;cursor:pointer;font:inherit;font-size:12px;}
+            #releaseHistorySelect {width:100%;margin:4px 0 10px;background:#1A2B3B;color:#B4C6D6;border:1px solid #30475A;border-radius:6px;padding:7px;}
+            .release-countdown {font-size:12px;font-weight:600;margin-top:3px;}
         </style>
     </head>
 
@@ -1127,6 +1131,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             <div id="count" aria-live="polite" hidden></div>
             <div id="grid" class="grid"></div>
             <div id="extra"></div>
+            <footer id="releaseFooter"><button type="button" id="releaseHistoryButton">Version 10.1 · Update history</button></footer>
         </main>
 
 
@@ -1992,6 +1997,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const controller = new AbortController();
                     const timeout = setTimeout(() => controller.abort(), 10000);
                     try {
+                        diagnosticState.apiRequests++;
                         const response = await fetch(url, { ...options, signal: controller.signal });
                         const limited = () => {
                             const retry = response.headers.get('Retry-After');
@@ -2164,8 +2170,15 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (img.naturalWidth) warmedURLs.add(img.currentSrc || img.src);
                 }
 
-                for (const url of (warmURLList ||= knownPosterURLs())) {
-                    if (warmInFlight.size >= WARM_CONCURRENCY) break;
+                const priorityURLs=new Set();
+                for(const card of document.querySelectorAll('#grid .card,#extra .card')){
+                    const rect=card.getBoundingClientRect(),entry=card._catalogueEntry;
+                    if(!entry||rect.bottom<0||rect.top>innerHeight+450)continue;
+                    const info=entry.info||resolveArtwork(entry.title,entry.season,entry.override);
+                    for(const url of [...localPosterURLs(info).slice(0,1),...localBannerURLs(info).slice(0,1)])priorityURLs.add(url);
+                }
+                for (const url of new Set([...priorityURLs,...(warmURLList ||= knownPosterURLs())])) {
+                    if (warmInFlight.size >= (/^(3g)$/.test(network?.effectiveType||'')?1:WARM_CONCURRENCY)) break;
                     if (warmedURLs.has(url) || warmAttempted.has(url) || (failedImageURLs.get(url)||0)>Date.now()) continue;
                     warmAttempted.add(url);
                     const job=preloadHeroImage(url,'low');warmInFlight.set(url,job);
@@ -2176,6 +2189,17 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) scheduleWarmup();
             });
+            window.addEventListener('scroll',scheduleWarmup,{passive:true});
+            let hoverWarmTimer;
+            function anticipateArtwork(event){
+                const card=event.target.closest?.('.card'),entry=card?._catalogueEntry;
+                if(!entry||navigator.connection?.saveData||/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType||''))return;
+                if(event.type==='pointerover'&&card.contains(event.relatedTarget))return;
+                clearTimeout(hoverWarmTimer);
+                hoverWarmTimer=setTimeout(()=>{if(!card.isConnected)return;const info=entry.info||resolveArtwork(entry.title,entry.season,entry.override);const url=localBannerURLs(info)[0];if(url&&!warmInFlight.has(url)&&warmInFlight.size<WARM_CONCURRENCY){const job=preloadHeroImage(url,'auto');warmInFlight.set(url,job);job.finally(()=>{warmInFlight.delete(url);scheduleWarmup();});}},180);
+            }
+            document.addEventListener('pointerover',anticipateArtwork);
+            document.addEventListener('focusin',anticipateArtwork);
 
             const RECENT_ADDED = 'arto-recent-added-v98:'+ID, RECENT_VIEWED = 'arto-recent-viewed-v98:'+ID;
             const recentLimit = 6;
@@ -2248,6 +2272,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     return;
                 }
                 busy = true;
+                const syncStart=performance.now();
                 $('refresh').disabled = true;
                 const script = document.createElement('script');
                 const callback = 'artoReceive' + (++sheetRequest);
@@ -2257,6 +2282,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     if (settled)
                         return;
                     settled = true;
+                    diagnosticState.syncMs=performance.now()-syncStart;diagnosticState.syncError=error||null;
                     clearTimeout(timer);
                     script.remove();
                     delete window[callback];
@@ -2298,6 +2324,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     }));
                     $('status').textContent = '● LIVE SYNC · ' + new Date().toLocaleTimeString();
                     finish();
+                    scheduleIntegrity();
                     if(force) { failed.clear(); failedImageURLs.clear(); syncNotice(changes,false); }
                     if (changed) {
                         filters();
@@ -3314,9 +3341,11 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             }
             function preloadHeroImage(url, priority = 'auto') {
                 if (!url || (failedImageURLs.get(url)||0)>Date.now()) return Promise.resolve('');
-                if (decodedArtwork.has(url)) {const img=decodedArtwork.get(url);rememberDecodedArtwork(url,img);return Promise.resolve(url);}
+                if (decodedArtwork.has(url)) {diagnosticState.preloadReuses++;const img=decodedArtwork.get(url);rememberDecodedArtwork(url,img);return Promise.resolve(url);}
                 if (priority==='high' && decodingArtwork.has(url)) decodingArtwork.get(url).fetchPriority='high';
+                if (heroImages.has(url)) diagnosticState.preloadReuses++;
                 if (!heroImages.has(url)) {
+                    diagnosticState.preloadStarts++;
                     const job = new Promise(resolve => {
                         const img = new Image(); img.fetchPriority = priority;img.decoding='async';
                         decodingArtwork.set(url,img);
@@ -3854,11 +3883,20 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                         const releaseMonth=year?month:presetDate?+presetDate[2]:null,releaseDay=year?day:presetDate?+presetDate[3]:null;
                         const dateLabel=releaseDateLabel(releaseYear,releaseMonth,releaseDay);
                         const identity=normalise(releaseInfo.key)+'|'+selected;if(seen.has(identity))continue;seen.add(identity);
-                        list.push({r,title:block.releaseTitle&&block.releaseTitle!==block.artSeason?block.artTitle:title,season:block.releaseTitle?block.artSeason:selected,info:releaseInfo,key,cached,dateLabel,sort:releaseYear?releaseYear*10000+(releaseMonth||13)*100+(releaseDay||32):Infinity,show:status?status==='NOT_YET_RELEASED':true});
+                        list.push({r,title:block.releaseTitle&&block.releaseTitle!==block.artSeason?block.artTitle:title,season:block.releaseTitle?block.artSeason:selected,info:releaseInfo,key,cached,dateLabel,releaseYear,releaseMonth,releaseDay,sort:releaseYear?releaseYear*10000+(releaseMonth||13)*100+(releaseDay||32):Infinity,show:status?status==='NOT_YET_RELEASED':true});
                     }
                 }
                 return list.sort((x,y)=>x.sort-y.sort||x.title.localeCompare(y.title));
             }
+            function countdownState(year,month,day,now=new Date()) {
+                if(!year||!month||!day)return ['Exact date TBA','#9CA6B5'];
+                const date=new Date(Date.UTC(year,month-1,day));
+                if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return ['Exact date TBA','#9CA6B5'];
+                const days=Math.round((date.getTime()-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+                return days<0?['Release date passed · awaiting status','#A8C5DA']:days===0?['Releases today','#86C8AE']:[days+' day'+(days===1?'':'s')+' remaining',days<=7?'#F3CF82':'#75D9ED'];
+            }
+            function paintCountdown(el){const [text,color]=countdownState(...JSON.parse(el.dataset.releaseDate));el.textContent=text;el.style.color=color;}
+            function refreshCountdowns(){document.querySelectorAll('.release-countdown').forEach(paintCountdown);}
             function renderUpcoming(host,items){
                 if(!host.isConnected||page!=='Home')return;
                 host.replaceChildren();const visible=items.filter(x=>x.show);host.hidden=!visible.length;if(!visible.length)return;
@@ -3868,7 +3906,8 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     const r=item.r;card(item.title,[r[2],item.season,r[4]].filter(Boolean).join(' · '),r[5]?'★ '+r[5]:'',r[6],true,item.season,r[14],[r[2],item.season,r[4]]);
                     const c=$('grid').lastElementChild,body=c.querySelector('.body'),meta=c.querySelector('.anime-meta');
                     if(meta){meta.querySelectorAll('.release-upcoming,.release-airing').forEach(el=>el.remove());meta.append(node('span','Upcoming','meta-chip release-upcoming'));meta.hidden=false;}
-                    body.insertBefore(node('div','Release: '+item.dateLabel,'upcoming-release'),body.querySelector('.details-trigger'));strip.append(c);
+                    body.insertBefore(node('div','Release: '+item.dateLabel,'upcoming-release'),body.querySelector('.details-trigger'));
+                    const countdown=node('div','','release-countdown');countdown.dataset.releaseDate=JSON.stringify([item.releaseYear,item.releaseMonth,item.releaseDay]);body.insertBefore(countdown,body.querySelector('.details-trigger'));paintCountdown(countdown);strip.append(c);
                 }
             }
             function refreshUpcoming(host,items){
@@ -4663,8 +4702,9 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 }
             }
 
-            const websiteVersion = '10.0.1';
-            const releaseNotes = [{"kind":"added","heading":"Catalogue expansion","anime":["Anohana: The Flower We Saw That Day","The Apothecary Diaries","The Quintessential Quintuplets","My Love Story with Yamada-Kun at Lv999","Kaguya-sama: Love is War","DARLING in the FRANXX","Rascal Does Not Dream","Fate"],"text":["Four new titles and four previously introduced titles. The collection now contains 85 entries."],"jump":{"anime":true}},{"kind":"optimised","heading":"Optimised","text":["Removed unnecessary source comments and redundant whitespace while retaining the existing website features."]}];
+            const websiteVersion = '10.1';
+            const updateHistory = {"10.1": [{"kind": "added", "heading": "Added", "text": ["Update history through the footer version number.", "Calendar-day countdowns for confirmed upcoming releases."], "jump": {"page": "Home", "heading": "Upcoming Releases"}}, {"kind": "improved", "heading": "Improved", "text": ["Catalogue integrity checks and local performance diagnostics, including artwork dimensions."]}, {"kind": "optimised", "heading": "Optimised", "text": ["Adaptive background artwork loading and prioritisation. Existing original artwork retained; higher-resolution replacements remain pending verification."]}], "10.0.1": [{"kind": "added", "heading": "Catalogue expansion", "anime": ["Anohana: The Flower We Saw That Day", "The Apothecary Diaries", "The Quintessential Quintuplets", "My Love Story with Yamada-Kun at Lv999", "Kaguya-sama: Love is War", "DARLING in the FRANXX", "Rascal Does Not Dream", "Fate"], "text": ["Four new titles and four previously introduced titles. The collection now contains 85 entries."], "jump": {"anime": true}}, {"kind": "optimised", "heading": "Optimised", "text": ["Removed unnecessary source comments and redundant whitespace while retaining the existing website features."]}], "10.0": [{"kind": "improved", "heading": "Code quality", "text": ["Standardised component naming and corrected invalid CSS."]}], "9.8.4": [{"kind": "added", "heading": "Website updates", "text": ["Introduced the update notification and section navigation."]}], "9.8.3": [{"kind": "added", "heading": "Catalogue expansion", "anime": ["Kaguya-sama: Love is War", "DARLING in the FRANXX", "Rascal Does Not Dream", "Fate"], "jump": {"anime": true}}]};
+            let releaseNotes = updateHistory[websiteVersion];
             const updateColors = {added:'#86c8ae',improved:'#75d9ed',fixed:'#f3cf82',removed:'#ff8ca5',optimised:'#b9a4f1'};
             const updateAckKey = 'arto-update-ack';
             let updateAcknowledged = getStorage(updateAckKey) === websiteVersion;
@@ -4699,7 +4739,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 const nav = [...$('nav').querySelectorAll('button[data-page]')].find(b=>b.dataset.page===destination.page);
                 if(nav) nav.click();
                 const cards = [...$('grid').querySelectorAll('.card')].filter(c=>titles.has(normalise(c._catalogueEntry?.title))&&!c.hidden);
-                const heading = destination.heading && [...document.querySelectorAll('#extra h3, #grid h2, #heading')].find(h=>normalise(h.textContent)===normalise(destination.heading));
+                const heading = destination.heading && [...document.querySelectorAll('#extra h3, #grid h2, #heading')].find(h=>normalise(h.textContent).replace(/\s*·\s*\d+$/,'')===normalise(destination.heading));
                 const target = cards[0]||heading||$('heading');
                 cards.forEach(c=>c.classList.add('update-highlight'));
 
@@ -4719,11 +4759,13 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     jumps.hidden = !jumps.childElementCount;
                 }
             }
-            function showWebsiteUpdate() {
+            function showWebsiteUpdate(force = false, selected = websiteVersion) {
                 const dialog = $('updateNotice');
-                if(!dialog||updateAcknowledged||updateShown||document.querySelector('dialog[open]')) return;
+                if(!dialog||(!force&&(updateAcknowledged||updateShown))||(!dialog.open&&document.querySelector('dialog[open]'))) return;
+                releaseNotes = updateHistory[selected] || updateHistory[websiteVersion];
+                $('releaseHistorySelect').value=selected;
                 const host = $('updateContent');
-                $('updateVersion').textContent = 'Version '+websiteVersion;
+                $('updateVersion').textContent = 'Version '+selected;
                 host.replaceChildren();
                 releaseNotes.forEach((note,index)=>{
                     if(!(note.anime?.length||note.text?.length)) return;
@@ -4747,7 +4789,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                     section.append(node('div','','update-jumps'));host.append(section);
                 });
                 refreshUpdateJumps();
-                dialog.showModal();updateShown=true;
+                if(!dialog.open) dialog.showModal();updateShown=true;
                 document.documentElement.classList.add('update-notice-open');
             }
             function initialiseWebsiteUpdate() {
@@ -4755,14 +4797,52 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
                 dialog.addEventListener('cancel',event=>event.preventDefault());
                 dialog.addEventListener('close',()=>document.documentElement.classList.remove('update-notice-open'));
                 $('updateContinue').addEventListener('click',acknowledgeUpdate);
-                for(const id of ['mobileWarning','animeDialog']) $(id).addEventListener('close',showWebsiteUpdate);
+                for(const id of ['mobileWarning','animeDialog']) $(id).addEventListener('close',()=>showWebsiteUpdate());
+                const select=$('releaseHistorySelect');
+                for(const version of Object.keys(updateHistory)){const option=node('option','Version '+version);option.value=version;select.append(option);}
+                select.onchange=()=>showWebsiteUpdate(true,select.value);
+                $('releaseHistoryButton').onclick=()=>showWebsiteUpdate(true);
                 showWebsiteUpdate();
             }
 
+            const diagnosticState={initialRenderMs:null,snapshotMs:null,syncMs:null,syncError:null,apiRequests:0,preloadReuses:0,preloadStarts:0,errors:[],integrity:null};
+            window.addEventListener('error',e=>{if(e.message&&diagnosticState.errors.length<30)diagnosticState.errors.push(e.message);});
+            window.addEventListener('unhandledrejection',e=>{if(diagnosticState.errors.length<30)diagnosticState.errors.push(String(e.reason));});
+            function inspectCatalogue(){
+                const warnings=[],seen=new Set();let releases=0;
+                const inspect=(title,season,override)=>{
+                    const info=resolveArtwork(title,season,override),entry={title,season,info};
+                    const blocks=catalogueSeasonBlocks(entry);
+                    const items=blocks.length?blocks.map(block=>({info:seasonArtworkInfo(entry,block),data:block.data})): [{info,data:cataloguePreset(info)}];
+                    for(const item of items){releases++;const key=item.info.key;
+                        if(!localPosterURLs(item.info).length)warnings.push({title:key,issue:'Missing local poster'});
+                        if(!localBannerURLs(item.info).length)warnings.push({title:key,issue:'Missing local banner'});
+                        if(!item.data)warnings.push({title:key,issue:'Missing catalogue facts'});
+                    }
+                };
+                for(const r of library()){const key=collectionKey(r);if(seen.has(key))warnings.push({title:r[1],issue:'Duplicate collection row'});seen.add(key);if(r[5]&&score(r[5])===null)warnings.push({title:r[1],issue:'Invalid rating'});inspect(r[1],r[3],r[14]);}
+                for(const r of rows)if(r[8])inspect(r[8],'',r[15]);
+                return {entries:library().length,releasesChecked:releases,warnings};
+            }
+            function scheduleIntegrity(){const run=()=>{try{diagnosticState.integrity=inspectCatalogue();}catch(e){diagnosticState.integrity={error:String(e)};}};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2500});else setTimeout(run,0);}
+            function artworkReport(){
+                const dimensions=new Map(heroImageSizes);
+                for(const img of document.images)if(img.naturalWidth)dimensions.set(img.currentSrc||img.src,[img.naturalWidth,img.naturalHeight]);
+                const known=knownPosterURLs();const entries=[...new Set([...known,...dimensions.keys()])].map(url=>{const size=dimensions.get(url);return {url:url.startsWith('data:')?'Embedded artwork':url,width:size?.[0]??null,height:size?.[1]??null,quality:size?(size[0]>=size[1]?(size[0]>=3840&&size[1]>=2160?'4K':size[0]>=1920&&size[1]>=1080?'Full HD or above':'Below Full HD'):(size[0]>=1000&&size[1]>=1500?'High resolution':'Below preferred target')):'Unmeasured'};});
+                return {knownURLs:known.size,measured:entries.filter(x=>x.width!==null).length,failed:failedImageURLs.size,entries};
+            }
+            window.arto=Object.freeze({integrity:()=>diagnosticState.integrity||inspectCatalogue(),performance:()=>({...diagnosticState,integrity:undefined,errors:[...diagnosticState.errors],browserCacheHitRate:null}),artwork:artworkReport,diagnostics:()=>({performance:window.arto.performance(),integrity:window.arto.integrity(),artwork:artworkReport()})});
             refreshCatalogueLayout();
+            const snapshotStart=performance.now();
             restoreSheet();
+            diagnosticState.snapshotMs=performance.now()-snapshotStart;
+            const renderStart=performance.now();
             filters();
             render();
+            diagnosticState.initialRenderMs=performance.now()-renderStart;
+            scheduleIntegrity();
+            setInterval(refreshCountdowns,60000);
+            document.addEventListener('visibilitychange',refreshCountdowns);
             window.scrollTo({top: 0, behavior: 'auto'});
             openDeepLink();
 
@@ -4776,6 +4856,7 @@ body[data-view=list] :is(#grid,#extra) .card > .body {padding-right:55px;}
             <div class="eyebrow">◈ ARTO / WEBSITE UPDATE</div>
             <h2 id="updateTitle">What's New</h2>
             <p id="updateVersion" class="update-version"></p>
+            <label for="releaseHistorySelect">Release history</label><select id="releaseHistorySelect"></select>
             <div id="updateContent"></div>
             <button type="button" id="updateContinue" autofocus>Continue to website</button>
         </dialog>
